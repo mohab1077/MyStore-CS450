@@ -1,0 +1,126 @@
+import mongoose, { Schema, Document, Types } from "mongoose";
+
+interface IlyPay {
+  name: string;
+  BankName: string;
+  Iban: string;
+}
+
+export interface Ishop extends Document {
+  websiteId: string;
+  userId: Types.ObjectId;
+  ShopName: string;
+  logo: string;
+  description: string;
+  shopNumber: string;
+  Status: "active" | "banned";
+  defaultCurrency: string;
+  themes: string;
+  domain: string;
+  domainStatus: "pending" | "connected" | "rejected";
+  category: string[];
+  balance: number;
+  lastCalculatedBalance: Date;
+  activePayments: string[];
+  LyPayInfo: IlyPay;
+}
+
+const lyPaySchema = new Schema<IlyPay>(
+  {
+    name: { type: String },
+    BankName: { type: String },
+    Iban: { type: String },
+  },
+  { _id: false } 
+);
+
+const shopSchema = new Schema<Ishop>(
+  {
+    websiteId: {
+      type: String,
+      required: true,
+      unique: true,
+      index: true,
+    },
+
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "user", 
+      required: true,
+    },
+
+    ShopName: {
+      type: String,
+      required: true,
+    },
+
+    logo: {
+      type: String,
+    },
+
+    description: {
+      type: String,
+    },
+
+    shopNumber: {
+      type: String,
+      required: true,
+    },
+
+    Status: {
+      type: String,
+      enum: ["active", "banned"],
+      default: "active",
+    },
+
+    defaultCurrency: {
+      type: String,
+      default: "LYD",
+    },
+
+    themes: {
+      type: String,
+    },
+
+    domain: {
+      type: String,
+    },
+
+    domainStatus: {
+      type: String,
+      enum: ["pending", "connected", "rejected"],
+      default: "pending",
+    },
+
+    category: {
+      type: [String],
+      default: [],
+    },
+
+    balance: {
+      type: Number,
+      default: 0,
+    },
+
+    lastCalculatedBalance: {
+      type: Date,
+    },
+
+    activePayments: {
+      type: [String],
+      default: [],
+    },
+
+    LyPayInfo: lyPaySchema,
+  },
+  {
+    timestamps: true,
+  }
+);
+
+
+shopSchema.index({ userId: 1 });
+shopSchema.index({ domain: 1 });
+
+
+export const shopModel = mongoose.model<Ishop>("shop", shopSchema);
