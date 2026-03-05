@@ -1,7 +1,8 @@
 import express from "express"
 import asyncHandler from "../Errors/asyncHandler";
 import trederMiddleware from "../middlewares/trederMiddleware";
-import { CreateShop, editcategory, editShop, findShop, getcategory, showshops } from "../service/shopService";
+import { acceptDomain, CreateShop, domainreq, domains, editcategory, editShop, findShop, getcategory, rejectDomain, showshops } from "../service/shopService";
+import adminMiddleware from "../middlewares/adminMiddleware";
 
 
 const router = express.Router();
@@ -50,14 +51,27 @@ router.put("/category",trederMiddleware, asyncHandler (async(req:any , res)=>{
 
 
 // domain request
-router.get("/domain",trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.post("/domain",trederMiddleware, asyncHandler (async(req:any , res)=>{
   const {id,domain} = req.body
-  const {status , msg} = await domain({id,domain})
+  const {status , msg} = await domainreq({id,domain})
   return res.status(status).json(msg)
 }))
 // show requests of domain for the admin
+router.get("/domain/req",adminMiddleware, asyncHandler (async(req:any , res)=>{
+  const {status , msg} = await domains()
+  return res.status(status).json(msg)
+}))
 //admin accept the domain 
+router.post("/accept",adminMiddleware, asyncHandler (async(req:any , res)=>{
+  const {id} = req.body
+  const {status , msg} = await acceptDomain({id})
+  return res.status(status).json(msg)
+}))
 // admin reject the domain 
-
+router.post("/reject",adminMiddleware, asyncHandler (async(req:any , res)=>{
+  const {id} = req.body
+  const {status , msg} = await rejectDomain({id})
+  return res.status(status).json(msg)
+}))
 
 export default router;

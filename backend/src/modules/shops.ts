@@ -17,7 +17,7 @@ export interface Ishop extends Document {
   defaultCurrency: string;
   themes: string;
   domain: string;
-  domainStatus: "pending" | "connected" | "rejected";
+  domainStatus: "pending" | "connected" | "rejected" | "" ;
   category: string[];
   balance: number;
   lastCalculatedBalance: Date;
@@ -84,12 +84,13 @@ const shopSchema = new Schema<Ishop>(
 
     domain: {
       type: String,
+      default: ""
     },
 
     domainStatus: {
       type: String,
-      enum: ["pending", "connected", "rejected"],
-      default: "pending",
+      enum: ["pending", "connected", "rejected" , ""],
+      default: "",
     },
 
     category: {
