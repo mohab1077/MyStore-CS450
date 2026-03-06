@@ -37,23 +37,26 @@ router.get("/edit",trederMiddleware, asyncHandler (async(req:any , res)=>{
 }))
 // crud category to my shop
 router.get("/category",trederMiddleware, asyncHandler (async(req:any , res)=>{
+  const myuser = req?.user?._id
   const {id} = req.body
-  const {status , msg} = await getcategory({id})
+  const {status , msg} = await getcategory({id,myuser})
   return res.status(status).json(msg)
 }))
 
 
 router.put("/category",trederMiddleware, asyncHandler (async(req:any , res)=>{
+  const myuser = req?.user?._id
   const {id,categorys} = req.body
-  const {status , msg} = await editcategory({id,categorys})
+  const {status , msg} = await editcategory({id,categorys,myuser})
   return res.status(status).json(msg)
 }))
 
 
 // domain request
 router.post("/domain",trederMiddleware, asyncHandler (async(req:any , res)=>{
+   const myuser = req?.user?._id
   const {id,domain} = req.body
-  const {status , msg} = await domainreq({id,domain})
+  const {status , msg} = await domainreq({id,domain,myuser})
   return res.status(status).json(msg)
 }))
 // show requests of domain for the admin

@@ -60,12 +60,17 @@ export const showshops = async ({ myuser }: Ishow) => {
 }
 interface getcategory {
     id: any;
+    myuser?:any
 }
 
-export const getcategory = async ({ id }: getcategory) => {
+export const getcategory = async ({ id ,myuser }: getcategory) => {
     const find = await shopModel.findById(id);
     if (!find) {
-        return ({ status: 400, msg: " shop found." });
+        return ({ status: 400, msg: " shop not found." });
+    }
+
+     if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
     return ({ status: 200, msg: find.category });
 }
@@ -74,13 +79,17 @@ export const getcategory = async ({ id }: getcategory) => {
 interface ieditcategory {
     id: any;
     categorys: string[]
+    myuser?:any
 
 }
 
-export const editcategory = async ({ id, categorys }: ieditcategory) => {
+export const editcategory = async ({ id, categorys ,myuser }: ieditcategory) => {
     const find = await shopModel.findById(id);
     if (!find) {
         return ({ status: 400, msg: " shop not found." });
+    }
+     if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
     find.category = categorys;
     find.save();
@@ -89,11 +98,15 @@ export const editcategory = async ({ id, categorys }: ieditcategory) => {
 interface Idomain {
     id: any;
     domain: string;
+    myuser:any
 }
-export const domainreq = async ({ id, domain }: Idomain) => {
+export const domainreq = async ({ id, domain , myuser }: Idomain) => {
     const find = await shopModel.findById(id);
     if (!find) {
         return ({ status: 400, msg: " shop not found." });
+    }
+     if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
     if (find.domain != "") {
         return ({ status: 401, msg: "you already requested for a domain before for more information please contact us" });
