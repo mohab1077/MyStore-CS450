@@ -113,3 +113,4 @@ export const getprodTrader = async ({ storeID, myuser }: IgetProdTrader) => {
     return ({ status: 200, msg: findprod })
 
 }
+

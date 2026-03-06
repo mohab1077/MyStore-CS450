@@ -4,7 +4,7 @@ export interface IPayment extends Document {
   storeId: Types.ObjectId;
   orderId: Types.ObjectId;
 
-  provider: "cash" | "stripe" | "moamalat";
+  provider: "cash" | "stripe" | "moamalat" | "Lypay";
   amount: number;
   currency: string;
 
@@ -30,7 +30,7 @@ const paymentSchema = new Schema<IPayment>(
 
     provider: {
       type: String,
-      enum: ["cash", "stripe", "moamalat"],
+      enum: ["cash", "stripe", "moamalat" , "Lypay"],
       required: true,
       index: true,
     },

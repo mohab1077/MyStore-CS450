@@ -1,3 +1,4 @@
+import { bankInfoModel } from "../modules/bankInfo";
 import { shopModel } from "../modules/shops"
 
 interface Icreate {
@@ -60,16 +61,16 @@ export const showshops = async ({ myuser }: Ishow) => {
 }
 interface getcategory {
     id: any;
-    myuser?:any
+    myuser?: any
 }
 
-export const getcategory = async ({ id ,myuser }: getcategory) => {
+export const getcategory = async ({ id, myuser }: getcategory) => {
     const find = await shopModel.findById(id);
     if (!find) {
         return ({ status: 400, msg: " shop not found." });
     }
 
-     if (myuser != find.userId.toString()) {
+    if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
     return ({ status: 200, msg: find.category });
@@ -79,16 +80,16 @@ export const getcategory = async ({ id ,myuser }: getcategory) => {
 interface ieditcategory {
     id: any;
     categorys: string[]
-    myuser?:any
+    myuser?: any
 
 }
 
-export const editcategory = async ({ id, categorys ,myuser }: ieditcategory) => {
+export const editcategory = async ({ id, categorys, myuser }: ieditcategory) => {
     const find = await shopModel.findById(id);
     if (!find) {
         return ({ status: 400, msg: " shop not found." });
     }
-     if (myuser != find.userId.toString()) {
+    if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
     find.category = categorys;
@@ -98,14 +99,14 @@ export const editcategory = async ({ id, categorys ,myuser }: ieditcategory) => 
 interface Idomain {
     id: any;
     domain: string;
-    myuser:any
+    myuser: any
 }
-export const domainreq = async ({ id, domain , myuser }: Idomain) => {
+export const domainreq = async ({ id, domain, myuser }: Idomain) => {
     const find = await shopModel.findById(id);
     if (!find) {
         return ({ status: 400, msg: " shop not found." });
     }
-     if (myuser != find.userId.toString()) {
+    if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
     if (find.domain != "") {
@@ -118,40 +119,89 @@ export const domainreq = async ({ id, domain , myuser }: Idomain) => {
 }
 
 export const domains = async () => {
-    const find =  await shopModel.find({ domainStatus: "pending" },{
-        websiteId:1 ,ShopName:1,domain:1,_id:1
+    const find = await shopModel.find({ domainStatus: "pending" }, {
+        websiteId: 1, ShopName: 1, domain: 1, _id: 1
     });
     return ({ status: 200, msg: find });
 
 }
-interface Idomainn{
-    id:any;
+interface Idomainn {
+    id: any;
 }
-export const acceptDomain = async ({id}:Idomainn)=>{
-const find = await shopModel.findById(id);
-if(!find){
-     return ({ status: 400, msg: " shop not found." });
-}
-if(find.domainStatus != "pending"){
-    return ({ status: 401, msg: "something wrong happend" });
-}
-find.domainStatus = 'connected'
-find.save();
-return ({ status: 201, msg: "accepted the domain successfully." });
+export const acceptDomain = async ({ id }: Idomainn) => {
+    const find = await shopModel.findById(id);
+    if (!find) {
+        return ({ status: 400, msg: " shop not found." });
+    }
+    if (find.domainStatus != "pending") {
+        return ({ status: 401, msg: "something wrong happend" });
+    }
+    find.domainStatus = 'connected'
+    find.save();
+    return ({ status: 201, msg: "accepted the domain successfully." });
 
 }
 
 
-export const rejectDomain = async ({id}:Idomainn)=>{
-const find = await shopModel.findById(id);
-if(!find){
-     return ({ status: 400, msg: " shop not found." });
-}
-if(find.domainStatus != "pending"){
-    return ({ status: 401, msg: "something wrong happend" });
-}
-find.domainStatus = 'rejected'
-find.save();
-return ({ status: 201, msg: "rejected the domain successfully." });
+export const rejectDomain = async ({ id }: Idomainn) => {
+    const find = await shopModel.findById(id);
+    if (!find) {
+        return ({ status: 400, msg: " shop not found." });
+    }
+    if (find.domainStatus != "pending") {
+        return ({ status: 401, msg: "something wrong happend" });
+    }
+    find.domainStatus = 'rejected'
+    find.save();
+    return ({ status: 201, msg: "rejected the domain successfully." });
 
 }
+
+interface Ibal {
+    myuser: any, storeId: any
+}
+export const showbal = async ({ myuser, storeId }: Ibal) => {
+    const find = await shopModel.findById(storeId);
+    if (!find) {
+        return ({ status: 400, msg: " shop not found." });
+    }
+    if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    return ({ status: 200, msg: find.balance });
+
+}
+type PaymentMethod = "cash" | "stripe" | "moamalat" | "Lypay";
+
+interface Ipayment {
+    myuser: any, storeId: any, payments: PaymentMethod[]
+}
+export const payment = async ({ myuser, storeId, payments }: Ipayment) => {
+    const find = await shopModel.findById(storeId);
+    if (!find) {
+        return ({ status: 400, msg: " shop not found." });
+    }
+    if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    for (const a of payments) {
+        if (a == 'Lypay') {
+            if (find.LyPayInfo.name == "") {
+                return ({ status: 400, msg: " you have to add your LYpay information." });
+            }
+        }
+        if (a == "moamalat") {
+            const findbank = await bankInfoModel.findOne({ userId: find.userId })
+            if (!findbank) {
+                return ({ status: 400, msg: " you have to add your bank information." });
+            }
+            if (findbank.status == 'pending') {
+                return ({ status: 400, msg: "You have to wait until the admin accepts your bank information." });
+            }
+        }
+    }
+    find.activePayments = payments;
+    find.save();
+    return ({ status: 400, msg: "payemnts has been updated" });
+}
+

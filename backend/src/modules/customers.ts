@@ -11,7 +11,6 @@ export interface ICustomer extends Document {
   email: string;
   password: string;
   phone: string;
-
   addresses: IAddress[];
   
 }

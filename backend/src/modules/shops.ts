@@ -5,7 +5,7 @@ interface IlyPay {
   BankName: string;
   Iban: string;
 }
-
+const def: IlyPay = { name: "", BankName: "", Iban: "" }
 export interface Ishop extends Document {
   websiteId: string;
   userId: Types.ObjectId;
@@ -17,7 +17,7 @@ export interface Ishop extends Document {
   defaultCurrency: string;
   themes: string;
   domain: string;
-  domainStatus: "pending" | "connected" | "rejected" | "" ;
+  domainStatus: "pending" | "connected" | "rejected" | "";
   category: string[];
   balance: number;
   lastCalculatedBalance: Date;
@@ -27,11 +27,13 @@ export interface Ishop extends Document {
 
 const lyPaySchema = new Schema<IlyPay>(
   {
-    name: { type: String },
-    BankName: { type: String },
-    Iban: { type: String },
+    name: { type: String ,required:true },
+    BankName: { type: String , required: true, },
+    Iban: { type: String , required: true,},
   },
-  { _id: false } 
+
+  { _id: false }
+
 );
 
 const shopSchema = new Schema<Ishop>(
@@ -45,7 +47,7 @@ const shopSchema = new Schema<Ishop>(
 
     userId: {
       type: Schema.Types.ObjectId,
-      ref: "user", 
+      ref: "user",
       required: true,
     },
 
@@ -89,7 +91,7 @@ const shopSchema = new Schema<Ishop>(
 
     domainStatus: {
       type: String,
-      enum: ["pending", "connected", "rejected" , ""],
+      enum: ["pending", "connected", "rejected", ""],
       default: "",
     },
 
@@ -112,7 +114,11 @@ const shopSchema = new Schema<Ishop>(
       default: [],
     },
 
-    LyPayInfo: lyPaySchema,
+    LyPayInfo: {
+      type: lyPaySchema,
+      default: def
+    }
+
   },
   {
     timestamps: true,

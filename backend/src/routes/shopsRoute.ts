@@ -1,7 +1,7 @@
 import express from "express"
 import asyncHandler from "../Errors/asyncHandler";
 import trederMiddleware from "../middlewares/trederMiddleware";
-import { acceptDomain, CreateShop, domainreq, domains, editcategory, editShop, findShop, getcategory, rejectDomain, showshops } from "../service/shopService";
+import { acceptDomain, CreateShop, domainreq, domains, editcategory, editShop, findShop, getcategory, payment, rejectDomain, showbal, showshops } from "../service/shopService";
 import adminMiddleware from "../middlewares/adminMiddleware";
 
 
@@ -76,5 +76,21 @@ router.post("/reject",adminMiddleware, asyncHandler (async(req:any , res)=>{
   const {status , msg} = await rejectDomain({id})
   return res.status(status).json(msg)
 }))
+
+router.post("/balance",trederMiddleware, asyncHandler (async(req:any , res)=>{
+  const myuser = req?.user?._id
+  const {storeId} = req.body
+  const {status , msg} = await showbal({myuser,storeId})
+  return res.status(status).json(msg)
+}))
+
+
+router.put("/payments",trederMiddleware, asyncHandler (async(req:any , res)=>{
+  const myuser = req?.user?._id
+  const {storeId,payments} = req.body
+  const {status , msg} = await payment({myuser,storeId,payments})
+  return res.status(status).json(msg)
+}))
+// create lyinfo 
 
 export default router;

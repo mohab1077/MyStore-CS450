@@ -5,6 +5,7 @@ export interface IInvoice extends Document {
   amountPaid: number;
   date: Date;
   storeId: Types.ObjectId;
+  request? : boolean;
 }
 
 const invoiceSchema = new Schema<IInvoice>(
@@ -30,6 +31,10 @@ const invoiceSchema = new Schema<IInvoice>(
       ref: "shop",
       required: true,
     },
+      request: {
+      type: Boolean,
+      default:false
+    }
   },
   { timestamps: true }
 );
