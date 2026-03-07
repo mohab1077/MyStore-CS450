@@ -66,8 +66,8 @@ export const sighup = async ({ email, password, phone, name }: Isighup) => {
             msg: "Password must contain uppercase, lowercase, number and symbol"
         };
     }
-
-    await usermodel.create({ email, password, phone, name });
+    const hashpass = await bcrypt.hash(password, 10);
+    await usermodel.create({ email, password:hashpass, phone, name });
 
     return {
         status: 200,
@@ -183,7 +183,7 @@ export const getinfo = async ({ myuser }: Iget) => {
     const data = {
         name: find.name, phone: find.phone, email: find.email
     }
-    return ({ status: 400, msg: data });
+    return ({ status: 200, msg: data });
 }
 interface Iinfo{
    myuser: any
@@ -200,5 +200,5 @@ export const putinfo = async ({name , email , phone ,myuser}:Iinfo)=>{
     find.email = email;
     find.phone = phone;
     await find.save()
-    return ({ status: 400, msg: "Information updated successfully." });
+    return ({ status: 200, msg: "Information updated successfully." });
 }

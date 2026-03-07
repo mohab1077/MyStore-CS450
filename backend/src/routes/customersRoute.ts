@@ -1,7 +1,9 @@
 import express from "express"
 import asyncHandler from "../Errors/asyncHandler";
 import trederMiddleware from "../middlewares/trederMiddleware";
-import { getcsm, getcsmOrders } from "../service/customerService";
+import { changePasscsm, ConfirmCodecsm, getcsm, getcsmOrders, getinfocsm, getmyorders, Logincsm, putinfocsm, SendCodecsm, sighupcsm } from "../service/customerService";
+import { forgotPasswordLimiter } from "../middlewares/limit";
+import customerMiddleware from "../middlewares/customerMiddleware";
 
 
 const router = express.Router();
@@ -22,7 +24,62 @@ router.post("/customers",trederMiddleware , asyncHandler (async(req:any , res)=>
 }))
 
 // show the orders pending , paid to customer middlware
-// crud customer tabel
+router.get("/myorders",customerMiddleware , asyncHandler (async(req:any , res)=>{
+  const myuser = req?.user?._id
+  const {status , msg} = await getmyorders({myuser})
+  return res.status(status).json(msg)
+}))
+// rigester customer 
+router.post("/sighup",asyncHandler (async(req , res)=>{
+    const {email , password , phone , name,storeId} = req.body
+    const {status , msg} = await sighupcsm({email , password , phone , name,storeId})
+    return res.status(status).json(msg)
+  }))
+
+//login customer
+
+router.post("/login",forgotPasswordLimiter,asyncHandler (async(req , res)=>{
+    const {email , password,storeId} = req.body
+    const {status , msg} = await Logincsm({email , password,storeId})
+    return res.status(status).json(msg)
+  }))
+// uptate info 
+
+router.get("/info",customerMiddleware , asyncHandler (async(req:any , res)=>{
+  const myuser = req?.user?._id
+  const {status , msg} = await getinfocsm({myuser})
+  return res.status(status).json(msg)
+}))
+
+
+router.put("/info",customerMiddleware , asyncHandler (async(req:any , res)=>{
+  const myuser = req?.user?._id
+  const {name , email , phone,addresses} = req.body
+  const {status , msg} = await putinfocsm({name , email , phone ,myuser,addresses })
+  return res.status(status).json(msg)
+}))
+// forgot password section 
+
+
+router.post("/sendCode", asyncHandler (async(req , res)=>{
+  const {email,storeId} = req.body
+  const {status , msg} = await SendCodecsm({email,storeId})
+  return res.status(status).json(msg)
+}))
+
+router.post("/ConfirmCode",forgotPasswordLimiter, asyncHandler (async(req , res)=>{
+  const {code,email,storeId} = req.body
+  const {status , msg} = await ConfirmCodecsm({code,email,storeId})
+  return res.status(status).json(msg)
+}))
+
+
+router.put("/pass",customerMiddleware , asyncHandler (async(req:any , res)=>{
+  const myuser = req?.user?._id
+  const {password} = req.body
+  const {status , msg} = await changePasscsm({password,myuser})
+  return res.status(status).json(msg)
+}))
 
 
 export default router;

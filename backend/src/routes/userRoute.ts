@@ -10,7 +10,7 @@ const router = express.Router();
 
 
 
-router.post("/login",asyncHandler (async(req , res)=>{
+router.post("/login",forgotPasswordLimiter,asyncHandler (async(req , res)=>{
     const {email , password} = req.body
     const {status , msg,access} = await Login({email , password})
     return res.status(status).json({msg,access})

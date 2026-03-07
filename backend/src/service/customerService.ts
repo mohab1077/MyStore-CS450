@@ -1,6 +1,13 @@
 import { customerModel } from "../modules/customers";
 import { orderModel } from "../modules/orders";
 import { shopModel } from "../modules/shops";
+import jwt from "jsonwebtoken";
+import bcrypt from "bcrypt";
+import validator from "validator";
+import crypto from "crypto";
+import { mailTransporter } from "../Auth/config";
+import { codeModel } from "../modules/codes";
+
 
 interface Igetcsm {
     storeId: any, myuser: any;
@@ -35,5 +42,212 @@ export const getcsmOrders = async ({ storeId, myuser, _id }: Igetorder) => {
     }
     const findorders = await orderModel.find({ customerId: _id, storeId })
     return ({ status: 200, msg: findorders })
+
+}
+
+interface Isigncsm{
+    email:string , password:string , phone:string , name:string,storeId:any
+}
+export const sighupcsm = async ({email , password , phone , name,storeId}:Isigncsm)=>{
+ const find = await customerModel.findOne({ email });
+
+    if (find) {
+        return {
+            status: 400,
+            msg: "This email is already registered. Please try another email"
+        };
+    }
+
+    if (!validator.isStrongPassword(password, {
+        minLength: 8,
+        minLowercase: 1,
+        minUppercase: 1,
+        minNumbers: 1,
+        minSymbols: 1
+    })) {
+        return {
+            status: 400,
+            msg: "Password must contain uppercase, lowercase, number and symbol"
+        };
+    }
+   const hashpass = await bcrypt.hash(password, 10);
+    await customerModel.create({ email, password:hashpass, phone, name,storeId });
+
+    return {
+        status: 200,
+        msg: "You have been signed up successfully"
+    };
+}
+
+
+interface ILogin {
+    email: string;
+    password: string;
+    storeId:any
+}
+
+const chang = (data: any) => {
+    return jwt.sign(data, process.env.jwtpass || '')
+}
+
+export const Logincsm = async ({ email, password,storeId }: ILogin) => {
+    const finduser = await customerModel.findOne({ email ,storeId })
+
+    if (!finduser) {
+        return { msg: "The password or email is incorrect", status: 400 };
+    }
+
+    const pass = await bcrypt.compare(password, finduser.password)
+    if (!pass) {
+        return { msg: "The password or email is incorrect", status: 400 };
+    }
+
+
+    return ({ status: 200, msg: chang({ email }) });
+}
+
+
+interface Iget {
+    myuser: any
+}
+
+export const getinfocsm = async ({ myuser }: Iget) => {
+    const find = await customerModel.findById(myuser);
+    if (!find) {
+        return ({ status: 400, msg: "user not found" });
+    }
+    const data = {
+        name: find.name, phone: find.phone, email: find.email , addresses:find.addresses
+    }
+    return ({ status: 200, msg: data });
+}
+interface IAddress {
+  name: string;        // مثلا: "Home"
+  googleMapLink: string; // رابط Google Maps
+}
+interface Iinfo{
+   myuser: any
+   name:string;
+   phone:string;
+   email:string;
+   addresses:IAddress[]
+}
+export const putinfocsm = async ({name , email , phone ,myuser ,addresses}:Iinfo)=>{
+   const find = await customerModel.findById(myuser);
+    if (!find) {
+        return ({ status: 400, msg: "user not found" });
+    }
+    find.name = name;
+    find.email = email;
+    find.phone = phone;
+    find.addresses = addresses;
+    await find.save()
+    return ({ status: 200, msg: "Information updated successfully." });
+}
+interface Imyorder{
+myuser:any
+}
+export const getmyorders = async({myuser}:Imyorder)=>{
+const find = await orderModel.find({customerId:myuser});
+return ({ status: 200, msg: find });
+}
+
+
+
+
+
+function generateResetCode(): string {
+    return crypto.randomInt(100000, 999999).toString(); // 6 digits
+}
+async function sendResetCodeEmail(
+    to: string,
+    code: string
+) {
+    await mailTransporter.sendMail({
+        from: `"Your App" <${process.env.EMAIL_USER}>`,
+        to,
+        subject: "Password Reset Code",
+        html: `
+      <div style="font-family: Arial, sans-serif">
+        <h2>Password Reset</h2>
+        <p>Your reset code is:</p>
+        <h1 style="letter-spacing:4px">${code}</h1>
+        <p>This code expires in 10 minutes.</p>
+      </div>
+    `,
+    });
+}
+interface ISendCode {
+    email: string;
+    storeId:any;
+}
+export const SendCodecsm = async ({ email ,storeId }: ISendCode) => {
+
+    const user = await customerModel.findOne({ email ,storeId });
+
+
+    if (!user) {
+        return ({ status: 200, msg: "If the email exists, a code was sent." });
+    }
+    const code = generateResetCode();
+
+    const hashedCode = await bcrypt.hash(code, 10);
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+    await codeModel.create({ code: hashedCode, email: email, expiresAt })
+    await sendResetCodeEmail(email, code);
+    return ({ status: 200, msg: "If the email exists, a code was sent." });
+
+}
+interface IconfirmCode {
+    email: string
+    code: string;
+    storeId:any
+}
+export const ConfirmCodecsm = async ({ code, email,storeId }: IconfirmCode) => {
+    const finduser = await customerModel.findOne({ email,storeId })
+
+    if (!finduser) {
+        return { status: 401, msg: "wrong code" };
+    }
+    const find = await codeModel.findOne({ email })
+    if (!find) {
+        return ({ status: 401, msg: "wrong code" });
+    }
+    const comp = await bcrypt.compare(code, find.code);
+    if (!comp) {
+        return ({ status: 401, msg: "wrong code" });
+    }
+    return ({ status: 200, msg: chang({ email }) })
+}
+
+
+interface IchangePass {
+    myuser: any;
+    password: string;
+}
+export const changePasscsm = async ({ password, myuser }: IchangePass) => {
+    if (!validator.isStrongPassword(password, {
+        minLength: 8,
+        minLowercase: 1,
+        minUppercase: 1,
+        minNumbers: 1,
+        minSymbols: 1
+    })) {
+        return {
+            status: 400,
+            msg: "Password must contain uppercase, lowercase, number and symbol"
+        };
+    }
+    const findUser = await customerModel.findById(myuser);
+    const hashpass = await bcrypt.hash(password, 10);
+    if (!findUser) {
+        return ({ status: 400, msg: "user not found" });
+
+    }
+    findUser.password = hashpass;
+    await findUser.save();
+    return ({ status: 200, msg: "password updated" });
+
+
 
 }
