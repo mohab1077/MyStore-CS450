@@ -1,7 +1,8 @@
 import express from "express"
 import asyncHandler from "../Errors/asyncHandler";
 import trederMiddleware from "../middlewares/trederMiddleware";
-import { createprod, delprod, editprod, getprod, getprodTrader } from "../service/productsService";
+import { createprod, delprod, editprod, getAllsearch, getprod, getprodcategory, getprodTrader, getsearch } from "../service/productsService";
+import { productModel } from "../modules/products";
 
 const router = express.Router();
 
@@ -10,51 +11,72 @@ const router = express.Router();
 
 
 // create product
-router.post("/create",trederMiddleware , asyncHandler (async(req:any , res)=>{
+router.post("/create", trederMiddleware, asyncHandler(async (req: any, res) => {
   const myuser = req?.user?._id
-  const {id , name , price , description ,imgs,attributes,stock,category}=req.body
-  const {status , msg} = await createprod({id,myuser , name , price , description ,imgs,attributes,stock,category})
+  const { id, name, price, description, imgs, attributes, stock, category } = req.body
+  const { status, msg } = await createprod({ id, myuser, name, price, description, imgs, attributes, stock, category })
   return res.status(status).json(msg)
 }))
 // upteated a product
-router.put("/edit",trederMiddleware , asyncHandler (async(req:any , res)=>{
+router.put("/edit", trederMiddleware, asyncHandler(async (req: any, res) => {
   const myuser = req?.user?._id
-  const {id , name , price , description ,imgs,attributes,stock,category ,_id}=req.body
+  const { id, name, price, description, imgs, attributes, stock, category, _id, statuss } = req.body
   // id = _id of the product
-  const {status , msg} = await editprod({id,myuser , name , price , description ,imgs,attributes,stock,category,_id})
+  const { status, msg } = await editprod({ id, myuser, name, price, description, imgs, attributes, stock, category, _id, statuss })
   return res.status(status).json(msg)
 }))
 // delete a product 
-router.delete("/prod",trederMiddleware , asyncHandler (async(req:any , res)=>{
+router.delete("/prod", trederMiddleware, asyncHandler(async (req: any, res) => {
   const myuser = req?.user?._id
-  const {id,_id}=req.body
+  const { id, _id } = req.body
   // id = _id of the product
-  const {status , msg} = await delprod({id,myuser,_id})
+  const { status, msg } = await delprod({ id, myuser, _id })
   return res.status(status).json(msg)
 }))
 // show products anyone , dont show the hidden one 
 
-router.get("/prod" , asyncHandler (async(req:any , res)=>{
-  
-  const {websiteId}=req.body
-  
-  const {status , msg} = await getprod({websiteId})
+router.get("/prod", asyncHandler(async (req: any, res) => {
+
+  const { websiteId } = req.body
+
+  const { status, msg } = await getprod({ websiteId })
+  return res.status(status).json(msg)
+}))
+
+// show prod with spiscf category
+
+router.get("/prodCategory", asyncHandler(async (req: any, res) => {
+
+  const { websiteId, category } = req.body
+
+  const { status, msg } = await getprodcategory({ websiteId, category })
   return res.status(status).json(msg)
 }))
 
 // show products for trader 
 
-router.get("/TraderProd" ,trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.get("/TraderProd", trederMiddleware, asyncHandler(async (req: any, res) => {
   const myuser = req?.user?._id
-  const {storeID,}=req.body
+  const { storeID, } = req.body
 
-  const {status , msg} = await getprodTrader({storeID,myuser})
+  const { status, msg } = await getprodTrader({ storeID, myuser })
   return res.status(status).json(msg)
 }))
 
+// search for product show limit 
+router.get("/search", asyncHandler(async (req: any, res) => {
+  const q = req.query.q;
+  const { status, msg } = await getsearch({ q })
+  return res.status(status).json(msg)
+}))
+// search for product show all
 
 
-
+router.get("/Allsearch", asyncHandler(async (req: any, res) => {
+  const q = req.query.q;
+  const { status, msg } = await getAllsearch({ q })
+  return res.status(status).json(msg)
+}))
 
 
 

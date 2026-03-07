@@ -1,0 +1,61 @@
+import { couponModel } from "../modules/copons";
+import { shopModel } from "../modules/shops";
+
+interface Icopon {
+    myuser: any
+    , storeId: any
+    , _id?: string,
+    Code: string,
+    value: number,
+    daysOfTheCopon: number
+}
+
+export const createcopon = async ({ myuser, storeId, Code, value, daysOfTheCopon }: Icopon) => {
+    const find = await shopModel.findById(storeId);
+    if (!find) {
+        return ({ status: 400, msg: " shop not found." });
+    }
+    if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + daysOfTheCopon);
+    await couponModel.create({ storeId, Code, value, daysOfTheCopon, expiresAt })
+    return ({ status: 200, msg: " copon has been Created." });
+}
+
+interface Idelcopon {
+    myuser: any
+    , storeId: any
+    , _id: string,
+}
+
+export const deletecopon = async ({ myuser, storeId, _id }: Idelcopon) => {
+    const find = await shopModel.findById(storeId);
+    if (!find) {
+        return ({ status: 400, msg: " shop not found." });
+    }
+    if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    await couponModel.findByIdAndDelete(_id)
+    return ({ status: 200, msg: " copon has been Deleted." });
+}
+
+interface Ishowcopon {
+    myuser: any
+    , storeId: any
+}
+
+export const showcopon = async ({ myuser, storeId }: Ishowcopon) => {
+const find = await shopModel.findById(storeId);
+    if (!find) {
+        return ({ status: 400, msg: " shop not found." });
+    }
+    if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    const copons = await couponModel.find({storeId})
+    return ({ status: 200, msg: copons });
+
+}

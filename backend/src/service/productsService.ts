@@ -8,7 +8,8 @@ interface Iprod {
     id: any,
     myuser: any,
     name: string, price: number, description: string, imgs: string[], attributes: IAttribute[], stock: number, category: string,
-    _id?: string
+    _id?: string,
+
 
 }
 export const createprod = async ({ id, myuser, name, price, description, imgs, attributes, stock, category }: Iprod) => {
@@ -30,9 +31,16 @@ export const createprod = async ({ id, myuser, name, price, description, imgs, a
 
 
 
+interface Iprod2 {
+    id: any,
+    myuser: any,
+    name: string, price: number, description: string, imgs: string[], attributes: IAttribute[], stock: number, category: string,
+    _id?: string,
+    statuss: "active" | "hidden";
 
+}
 
-export const editprod = async ({ id, myuser, name, price, description, imgs, attributes, stock, category, _id }: Iprod) => {
+export const editprod = async ({ id, myuser, name, price, description, imgs, attributes, stock, category, _id, statuss }: Iprod2) => {
     const find = await shopModel.findById(id);
     if (!find) {
         return ({ status: 400, msg: "shop not found" });
@@ -55,6 +63,7 @@ export const editprod = async ({ id, myuser, name, price, description, imgs, att
     findprod.attributes = attributes;
     findprod.stock = stock;
     findprod.category = category;
+    findprod.status = statuss;
     findprod.save();
 
 
@@ -96,6 +105,21 @@ export const getprod = async ({ websiteId }: Igerprod) => {
     return ({ status: 200, msg: findprods })
 }
 
+
+interface Igerprodcat {
+    websiteId: string;
+    category:string;
+}
+export const getprodcategory = async ({ websiteId,category }: Igerprodcat) => {
+    const find = await shopModel.findOne({ websiteId }, { _id: 1 });
+    if (!find) {
+        return ({ status: 400, msg: "shop not found" })
+    }
+    const findprods = await productModel.find({ storeId: find._id, status: 'active',category });
+    return ({ status: 200, msg: findprods })
+}
+
+
 interface IgetProdTrader {
     storeID: any, myuser: any;
 }
@@ -114,3 +138,22 @@ export const getprodTrader = async ({ storeID, myuser }: IgetProdTrader) => {
 
 }
 
+interface IgetSearch {
+    q: string;
+}
+export const getsearch = async ({ q }: IgetSearch) => {
+    const results = await productModel.find({
+        name: { $regex: `^${q}`, $options: "i" }
+    }).limit(5);
+    return ({ status: 200, msg: results })
+
+}
+
+
+export const getAllsearch = async ({ q }: IgetSearch) => {
+    const results = await productModel.find({
+        name: { $regex: `^${q}`, $options: "i" }
+    });
+    return ({ status: 200, msg: results })
+
+}

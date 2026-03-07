@@ -1,0 +1,45 @@
+import express from "express"
+import trederMiddleware from "../middlewares/trederMiddleware";
+import asyncHandler from "../Errors/asyncHandler";
+import { createcopon, deletecopon, showcopon } from "../service/coponsService";
+
+const router = express.Router();
+
+
+// create copon of the store
+router.post("/create",trederMiddleware, asyncHandler (async(req:any , res)=>{
+  const myuser = req?.user?._id
+  const {storeId,Code,value,daysOfTheCopon} = req.body
+  const {status , msg} = await createcopon({myuser,storeId,Code,value,daysOfTheCopon})
+  return res.status(status).json(msg)
+}))
+
+// delete copon
+router.delete("/create",trederMiddleware, asyncHandler (async(req:any , res)=>{
+  const myuser = req?.user?._id
+  const {storeId,_id} = req.body
+  const {status , msg} = await deletecopon({myuser,storeId,_id})
+  return res.status(status).json(msg)
+}))
+// show copons of the store
+router.post("/show",trederMiddleware, asyncHandler (async(req:any , res)=>{
+  const myuser = req?.user?._id
+  const {storeId} = req.body
+  const {status , msg} = await showcopon({myuser,storeId})
+  return res.status(status).json(msg)
+}))
+// for customer is copon available?  later.........
+
+
+
+
+
+
+
+
+
+
+
+
+
+export default router;

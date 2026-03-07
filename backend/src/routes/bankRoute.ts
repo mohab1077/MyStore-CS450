@@ -19,7 +19,7 @@ router.post("/create",trederMiddleware, asyncHandler (async(req:any , res)=>{
 
 router.post("/get",trederMiddleware, asyncHandler (async(req:any , res)=>{
   const myuser = req?.user?._id
-  const {storeId,iban,bankName,name} = req.body
+  const {storeId} = req.body
   const {status , msg} = await getBank({myuser,storeId})
   return res.status(status).json(msg)
 }))
