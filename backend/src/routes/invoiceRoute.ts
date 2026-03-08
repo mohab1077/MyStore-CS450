@@ -1,7 +1,8 @@
 import express from "express"
 import trederMiddleware from "../middlewares/trederMiddleware";
 import asyncHandler from "../Errors/asyncHandler";
-import { requestinvoice, showinvoice } from "../service/invoiceService";
+import { limitsearch, requestinvoice, showAllInvoices, showinvoice, totalsearch } from "../service/invoiceService";
+import adminMiddleware from "../middlewares/adminMiddleware";
 
 
 
@@ -26,8 +27,28 @@ router.post("/invoice/fast",trederMiddleware, asyncHandler (async(req:any , res)
 }))
 
 
+// show the all invoices 
+router.get("/",adminMiddleware, asyncHandler (async(req:any , res)=>{  /// pagination later!!
+  const {status , msg} = await showAllInvoices()
+  return res.status(status).json(msg)
+}))
+
+// search the invoices limit 
+
+router.post("/limitsearch",adminMiddleware, asyncHandler (async(req:any , res)=>{  /// pagination later!!
+  const q = req.query.q;
+  const {status , msg} = await limitsearch({q})
+  return res.status(status).json(msg)
+}))
 
 
+// total search 
+
+router.post("/allsearch",adminMiddleware, asyncHandler (async(req:any , res)=>{  /// pagination later!!
+  const q = req.query.q;
+  const {status , msg} = await totalsearch({q})
+  return res.status(status).json(msg)
+}))
 
 
 

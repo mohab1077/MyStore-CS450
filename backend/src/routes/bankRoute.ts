@@ -1,7 +1,8 @@
 import express from "express"
 import trederMiddleware from "../middlewares/trederMiddleware";
 import asyncHandler from "../Errors/asyncHandler";
-import { createBank, getBank } from "../service/bankService";
+import { acceptbank, createBank, getBank, rejectbank, showrequestedbank } from "../service/bankService";
+import adminMiddleware from "../middlewares/adminMiddleware";
 
 const router = express.Router();
 
@@ -24,5 +25,21 @@ router.post("/get",trederMiddleware, asyncHandler (async(req:any , res)=>{
   return res.status(status).json(msg)
 }))
 
-
+// show the requested bankinfo 
+router.get("/",adminMiddleware, asyncHandler (async(req:any , res)=>{ // pagination!!
+  const {status , msg} = await showrequestedbank()
+  return res.status(status).json(msg)
+}))
+// approved the requested bankinfo
+router.post("/accept",adminMiddleware, asyncHandler (async(req:any , res)=>{ 
+   const {_id} = req.body
+  const {status , msg} = await acceptbank({_id})
+  return res.status(status).json(msg)
+}))
+// rejected the request 
+router.post("/reject",adminMiddleware, asyncHandler (async(req:any , res)=>{ 
+   const {_id} = req.body
+  const {status , msg} = await rejectbank({_id})
+  return res.status(status).json(msg)
+}))
 export default router;

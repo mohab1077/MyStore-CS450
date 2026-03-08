@@ -39,3 +39,32 @@ export const getBank = async ({ myuser, storeId }: Igetbank) => {
     return ({ status: 200, msg: findbank });
 
 }
+
+
+export const showrequestedbank = async () => {
+    const find = await bankInfoModel.find({ status: 'pending' }) // pagintaion 
+    return ({ status: 200, msg: find });
+}
+interface Iacceptbank {
+    _id: any
+}
+export const acceptbank = async ({ _id }: Iacceptbank) => {
+    const find = await bankInfoModel.findById(_id);
+    if (!find) {
+        return ({ status: 400, msg: "not found" });
+    }
+    find.status = "approved";
+    await find.save();
+    return ({ status: 200, msg: "bank info approved" });
+}
+
+
+export const rejectbank = async ({ _id }: Iacceptbank) => {
+    const find = await bankInfoModel.findById(_id);
+    if (!find) {
+        return ({ status: 400, msg: "not found" });
+    }
+    find.status = "rejected";
+    await find.save();
+    return ({ status: 200, msg: "bank info rejected" });
+}

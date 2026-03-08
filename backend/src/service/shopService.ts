@@ -1,4 +1,6 @@
 import { bankInfoModel } from "../modules/bankInfo";
+import { Counter } from "../modules/counter";
+import { invoiceModel } from "../modules/invoice";
 import { shopModel } from "../modules/shops"
 
 interface Icreate {
@@ -214,7 +216,7 @@ export const payment = async ({ myuser, storeId, payments }: Ipayment) => {
 interface Ishowalls {
     myuser: any
 }
-export const showshopsall = async ({ myuser }: Ishowalls) => {
+export const showshopsall = async ({ myuser }: Ishowalls) => {//pagination !!
     const find = await shopModel.find({});
     return ({ status: 200, msg: find });
 }
@@ -229,7 +231,7 @@ export const getsearchshop = async ({ q }: IgetSearch) => {
         $or: [
             { ShopName: { $regex: `^${q}`, $options: "i" } },
             { websiteId: { $regex: `^${q}`, $options: "i" } },
-             { shopNumber: { $regex: `^${q}`, $options: "i" } }
+            { shopNumber: { $regex: `^${q}`, $options: "i" } }
 
         ]
     }).limit(5);
@@ -243,23 +245,71 @@ export const getAllsearchshop = async ({ q }: IgetSearch) => {
         $or: [
             { ShopName: { $regex: `^${q}`, $options: "i" } },
             { websiteId: { $regex: `^${q}`, $options: "i" } },
-             { shopNumber: { $regex: `^${q}`, $options: "i" } }
+            { shopNumber: { $regex: `^${q}`, $options: "i" } }
 
         ]
     });
     return ({ status: 200, msg: results })
 
 }
-interface Ishopstatus{
-    _id:any;
+interface Ishopstatus {
+    _id: any;
     Status: "active" | "banned";
 }
-export const shopstatus = async ({_id,Status}:Ishopstatus)=>{
-const find = await shopModel.findById(_id);
-if(!find){
-    return ({ status: 400, msg: "shop not found" });
+export const shopstatus = async ({ _id, Status }: Ishopstatus) => {
+    const find = await shopModel.findById(_id);
+    if (!find) {
+        return ({ status: 400, msg: "shop not found" });
+    }
+    find.Status = Status;
+    await find.save();
+    return ({ status: 200, msg: "Status updated successfully." });
 }
-find.Status = Status;
-await find.save();
-return ({ status: 200, msg: "Status updated successfully." });
+
+
+export const getbills = async () => {
+    const result = await shopModel.aggregate([
+        {
+            $group: {
+                _id: null,
+                totalBalance: { $sum: "$balance" }
+            }
+        }
+    ]);
+
+    const total = result[0]?.totalBalance || 0;
+
+    return { status: 200, msg: total };
+}
+
+export async function getNextSequence(key: string): Promise<number> {
+    const doc = await Counter.findOneAndUpdate(
+        { key },                  // الوثيقة اللي بنزيدها
+        { $inc: { seq: 1 } },     // ✅ زيادة ذرّية
+        { new: true, upsert: true } // new: يرجّع بعد التحديث، upsert: ينشئها لو مش موجودة
+    );
+
+    return doc.seq;
+
+
+}
+interface Iupbill {
+    _id: any;
+    amount: number;
+}
+
+
+export const upbills = async ({ _id, amount }: Iupbill) => {
+    const find = await shopModel.findById(_id);
+    if (!find) {
+        return { status: 400, msg: "shop not found" };
+    }
+    if (find.balance < amount) {
+        return { status: 400, msg: "The bill will become negative" };
+    }
+    find.balance -= amount;
+    await find.save();
+    const invoiceNumber = (await getNextSequence("invoice")).toString();
+    await invoiceModel.create({ invoiceNumber, amountPaid: amount, storeId: _id, date: new Date() })
+    return { status: 200, msg: "Bill updated successfully" };
 }

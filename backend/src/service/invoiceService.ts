@@ -47,3 +47,34 @@ export const requestinvoice = async ({ myuser, storeId, amount }: Ireq) => {
     await invoiceModel.create({ invoiceNumber, amountPaid: amount, storeId, request: true, date: new Date() })
     return ({ status: 201, msg: "The invoice has been requested" });
 }
+
+
+export const showAllInvoices = async ()=>{
+    const find = await invoiceModel.find({})   /// pagination later!!
+    return ({ status: 201, msg: find });
+}
+
+interface Ilimit{
+    q:string;
+}
+export const limitsearch = async ({q}:Ilimit)=>{
+ const results = await invoiceModel.find({
+        $or: [
+            { invoiceNumber: { $regex: `^${q}`, $options: "i" } },
+            { date: { $regex: `^${q}`, $options: "i" } },
+        ]
+    }).limit(5);
+    return ({ status: 200, msg: results })
+}
+
+
+
+export const totalsearch = async ({q}:Ilimit)=>{
+ const results = await invoiceModel.find({
+        $or: [
+            { invoiceNumber: { $regex: `^${q}`, $options: "i" } },
+            { date: { $regex: `^${q}`, $options: "i" } },
+        ]
+    })
+    return ({ status: 200, msg: results })
+}

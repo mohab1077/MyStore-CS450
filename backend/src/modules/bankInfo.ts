@@ -5,7 +5,7 @@ export interface IBankInfo extends Document {
   iban: string;
   bankName: string;
   name: string;
-  status: "approved" | "pending";
+  status: "approved" | "pending" |"rejected";
 }
 
 const bankInfoSchema = new Schema<IBankInfo>(
@@ -36,7 +36,7 @@ const bankInfoSchema = new Schema<IBankInfo>(
 
     status: {
       type: String,
-      enum: ["approved", "pending"],
+      enum: ["approved", "pending","rejected"],
       default: "pending",
     },
   },

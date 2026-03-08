@@ -1,7 +1,7 @@
 import express from "express"
 import asyncHandler from "../Errors/asyncHandler";
 import trederMiddleware from "../middlewares/trederMiddleware";
-import { acceptDomain, CreateShop, domainreq, domains, editcategory, editShop, findShop, getAllsearchshop, getcategory, getsearchshop, payment, rejectDomain, shopstatus, showbal, showshops, showshopsall } from "../service/shopService";
+import { acceptDomain, CreateShop, domainreq, domains, editcategory, editShop, findShop, getAllsearchshop, getbills, getcategory, getsearchshop, payment, rejectDomain, shopstatus, showbal, showshops, showshopsall, upbills } from "../service/shopService";
 import adminMiddleware from "../middlewares/adminMiddleware";
 
 
@@ -101,7 +101,7 @@ router.get("/showshops",adminMiddleware, asyncHandler (async(req:any , res)=>{ /
 }))
 
 // search for shops show limit 
-router.get("/search", asyncHandler(async (req: any, res) => {
+router.get("/search",adminMiddleware, asyncHandler(async (req: any, res) => {
   const q = req.query.q;
   const { status, msg } = await getsearchshop({ q })
   return res.status(status).json(msg)
@@ -109,18 +109,28 @@ router.get("/search", asyncHandler(async (req: any, res) => {
 // search for shops show all
 
 
-router.get("/Allsearch", asyncHandler(async (req: any, res) => {
+router.get("/Allsearch",adminMiddleware, asyncHandler(async (req: any, res) => {
   const q = req.query.q;
   const { status, msg } = await getAllsearchshop({ q })
   return res.status(status).json(msg)
 }))
 // edit status ban or active
-router.post("/shopstatus", asyncHandler(async (req: any, res) => {
+router.post("/shopstatus",adminMiddleware, asyncHandler(async (req: any, res) => {
   const {_id,Status} = req.body
   const { status, msg } = await shopstatus({_id,Status })
   return res.status(status).json(msg)
 }))
-
+// show the total balance of all shops by admin
+router.get("/getbiils",adminMiddleware, asyncHandler(async (req: any, res) => {
+  const { status, msg } = await getbills()
+  return res.status(status).json(msg)
+}))
+// uptate the balance of the shop and create invoice by admin
+router.post("/bills",adminMiddleware, asyncHandler(async (req: any, res) => {
+  const {_id,amount} = req.body
+  const { status, msg } = await upbills({_id,amount})
+  return res.status(status).json(msg)
+}))
 
 
 export default router;

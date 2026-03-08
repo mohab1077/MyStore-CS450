@@ -23,6 +23,7 @@ export interface Ishop extends Document {
   lastCalculatedBalance: Date;
   activePayments: string[];
   LyPayInfo: IlyPay;
+  // here u add the bankinfo id
 }
 
 const lyPaySchema = new Schema<IlyPay>(
