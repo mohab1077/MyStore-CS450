@@ -181,7 +181,7 @@ interface Ineworder {
     storeId: any, myuser: any,
     method: "cash" | "stripe" | "moamalat" | "Lypay";
     copon: string;
-    address:string;
+    address: string;
 
 }
 
@@ -196,7 +196,7 @@ export async function getNextSequence(key: string): Promise<number> {
 
 
 }
-export const neworder = async ({ storeId, myuser, method, copon ,address }: Ineworder) => {
+export const neworder = async ({ storeId, myuser, method, copon, address }: Ineworder) => {
     const findCart = await cartModel.findOne({ status: "pending", storeId, userId: myuser });
     if (!findCart) {
         return ({ status: 400, msg: "cart not found" })
@@ -212,10 +212,10 @@ export const neworder = async ({ storeId, myuser, method, copon ,address }: Inew
             return ({ status: 400, msg: "product not found" })
         }
         totalAmount += (find.price * item.quantity)
-        if(find.stock<item.quantity){
+        if (find.stock < item.quantity) {
             return ({ status: 400, msg: `Not enough stock for ${find.name}. Available stock: ${find.stock}` })
         }
-        find.stock -=item.quantity;
+        find.stock -= item.quantity;
         await find.save();
     }
     if (copon != "") {
@@ -233,8 +233,8 @@ export const neworder = async ({ storeId, myuser, method, copon ,address }: Inew
     }
 
     // create order
-    const order = await orderModel.create({ orderNumber, storeId, customerId: myuser, products: findCart.items,totalAmount,shippingAddress:address })
-    
+    const order = await orderModel.create({ orderNumber, storeId, customerId: myuser, products: findCart.items, totalAmount, shippingAddress: address })
+
 
     // open strip or moamalat or other payments sessions 
 
@@ -244,7 +244,55 @@ export const neworder = async ({ storeId, myuser, method, copon ,address }: Inew
 
     //// take the provicer ref from strip
 
-    await paymentModel.create({storeId,orderId:order._id,provider:method,amount:totalAmount,providerRef:""})
-    return ({ status: 200, msg: {order:order , goingto:""} })
+    await paymentModel.create({ storeId, orderId: order._id, provider: method, amount: totalAmount, providerRef: "" })
+    return ({ status: 200, msg: { order: order, goingto: "" } })
 
+}
+interface Isucc {
+    _id: any
+}
+export const successorder = async ({ _id }: Isucc) => {
+    const findorder = await orderModel.findById(_id);
+    if (!findorder) {
+        return ({ status: 400, msg: "order not found" })
+    }
+    findorder.paymentStatus = 'paid';
+    await findorder.save();
+    const findpayment = await paymentModel.findOne({ orderId: _id });
+    if (!findpayment) {
+        return ({ status: 400, msg: "something went wrong pls check db" })
+    }
+    findpayment.status = 'paid'
+    return ({ status: 200, msg: "payment has been paid" });
+
+}
+
+export const faliedorder = async ({ _id }: Isucc) => {
+    const findorder = await orderModel.findById(_id);
+    if (!findorder) {
+        return ({ status: 400, msg: "order not found" })
+    }
+    for (const item of findorder.products) {
+        const findprod = await productModel.findById(item.productId);
+        if (!findprod) {
+            return ({ status: 400, msg: "something went wrong pls check db" })
+        }
+        findprod.stock += item.quantity;
+        await findprod.save();
+    }
+
+    const findpayment = await paymentModel.findOne({ orderId: _id });
+    if (!findpayment) {
+        return ({ status: 400, msg: "something went wrong pls check db" })
+    }
+    findpayment.status = 'failed'
+    return ({ status: 200, msg: "payment has been failed" });
+}
+interface Imyroder{
+    myuser:any;
+    storeId:any;
+}
+export const myorders = async ({myuser,storeId}:Imyroder)=>{
+const find = await orderModel.find({storeId,customerId:myuser});
+return ({ status: 200, msg: find });
 }

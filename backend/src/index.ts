@@ -52,6 +52,10 @@ app.use((err:any, req:any, res:any, next:any) => {
 // change the themes on shop table
 // check the ids of the shops may it be another id shop (VERRY IMPORTANT !!) / done recheck
 // do the pagination on all project later !!
+// do recheck for status of the shop ban or not !!
+
+
+// after finish go to strip payment , then go dropshipping the orders then testing !!! 
 
 const server = app.listen(port, "0.0.0.0", () => {
   console.log(`Server is running at: http://0.0.0.0:${port}`);

@@ -23,20 +23,25 @@ export const findShop = async ({ websiteId }: Ifind) => {
         return ({ status: 400, msg: "this shop id already taken" });
     }
 
-    return ({ status: 200, msg: "" });
+    return ({ status: 200, msg: find });
 
 }
-
+interface IlyPay {
+    name: string;
+    BankName: string;
+    Iban: string;
+}
 interface Ieditshop {
     ShopName: string;
     logo: string;
     description: string;
     shopNumber: string;
     defaultCurrency: string;
-    id: string
+    id: string;
+    LyPayInfo: IlyPay;
 
 }
-export const editShop = async ({ ShopName, logo, description, shopNumber, defaultCurrency, id }: Ieditshop) => {
+export const editShop = async ({ ShopName, logo, description, shopNumber, defaultCurrency, id, LyPayInfo }: Ieditshop) => {
     const find = await shopModel.findById(id);
     if (!find) {
         return ({ status: 400, msg: "this id not found on db" });
@@ -46,8 +51,9 @@ export const editShop = async ({ ShopName, logo, description, shopNumber, defaul
     find.description = description;
     find.shopNumber = shopNumber;
     find.defaultCurrency = defaultCurrency;
+    find.LyPayInfo = LyPayInfo;
     await find.save();
-    return ({ status: 400, msg: "Information updated successfully." });
+    return ({ status: 200, msg: "Information updated successfully." });
 }
 interface Ishow {
     myuser: any
@@ -202,6 +208,58 @@ export const payment = async ({ myuser, storeId, payments }: Ipayment) => {
     }
     find.activePayments = payments;
     find.save();
-    return ({ status: 400, msg: "payemnts has been updated" });
+    return ({ status: 200, msg: "payemnts has been updated" });
 }
 
+interface Ishowalls {
+    myuser: any
+}
+export const showshopsall = async ({ myuser }: Ishowalls) => {
+    const find = await shopModel.find({});
+    return ({ status: 200, msg: find });
+}
+
+
+
+interface IgetSearch {
+    q: string;
+}
+export const getsearchshop = async ({ q }: IgetSearch) => {
+    const results = await shopModel.find({
+        $or: [
+            { ShopName: { $regex: `^${q}`, $options: "i" } },
+            { websiteId: { $regex: `^${q}`, $options: "i" } },
+             { shopNumber: { $regex: `^${q}`, $options: "i" } }
+
+        ]
+    }).limit(5);
+    return ({ status: 200, msg: results })
+
+}
+
+
+export const getAllsearchshop = async ({ q }: IgetSearch) => {
+    const results = await shopModel.find({
+        $or: [
+            { ShopName: { $regex: `^${q}`, $options: "i" } },
+            { websiteId: { $regex: `^${q}`, $options: "i" } },
+             { shopNumber: { $regex: `^${q}`, $options: "i" } }
+
+        ]
+    });
+    return ({ status: 200, msg: results })
+
+}
+interface Ishopstatus{
+    _id:any;
+    Status: "active" | "banned";
+}
+export const shopstatus = async ({_id,Status}:Ishopstatus)=>{
+const find = await shopModel.findById(_id);
+if(!find){
+    return ({ status: 400, msg: "shop not found" });
+}
+find.Status = Status;
+await find.save();
+return ({ status: 200, msg: "Status updated successfully." });
+}

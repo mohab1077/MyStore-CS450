@@ -2,7 +2,7 @@
 import express from "express"
 import trederMiddleware from "../middlewares/trederMiddleware";
 import asyncHandler from "../Errors/asyncHandler";
-import { getHistorySells, getmonthlySells, gettodaySells, neworder, putOrdersTrader, showOrdersTrader } from "../service/orderService";
+import { faliedorder, getHistorySells, getmonthlySells, gettodaySells, myorders, neworder, putOrdersTrader, showOrdersTrader, successorder } from "../service/orderService";
 import customerMiddleware from "../middlewares/customerMiddleware";
 
 const router = express.Router();
@@ -57,13 +57,28 @@ router.post("/neworder",customerMiddleware , asyncHandler (async(req:any , res)=
   return res.status(status).json(msg)
 }))
 // falied .back the stock to the original order and put the payment as falided use _id
-
+router.post("/falied" , asyncHandler (async(req:any , res)=>{
+  const {_id} = req.body
+  const {status , msg} = await faliedorder({_id})
+  return res.status(status).json(msg)
+}))
 // success put the order as paid ,  also the payment as paid  use_id
-
-// upteda the payment status if its cash 
+router.post("/success" , asyncHandler (async(req:any , res)=>{
+  const {_id} = req.body
+  const {status , msg} = await successorder({_id})
+  return res.status(status).json(msg)
+}))
 
 
 // show orders of the customer later
+router.get("/myorder" ,customerMiddleware, asyncHandler (async(req:any , res)=>{
+  const myuser = req?.user?._id
+  const {storeId} = req.body
+  const {status , msg} = await myorders({myuser,storeId})
+  return res.status(status).json(msg)
+}))
+
+// upteda the payment status if its cash 
 
 
 export default router;
