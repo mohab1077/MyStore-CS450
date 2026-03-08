@@ -48,14 +48,30 @@ interface Ishowcopon {
 }
 
 export const showcopon = async ({ myuser, storeId }: Ishowcopon) => {
-const find = await shopModel.findById(storeId);
+    const find = await shopModel.findById(storeId);
     if (!find) {
         return ({ status: 400, msg: " shop not found." });
     }
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    const copons = await couponModel.find({storeId})
+    const copons = await couponModel.find({ storeId })
     return ({ status: 200, msg: copons });
 
+}
+
+interface Ivalid {
+    storeId: any, copon: string
+}
+export const validcopon = async ({ storeId, copon }: Ivalid) => {
+    const findCopon = await couponModel.findOne({ storeId, code: copon });
+    if (!findCopon) {
+        return ({ status: 400, msg: "copon not found" })
+    }
+    const now = new Date();
+
+    if (findCopon.expiresAt < now) {
+        return ({ status: 400, msg: "copon is expired" })
+    }
+    return ({ status: 200, msg: findCopon })
 }

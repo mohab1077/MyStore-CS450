@@ -1,6 +1,11 @@
 import { Types } from "mongoose";
 import { orderModel } from "../modules/orders";
 import { shopModel } from "../modules/shops"
+import { cartModel } from "../modules/cart";
+import { Counter } from "../modules/counter";
+import { productModel } from "../modules/products";
+import { couponModel } from "../modules/copons";
+import { paymentModel } from "../modules/payments";
 
 interface Ishow {
     storeId: any, myuser: any
@@ -170,5 +175,76 @@ export const getmonthlySells = async ({ storeId, myuser, month, year }: Igetmont
         msg: result[0] || { totalSales: 0, ordersCount: 0 }
     };
 
+
+}
+interface Ineworder {
+    storeId: any, myuser: any,
+    method: "cash" | "stripe" | "moamalat" | "Lypay";
+    copon: string;
+    address:string;
+
+}
+
+export async function getNextSequence(key: string): Promise<number> {
+    const doc = await Counter.findOneAndUpdate(
+        { key },                  // الوثيقة اللي بنزيدها
+        { $inc: { seq: 1 } },     // ✅ زيادة ذرّية
+        { new: true, upsert: true } // new: يرجّع بعد التحديث، upsert: ينشئها لو مش موجودة
+    );
+
+    return doc.seq;
+
+
+}
+export const neworder = async ({ storeId, myuser, method, copon ,address }: Ineworder) => {
+    const findCart = await cartModel.findOne({ status: "pending", storeId, userId: myuser });
+    if (!findCart) {
+        return ({ status: 400, msg: "cart not found" })
+    }
+    findCart.status = "complete";
+    await findCart.save();
+    const orderNumber = await getNextSequence("orderNumber");
+
+    let totalAmount = 0;
+    for (const item of findCart.items) {
+        const find = await productModel.findById(item.productId)
+        if (!find) {
+            return ({ status: 400, msg: "product not found" })
+        }
+        totalAmount += (find.price * item.quantity)
+        if(find.stock<item.quantity){
+            return ({ status: 400, msg: `Not enough stock for ${find.name}. Available stock: ${find.stock}` })
+        }
+        find.stock -=item.quantity;
+        await find.save();
+    }
+    if (copon != "") {
+        const findCopon = await couponModel.findOne({ storeId, code: copon });
+        if (!findCopon) {
+            return ({ status: 400, msg: "copon not found" })
+        }
+        const now = new Date();
+
+        if (findCopon.expiresAt < now) {
+            return ({ status: 400, msg: "copon is expired" })
+        }
+        const neg = totalAmount * findCopon.value / 100;
+        totalAmount -= neg;
+    }
+
+    // create order
+    const order = await orderModel.create({ orderNumber, storeId, customerId: myuser, products: findCart.items,totalAmount,shippingAddress:address })
+    
+
+    // open strip or moamalat or other payments sessions 
+
+
+    /////
+
+
+    //// take the provicer ref from strip
+
+    await paymentModel.create({storeId,orderId:order._id,provider:method,amount:totalAmount,providerRef:""})
+    return ({ status: 200, msg: {order:order , goingto:""} })
 
 }

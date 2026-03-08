@@ -1,0 +1,56 @@
+import { cartModel } from "../modules/cart";
+
+interface Iadd {
+    _id: any, myuser: any, storeId: any
+}
+export const addcart = async ({ _id, myuser, storeId }: Iadd) => {
+    const findCart = await cartModel.findOne({ status: "pending", storeId, userId: myuser });
+    if (!findCart) {
+        return ({ status: 400, msg: "cart not found" })
+    }
+    findCart.items.push({ productId: _id, quantity: 1 })
+    await findCart.save()
+    return ({ status: 200, msg: "Product added to Cart" })
+}
+
+interface Iedit {
+    _id: any, myuser: any, storeId: any, quatity: number
+}
+
+export const editcart = async ({ _id, myuser, storeId, quatity }: Iedit) => {
+    const findCart = await cartModel.findOne({ status: "pending", storeId, userId: myuser });
+    if (!findCart) {
+        return ({ status: 400, msg: "cart not found" })
+    }
+
+    const existingItem = findCart.items.find(
+        (item) => item.productId.toString() === _id
+    );
+
+    if (existingItem) {
+        existingItem.quantity = quatity;
+    } else {
+        findCart.items.push({
+            productId: _id,
+            quantity: 1
+        });
+    }
+
+    await findCart.save();
+    return ({ status: 200, msg: "Product has been updated in the cart." })
+
+}
+
+
+export const delcart = async ({ _id, myuser, storeId }: Iadd) => {
+    const findCart = await cartModel.findOne({ status: "pending", storeId, userId: myuser });
+    if (!findCart) {
+        return ({ status: 400, msg: "cart not found" })
+    }
+    findCart.items = findCart.items.filter(
+        (item) => item.productId.toString() !== _id
+    );
+
+    await findCart.save();
+    return ({ status: 200, msg: "Product has been deleted " })
+}

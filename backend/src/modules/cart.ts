@@ -3,6 +3,7 @@ import mongoose, { Schema, Document, Types } from "mongoose";
 interface ICartItem {
   productId: Types.ObjectId;
   quantity: number;
+  price?:number
 }
 
 export interface ICart extends Document {
