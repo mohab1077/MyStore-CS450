@@ -1,3 +1,4 @@
+import { LIMIT } from "../constants/pagination";
 import { couponModel } from "../modules/copons";
 import { shopModel } from "../modules/shops";
 
@@ -17,6 +18,10 @@ export const createcopon = async ({ myuser, storeId, Code, value, daysOfTheCopon
     }
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    const findCopon = await couponModel.findOne({ storeId, code:Code });
+    if (findCopon) {
+        return ({ status: 400, msg: "this copon Created before please use Another one" })
     }
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + daysOfTheCopon);
@@ -44,10 +49,12 @@ export const deletecopon = async ({ myuser, storeId, _id }: Idelcopon) => {
 
 interface Ishowcopon {
     myuser: any
-    , storeId: any
+    , storeId: any,
+    page: number
 }
 
-export const showcopon = async ({ myuser, storeId }: Ishowcopon) => {
+export const showcopon = async ({ myuser, storeId, page }: Ishowcopon) => {
+    const skip = (page - 1) * LIMIT;
     const find = await shopModel.findById(storeId);
     if (!find) {
         return ({ status: 400, msg: " shop not found." });
@@ -55,8 +62,19 @@ export const showcopon = async ({ myuser, storeId }: Ishowcopon) => {
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    const copons = await couponModel.find({ storeId })
-    return ({ status: 200, msg: copons });
+    const copons = await couponModel.find({ storeId }).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);
+    const total = await couponModel.countDocuments({ storeId });
+     return {
+            status: 200,
+            msg: {
+                data: copons,
+                page,
+                totalPages: Math.ceil(total / LIMIT),
+                total,
+            },
+        };
 
 }
 

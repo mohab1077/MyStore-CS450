@@ -25,7 +25,8 @@ router.delete("/create",trederMiddleware, asyncHandler (async(req:any , res)=>{
 router.post("/show",trederMiddleware, asyncHandler (async(req:any , res)=>{
   const myuser = req?.user?._id
   const {storeId} = req.body
-  const {status , msg} = await showcopon({myuser,storeId})
+  const page = Number(req.query.page) || 1;
+  const {status , msg} = await showcopon({myuser,storeId,page})
   return res.status(status).json(msg)
 }))
 // for customer is copon available?  later.........  return _id , value
