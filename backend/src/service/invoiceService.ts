@@ -54,6 +54,9 @@ export const requestinvoice = async ({ myuser, storeId, amount }: Ireq) => {
     if (find.balance < amount) {
         return ({ status: 400, msg: "You don't have enough money" });
     }
+    if(find.Status == 'banned'){
+         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    }
     const invoiceNumber = (await getNextSequence("invoice")).toString();
     await invoiceModel.create({ invoiceNumber, amountPaid: amount, storeId, request: true, date: new Date() })
     return ({ status: 201, msg: "The invoice has been requested" });

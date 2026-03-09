@@ -22,6 +22,9 @@ export const createprod = async ({ id, myuser, name, price, description, imgs, a
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
+    if (find.Status == 'banned') {
+        return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    }
     if (!find.category.includes(category)) {
         return ({ status: 400, msg: "this category not found" });
     }
@@ -49,6 +52,9 @@ export const editprod = async ({ id, myuser, name, price, description, imgs, att
 
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    if (find.Status == 'banned') {
+        return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
     if (!find.category.includes(category)) {
         return ({ status: 400, msg: "this category not found" });
@@ -84,7 +90,9 @@ export const delprod = async ({ id, myuser, _id }: Idel) => {
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-
+    if (find.Status == 'banned') {
+        return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    }
     const findprod = await productModel.findByIdAndDelete(_id)
     if (!findprod) {
         return ({ status: 400, msg: "product not found" });
@@ -103,6 +111,9 @@ export const getprod = async ({ websiteId, page }: Igerprod) => {
     const find = await shopModel.findOne({ websiteId }, { _id: 1 });
     if (!find) {
         return ({ status: 400, msg: "shop not found" })
+    }
+    if(find.Status == 'banned'){
+         return ({ status: 400, msg: "sorry something wrong here" });
     }
     const findprods = await productModel.find({ storeId: find._id, status: 'active' }).sort({ createdAt: -1 })
         .skip(skip)

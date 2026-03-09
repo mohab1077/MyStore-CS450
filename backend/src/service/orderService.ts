@@ -50,7 +50,9 @@ export const putOrdersTrader = async ({ storeId, myuser, _id, orderStatus }: Ipu
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-
+    if (find.Status == 'banned') {
+        return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    }
     const findorder = await orderModel.findById(_id)
     if (!findorder) {
         return ({ status: 400, msg: "order not found" })

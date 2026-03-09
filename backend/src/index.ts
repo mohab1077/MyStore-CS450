@@ -50,7 +50,7 @@ app.use((err:any, req:any, res:any, next:any) => {
 
 // fetures
 // check the ids of the shops may it be another id shop (VERRY IMPORTANT !!) / done recheck
-// do the pagination on all project later !!
+// do the pagination on all project later done
 // do recheck for status of the shop ban or not !!
 // fix the payment request of shops its needs new table !! and delete the old ones code of it !!!
 // show bankinfo for every shop on admin control to he can pay !!

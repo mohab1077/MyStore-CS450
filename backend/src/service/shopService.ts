@@ -53,6 +53,9 @@ export const editShop = async ({ ShopName, logo, description, shopNumber, defaul
     if (!find) {
         return ({ status: 400, msg: "this id not found on db" });
     }
+    if (find.Status == 'banned') {
+        return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    }
     find.ShopName = ShopName;
     find.logo = logo;
     find.description = description;
@@ -66,7 +69,7 @@ interface Ishow {
     myuser: any
 }
 export const showshops = async ({ myuser }: Ishow) => {
-    const find = await shopModel.find({ userId: myuser }, { _id: 1, ShopName: 1, logo: 1 });
+    const find = await shopModel.find({ userId: myuser }, { _id: 1, ShopName: 1, logo: 1 ,Status:1 });
     if (!find) {
         return ({ status: 400, msg: "No shops found." });
     }
@@ -105,6 +108,9 @@ export const editcategory = async ({ id, categorys, myuser }: ieditcategory) => 
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
+    if(find.Status == 'banned'){
+         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    }
     find.category = categorys;
     find.save();
     return ({ status: 200, msg: "Categories updated successfully." });
@@ -122,9 +128,13 @@ export const domainreq = async ({ id, domain, myuser }: Idomain) => {
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
+    if(find.Status == 'banned'){
+         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    }
     if (find.domain != "") {
         return ({ status: 401, msg: "you already requested for a domain before for more information please contact us" });
     }
+
     find.domain = domain;
     find.domainStatus = "pending"
     find.save()
@@ -209,6 +219,9 @@ export const payment = async ({ myuser, storeId, payments }: Ipayment) => {
     }
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    if(find.Status == 'banned'){
+         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
     for (const a of payments) {
         if (a == 'Lypay') {

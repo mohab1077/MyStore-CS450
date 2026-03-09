@@ -2,6 +2,7 @@ import express from "express"
 import trederMiddleware from "../middlewares/trederMiddleware";
 import asyncHandler from "../Errors/asyncHandler";
 import { createcopon, deletecopon, showcopon, validcopon } from "../service/coponsService";
+import customerMiddleware from "../middlewares/customerMiddleware";
 
 const router = express.Router();
 
@@ -30,7 +31,7 @@ router.post("/show",trederMiddleware, asyncHandler (async(req:any , res)=>{
   return res.status(status).json(msg)
 }))
 // for customer is copon available?  later.........  return _id , value
-router.post("/valid",trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.post("/valid",customerMiddleware, asyncHandler (async(req:any , res)=>{
   const myuser = req?.user?._id
   const {storeId,copon} = req.body
   const {status , msg} = await validcopon({storeId,copon})
