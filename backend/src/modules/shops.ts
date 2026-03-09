@@ -23,6 +23,7 @@ export interface Ishop extends Document {
   lastCalculatedBalance: Date;
   activePayments: string[];
   LyPayInfo: IlyPay;
+  bankinfo : Types.ObjectId
   // here u add the bankinfo id
 }
 
@@ -118,6 +119,11 @@ const shopSchema = new Schema<Ishop>(
     LyPayInfo: {
       type: lyPaySchema,
       default: def
+    },
+    bankinfo:{
+      type: Schema.Types.ObjectId,
+      ref:"bankInfo",
+      default :null
     }
 
   },

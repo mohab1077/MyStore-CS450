@@ -20,12 +20,13 @@ router.post("/invoice", trederMiddleware, asyncHandler(async (req: any, res) => 
 
 
 // request for money in hurry 
+/*
 router.post("/invoice/fast", trederMiddleware, asyncHandler(async (req: any, res) => {
   const myuser = req?.user?._id
   const { storeId, amount } = req.body
   const { status, msg } = await requestinvoice({ myuser, storeId, amount })
   return res.status(status).json(msg)
-}))
+})) */
 
 
 // show the all invoices 

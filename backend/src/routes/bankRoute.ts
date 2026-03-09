@@ -1,46 +1,52 @@
 import express from "express"
 import trederMiddleware from "../middlewares/trederMiddleware";
 import asyncHandler from "../Errors/asyncHandler";
-import { acceptbank, createBank, getBank, rejectbank, showrequestedbank } from "../service/bankService";
+import { acceptbank, createBank, getBank, getBankforadmin, rejectbank, showrequestedbank } from "../service/bankService";
 import adminMiddleware from "../middlewares/adminMiddleware";
 
 const router = express.Router();
 
 // create bank acc information of geting payments and edit
 
-router.post("/create",trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.post("/create", trederMiddleware, asyncHandler(async (req: any, res) => {
   const myuser = req?.user?._id
-  const {storeId,iban,bankName,name} = req.body
-  const {status , msg} = await createBank({myuser,storeId,iban,bankName,name})
+  const { storeId, iban, bankName, name } = req.body
+  const { status, msg } = await createBank({ myuser, storeId, iban, bankName, name })
   return res.status(status).json(msg)
 }))
 
 
+router.post("/get/admin", trederMiddleware, asyncHandler(async (req: any, res) => {
+  const { _id } = req.body;
+  const { status, msg } = await getBankforadmin({ _id })
+  return res.status(status).json(msg)
+}))
 // get
 
-router.post("/get",trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.post("/get", trederMiddleware, asyncHandler(async (req: any, res) => {
   const myuser = req?.user?._id
-  const {storeId} = req.body
-  const {status , msg} = await getBank({myuser,storeId})
+  const { storeId } = req.body
+  const { status, msg } = await getBank({ myuser, storeId })
   return res.status(status).json(msg)
 }))
 
 // show the requested bankinfo 
-router.get("/",adminMiddleware, asyncHandler (async(req:any , res)=>{ // pagination!!
+router.get("/", adminMiddleware, asyncHandler(async (req: any, res) => { // pagination!!
   const page = Number(req.query.page) || 1;
-  const {status , msg} = await showrequestedbank({ page })
+  const { status, msg } = await showrequestedbank({ page })
   return res.status(status).json(msg)
 }))
 // approved the requested bankinfo
-router.post("/accept",adminMiddleware, asyncHandler (async(req:any , res)=>{ 
-   const {_id} = req.body
-  const {status , msg} = await acceptbank({_id})
+router.post("/accept", adminMiddleware, asyncHandler(async (req: any, res) => {
+  const { _id } = req.body
+  const { status, msg } = await acceptbank({ _id })
   return res.status(status).json(msg)
 }))
 // rejected the request 
-router.post("/reject",adminMiddleware, asyncHandler (async(req:any , res)=>{ 
-   const {_id} = req.body
-  const {status , msg} = await rejectbank({_id})
+router.post("/reject", adminMiddleware, asyncHandler(async (req: any, res) => {
+  const { _id } = req.body
+  const { status, msg } = await rejectbank({ _id })
   return res.status(status).json(msg)
 }))
+
 export default router;

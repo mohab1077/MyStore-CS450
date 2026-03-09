@@ -13,8 +13,8 @@ export const createBank = async ({ myuser, storeId, iban, bankName, name }: Iban
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    if(find.Status == 'banned'){
-         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    if (find.Status == 'banned') {
+        return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
     const findBank = await bankInfoModel.findOne({ userId: myuser })
     if (findBank && findBank.iban != iban) {
@@ -25,7 +25,9 @@ export const createBank = async ({ myuser, storeId, iban, bankName, name }: Iban
         await findBank.save();
         return ({ status: 201, msg: "bank information has been updated successfully." });
     }
-    await bankInfoModel.create({ iban, bankName, name, userId: myuser })
+    const bank = await bankInfoModel.create({ iban, bankName, name, userId: myuser })
+    find.bankinfo = bank._id;
+    await find.save();
     return ({ status: 201, msg: " bank information has been Created successfully." });
 }
 interface Igetbank {
@@ -88,4 +90,14 @@ export const rejectbank = async ({ _id }: Iacceptbank) => {
     find.status = "rejected";
     await find.save();
     return ({ status: 200, msg: "bank info rejected" });
+}
+interface Igetbankadmin {
+    _id: any
+}
+export const getBankforadmin = async ({ _id }: Igetbankadmin) => {
+    const find = await bankInfoModel.findById(_id);
+    if (!find) {
+        return ({ status: 400, msg: "not found" });
+    }
+    return ({ status: 200, msg: find });
 }
