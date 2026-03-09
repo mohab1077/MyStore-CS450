@@ -1,7 +1,7 @@
 import express from "express"
 import customerMiddleware from "../middlewares/customerMiddleware";
 import asyncHandler from "../Errors/asyncHandler";
-import { addcart, delcart, editcart } from "../service/cartService";
+import { addcart, delcart, editcart, showcart } from "../service/cartService";
 
 
 
@@ -29,6 +29,14 @@ router.delete("/cart",customerMiddleware , asyncHandler (async(req:any , res)=>{
   const myuser = req?.user?._id
   const {_id,storeId} = req.body
   const {status , msg} = await delcart({_id,myuser,storeId})
+  return res.status(status).json(msg)
+}))
+
+// show cart
+router.post("/cart",customerMiddleware , asyncHandler (async(req:any , res)=>{
+  const myuser = req?.user?._id
+  const {storeId} = req.body
+  const {status , msg} = await showcart({myuser,storeId})
   return res.status(status).json(msg)
 }))
 export default router;

@@ -1,3 +1,4 @@
+import { LIMIT } from "../constants/pagination";
 import { bankInfoModel } from "../modules/bankInfo";
 import { shopModel } from "../modules/shops";
 
@@ -40,10 +41,27 @@ export const getBank = async ({ myuser, storeId }: Igetbank) => {
 
 }
 
+interface Ipagination {
+    page: number;
+}
 
-export const showrequestedbank = async () => {
-    const find = await bankInfoModel.find({ status: 'pending' }) // pagintaion 
-    return ({ status: 200, msg: find });
+export const showrequestedbank = async ({ page }: Ipagination) => {
+    const skip = (page - 1) * LIMIT;
+    const find = await bankInfoModel
+        .find({ status: "pending" })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);
+    const total = await bankInfoModel.countDocuments({ status: "pending" });
+    return {
+        status: 200,
+        msg: {
+            data: find,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        },
+    };
 }
 interface Iacceptbank {
     _id: any

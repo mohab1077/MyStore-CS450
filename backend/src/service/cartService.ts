@@ -4,9 +4,13 @@ interface Iadd {
     _id: any, myuser: any, storeId: any
 }
 export const addcart = async ({ _id, myuser, storeId }: Iadd) => {
+
     const findCart = await cartModel.findOne({ status: "pending", storeId, userId: myuser });
     if (!findCart) {
-        return ({ status: 400, msg: "cart not found" })
+        const Cart = await cartModel.create({ status: "pending", storeId, userId: myuser })
+        Cart.items.push({ productId: _id, quantity: 1 })
+        await Cart.save()
+        return ({ status: 200, msg: "Product added to Cart" })
     }
     findCart.items.push({ productId: _id, quantity: 1 })
     await findCart.save()
@@ -53,4 +57,16 @@ export const delcart = async ({ _id, myuser, storeId }: Iadd) => {
 
     await findCart.save();
     return ({ status: 200, msg: "Product has been deleted " })
+}
+interface Ishowcart {
+    myuser: any,
+    storeId: any;
+}
+export const showcart = async ({ myuser, storeId }: Ishowcart) => {
+    const findCart = await cartModel.findOne({ status: "pending", storeId, userId: myuser });
+    if (!findCart) {
+        return ({ status: 400, msg: "cart not found" })
+    }
+    return ({ status: 200, msg: findCart })
+
 }

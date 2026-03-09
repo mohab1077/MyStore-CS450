@@ -27,7 +27,8 @@ router.post("/get",trederMiddleware, asyncHandler (async(req:any , res)=>{
 
 // show the requested bankinfo 
 router.get("/",adminMiddleware, asyncHandler (async(req:any , res)=>{ // pagination!!
-  const {status , msg} = await showrequestedbank()
+  const page = Number(req.query.page) || 1;
+  const {status , msg} = await showrequestedbank({ page })
   return res.status(status).json(msg)
 }))
 // approved the requested bankinfo
