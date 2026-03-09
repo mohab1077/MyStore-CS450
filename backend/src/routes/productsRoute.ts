@@ -38,8 +38,8 @@ router.delete("/prod", trederMiddleware, asyncHandler(async (req: any, res) => {
 router.get("/prod", asyncHandler(async (req: any, res) => {
 
   const { websiteId } = req.body
-
-  const { status, msg } = await getprod({ websiteId })
+   const page = Number(req.query.page) || 1;
+  const { status, msg } = await getprod({ websiteId,page })
   return res.status(status).json(msg)
 }))
 
@@ -48,8 +48,9 @@ router.get("/prod", asyncHandler(async (req: any, res) => {
 router.get("/prodCategory", asyncHandler(async (req: any, res) => {
 
   const { websiteId, category } = req.body
+    const page = Number(req.query.page) || 1;
 
-  const { status, msg } = await getprodcategory({ websiteId, category })
+  const { status, msg } = await getprodcategory({ websiteId, category,page })
   return res.status(status).json(msg)
 }))
 
@@ -58,8 +59,8 @@ router.get("/prodCategory", asyncHandler(async (req: any, res) => {
 router.get("/TraderProd", trederMiddleware, asyncHandler(async (req: any, res) => {
   const myuser = req?.user?._id
   const { storeID, } = req.body
-
-  const { status, msg } = await getprodTrader({ storeID, myuser })
+   const page = Number(req.query.page) || 1;
+  const { status, msg } = await getprodTrader({ storeID, myuser,page})
   return res.status(status).json(msg)
 }))
 
@@ -74,7 +75,8 @@ router.get("/search", asyncHandler(async (req: any, res) => {
 
 router.get("/Allsearch", asyncHandler(async (req: any, res) => {
   const q = req.query.q;
-  const { status, msg } = await getAllsearch({ q })
+  const page = Number(req.query.page) || 1;
+  const { status, msg } = await getAllsearch({ q,page })
   return res.status(status).json(msg)
 }))
 

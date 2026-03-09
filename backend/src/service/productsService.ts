@@ -1,3 +1,4 @@
+import { LIMIT } from "../constants/pagination";
 import { productModel } from "../modules/products";
 import { shopModel } from "../modules/shops"
 interface IAttribute {
@@ -95,36 +96,61 @@ export const delprod = async ({ id, myuser, _id }: Idel) => {
 
 interface Igerprod {
     websiteId: string;
+    page: number
 }
-export const getprod = async ({ websiteId }: Igerprod) => {
+export const getprod = async ({ websiteId, page }: Igerprod) => {
+    const skip = (page - 1) * LIMIT;
     const find = await shopModel.findOne({ websiteId }, { _id: 1 });
     if (!find) {
         return ({ status: 400, msg: "shop not found" })
     }
-    const findprods = await productModel.find({ storeId: find._id, status: 'active' });
-    return ({ status: 200, msg: findprods })
+    const findprods = await productModel.find({ storeId: find._id, status: 'active' }).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);;
+    const total = await productModel.countDocuments({ storeId: find._id, status: 'active' });
+    return ({
+        status: 200, msg: {
+            data: findprods,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        },
+    })
 }
 
 
 interface Igerprodcat {
     websiteId: string;
-    category:string;
+    category: string;
+    page: number
 }
-export const getprodcategory = async ({ websiteId,category }: Igerprodcat) => {
+export const getprodcategory = async ({ websiteId, category, page }: Igerprodcat) => {
+    const skip = (page - 1) * LIMIT;
     const find = await shopModel.findOne({ websiteId }, { _id: 1 });
     if (!find) {
         return ({ status: 400, msg: "shop not found" })
     }
-    const findprods = await productModel.find({ storeId: find._id, status: 'active',category });
-    return ({ status: 200, msg: findprods })
+    const findprods = await productModel.find({ storeId: find._id, status: 'active', category }).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);
+    const total = await productModel.countDocuments({ storeId: find._id, status: 'active', category });
+    return ({
+        status: 200, msg: {
+            data: findprods,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        }
+    })
 }
 
 
 interface IgetProdTrader {
-    storeID: any, myuser: any;
+    storeID: any, myuser: any, page: number
 }
 
-export const getprodTrader = async ({ storeID, myuser }: IgetProdTrader) => {
+export const getprodTrader = async ({ storeID, myuser, page }: IgetProdTrader) => {
+    const skip = (page - 1) * LIMIT;
     const find = await shopModel.findById(storeID);
     if (!find) {
         return ({ status: 400, msg: "shop not found" })
@@ -133,8 +159,18 @@ export const getprodTrader = async ({ storeID, myuser }: IgetProdTrader) => {
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    const findprod = await productModel.find({ storeId: storeID });
-    return ({ status: 200, msg: findprod })
+    const findprod = await productModel.find({ storeId: storeID }).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);;
+    const total = await productModel.countDocuments({ storeId: storeID });
+    return ({
+        status: 200, msg: {
+            data: findprod,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        }
+    })
 
 }
 
@@ -149,11 +185,27 @@ export const getsearch = async ({ q }: IgetSearch) => {
 
 }
 
+interface IgetSearcha {
+    q: string;
+    page: number;
+}
 
-export const getAllsearch = async ({ q }: IgetSearch) => {
+export const getAllsearch = async ({ q, page }: IgetSearcha) => {
+    const skip = (page - 1) * LIMIT;
+
     const results = await productModel.find({
         name: { $regex: `^${q}`, $options: "i" }
-    });
-    return ({ status: 200, msg: results })
+    }).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);
+    const total = await productModel.countDocuments({ name: { $regex: `^${q}`, $options: "i" } });
+    return ({
+        status: 200, msg: {
+            data: results,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        }
+    })
 
 }
