@@ -7,12 +7,14 @@ import validator from "validator";
 import crypto from "crypto";
 import { mailTransporter } from "../Auth/config";
 import { codeModel } from "../modules/codes";
+import { LIMIT } from "../constants/pagination";
 
 
 interface Igetcsm {
-    storeId: any, myuser: any;
+    storeId: any, myuser: any, page: number
 }
-export const getcsm = async ({ storeId, myuser }: Igetcsm) => {
+export const getcsm = async ({ storeId, myuser, page }: Igetcsm) => {
+    const skip = (page - 1) * LIMIT;
     const find = await shopModel.findById(storeId);
     if (!find) {
         return ({ status: 400, msg: "shop not found" })
@@ -23,15 +25,28 @@ export const getcsm = async ({ storeId, myuser }: Igetcsm) => {
     }
     const findcsm = await customerModel.find({ storeId }, {
         name: 1, phone: 1, _id: 1
-    });
-    return ({ status: 200, msg: findcsm })
+    }).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);
+
+    const total = await customerModel.countDocuments({ storeId });
+
+    return ({
+        status: 200, msg: {
+            data: findcsm,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        }
+    })
 
 
 }
 interface Igetorder {
-    storeId: any, myuser: any, _id: any
+    storeId: any, myuser: any, _id: any, page: number
 }
-export const getcsmOrders = async ({ storeId, myuser, _id }: Igetorder) => {
+export const getcsmOrders = async ({ storeId, myuser, _id, page }: Igetorder) => {
+    const skip = (page - 1) * LIMIT;
     const find = await shopModel.findById(storeId);
     if (!find) {
         return ({ status: 400, msg: "shop not found" })
@@ -40,16 +55,26 @@ export const getcsmOrders = async ({ storeId, myuser, _id }: Igetorder) => {
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    const findorders = await orderModel.find({ customerId: _id, storeId })
-    return ({ status: 200, msg: findorders })
+    const findorders = await orderModel.find({ customerId: _id, storeId }).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);
+    const total = await orderModel.countDocuments({ customerId: _id, storeId });
+    return ({
+        status: 200, msg: {
+            data: findorders,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        }
+    })
 
 }
 
-interface Isigncsm{
-    email:string , password:string , phone:string , name:string,storeId:any
+interface Isigncsm {
+    email: string, password: string, phone: string, name: string, storeId: any
 }
-export const sighupcsm = async ({email , password , phone , name,storeId}:Isigncsm)=>{
- const find = await customerModel.findOne({ email });
+export const sighupcsm = async ({ email, password, phone, name, storeId }: Isigncsm) => {
+    const find = await customerModel.findOne({ email });
 
     if (find) {
         return {
@@ -70,8 +95,8 @@ export const sighupcsm = async ({email , password , phone , name,storeId}:Isignc
             msg: "Password must contain uppercase, lowercase, number and symbol"
         };
     }
-   const hashpass = await bcrypt.hash(password, 10);
-    await customerModel.create({ email, password:hashpass, phone, name,storeId });
+    const hashpass = await bcrypt.hash(password, 10);
+    await customerModel.create({ email, password: hashpass, phone, name, storeId });
 
     return {
         status: 200,
@@ -83,15 +108,15 @@ export const sighupcsm = async ({email , password , phone , name,storeId}:Isignc
 interface ILogin {
     email: string;
     password: string;
-    storeId:any
+    storeId: any
 }
 
 const chang = (data: any) => {
     return jwt.sign(data, process.env.jwtpass || '')
 }
 
-export const Logincsm = async ({ email, password,storeId }: ILogin) => {
-    const finduser = await customerModel.findOne({ email ,storeId })
+export const Logincsm = async ({ email, password, storeId }: ILogin) => {
+    const finduser = await customerModel.findOne({ email, storeId })
 
     if (!finduser) {
         return { msg: "The password or email is incorrect", status: 400 };
@@ -117,23 +142,23 @@ export const getinfocsm = async ({ myuser }: Iget) => {
         return ({ status: 400, msg: "user not found" });
     }
     const data = {
-        name: find.name, phone: find.phone, email: find.email , addresses:find.addresses
+        name: find.name, phone: find.phone, email: find.email, addresses: find.addresses
     }
     return ({ status: 200, msg: data });
 }
 interface IAddress {
-  name: string;        // مثلا: "Home"
-  googleMapLink: string; // رابط Google Maps
+    name: string;        // مثلا: "Home"
+    googleMapLink: string; // رابط Google Maps
 }
-interface Iinfo{
-   myuser: any
-   name:string;
-   phone:string;
-   email:string;
-   addresses:IAddress[]
+interface Iinfo {
+    myuser: any
+    name: string;
+    phone: string;
+    email: string;
+    addresses: IAddress[]
 }
-export const putinfocsm = async ({name , email , phone ,myuser ,addresses}:Iinfo)=>{
-   const find = await customerModel.findById(myuser);
+export const putinfocsm = async ({ name, email, phone, myuser, addresses }: Iinfo) => {
+    const find = await customerModel.findById(myuser);
     if (!find) {
         return ({ status: 400, msg: "user not found" });
     }
@@ -144,12 +169,23 @@ export const putinfocsm = async ({name , email , phone ,myuser ,addresses}:Iinfo
     await find.save()
     return ({ status: 200, msg: "Information updated successfully." });
 }
-interface Imyorder{
-myuser:any
+interface Imyorder {
+    myuser: any, page: number
 }
-export const getmyorders = async({myuser}:Imyorder)=>{
-const find = await orderModel.find({customerId:myuser});
-return ({ status: 200, msg: find });
+export const getmyorders = async ({ myuser, page }: Imyorder) => {
+    const skip = (page - 1) * LIMIT;
+    const find = await orderModel.find({ customerId: myuser }).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);
+    const total = await orderModel.countDocuments({ customerId: myuser });
+    return ({
+        status: 200, msg: {
+            data: find,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        }
+    });
 }
 
 
@@ -179,11 +215,11 @@ async function sendResetCodeEmail(
 }
 interface ISendCode {
     email: string;
-    storeId:any;
+    storeId: any;
 }
-export const SendCodecsm = async ({ email ,storeId }: ISendCode) => {
+export const SendCodecsm = async ({ email, storeId }: ISendCode) => {
 
-    const user = await customerModel.findOne({ email ,storeId });
+    const user = await customerModel.findOne({ email, storeId });
 
 
     if (!user) {
@@ -201,10 +237,10 @@ export const SendCodecsm = async ({ email ,storeId }: ISendCode) => {
 interface IconfirmCode {
     email: string
     code: string;
-    storeId:any
+    storeId: any
 }
-export const ConfirmCodecsm = async ({ code, email,storeId }: IconfirmCode) => {
-    const finduser = await customerModel.findOne({ email,storeId })
+export const ConfirmCodecsm = async ({ code, email, storeId }: IconfirmCode) => {
+    const finduser = await customerModel.findOne({ email, storeId })
 
     if (!finduser) {
         return { status: 401, msg: "wrong code" };

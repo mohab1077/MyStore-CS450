@@ -12,21 +12,24 @@ const router = express.Router();
 router.post("/customers",trederMiddleware , asyncHandler (async(req:any , res)=>{
   const myuser = req?.user?._id
   const {storeId } = req.body
-  const {status , msg} = await getcsm({storeId,myuser })
+  const page = Number(req.query.page) || 1;
+  const {status , msg} = await getcsm({storeId,myuser,page })
   return res.status(status).json(msg)
 }))
  // show the orders has been paid from the customer
  router.post("/csmOrders",trederMiddleware , asyncHandler (async(req:any , res)=>{
   const myuser = req?.user?._id
   const {storeId ,_id } = req.body
-  const {status , msg} = await getcsmOrders({storeId,myuser ,_id })
+  const page = Number(req.query.page) || 1;
+  const {status , msg} = await getcsmOrders({storeId,myuser ,_id,page })
   return res.status(status).json(msg)
 }))
 
 // show the orders pending , paid to customer middlware
 router.get("/myorders",customerMiddleware , asyncHandler (async(req:any , res)=>{
   const myuser = req?.user?._id
-  const {status , msg} = await getmyorders({myuser})
+  const page = Number(req.query.page) || 1;
+  const {status , msg} = await getmyorders({myuser,page})
   return res.status(status).json(msg)
 }))
 // rigester customer 

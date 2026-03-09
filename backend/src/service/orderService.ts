@@ -6,11 +6,13 @@ import { Counter } from "../modules/counter";
 import { productModel } from "../modules/products";
 import { couponModel } from "../modules/copons";
 import { paymentModel } from "../modules/payments";
+import { LIMIT } from "../constants/pagination";
 
 interface Ishow {
-    storeId: any, myuser: any
+    storeId: any, myuser: any, page: number
 }
-export const showOrdersTrader = async ({ storeId, myuser }: Ishow) => {
+export const showOrdersTrader = async ({ storeId, myuser, page }: Ishow) => {
+    const skip = (page - 1) * LIMIT;
     const find = await shopModel.findById(storeId);
     if (!find) {
         return ({ status: 400, msg: "shop not found" })
@@ -19,8 +21,18 @@ export const showOrdersTrader = async ({ storeId, myuser }: Ishow) => {
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    const findOrders = await orderModel.find({ storeId, paymentStatus: 'paid' });
-    return ({ status: 200, msg: findOrders })
+    const findOrders = await orderModel.find({ storeId, paymentStatus: 'paid' }).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);
+    const total = await orderModel.countDocuments({ storeId, paymentStatus: 'paid' });
+    return ({
+        status: 200, msg: {
+            data: findOrders,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        }
+    })
 
 }
 
@@ -288,13 +300,25 @@ export const faliedorder = async ({ _id }: Isucc) => {
     findpayment.status = 'failed'
     return ({ status: 200, msg: "payment has been failed" });
 }
-interface Imyroder{
-    myuser:any;
-    storeId:any;
+interface Imyroder {
+    myuser: any;
+    storeId: any;
+    page: number
 }
-export const myorders = async ({myuser,storeId}:Imyroder)=>{
-const find = await orderModel.find({storeId,customerId:myuser});
-return ({ status: 200, msg: find });
+export const myorders = async ({ myuser, storeId, page }: Imyroder) => {
+    const skip = (page - 1) * LIMIT;
+    const find = await orderModel.find({ storeId, customerId: myuser }).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);
+    const total = await orderModel.countDocuments({ storeId, customerId: myuser });
+    return ({
+        status: 200, msg: {
+            data: find,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        }
+    });
 }
 
 
@@ -332,10 +356,10 @@ export const gettodaySellsadmin = async () => {
 }
 
 interface Igethistoadmin {
-     startDate: Date, endDate: Date
+    startDate: Date, endDate: Date
 }
 export const getHistorySellsadmin = async ({ startDate, endDate }: Igethistoadmin) => {
-    
+
     const result = await orderModel.aggregate([
         {
             $match: {
@@ -360,11 +384,11 @@ export const getHistorySellsadmin = async ({ startDate, endDate }: Igethistoadmi
 }
 
 interface Igetmonthadmin {
-     month: number, year: number
+    month: number, year: number
 }
 
-export const getmonthlySellsadmin = async ({  month, year }: Igetmonthadmin) => {
-    
+export const getmonthlySellsadmin = async ({ month, year }: Igetmonthadmin) => {
+
     // بداية الشهر
     const start = new Date(year, month - 1, 1);
 
@@ -374,7 +398,7 @@ export const getmonthlySellsadmin = async ({  month, year }: Igetmonthadmin) => 
     const result = await orderModel.aggregate([
         {
             $match: {
-                
+
                 paymentStatus: "paid",
                 orderDate: {
                     $gte: start,
