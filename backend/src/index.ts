@@ -55,6 +55,7 @@ app.use((err:any, req:any, res:any, next:any) => {
 // do recheck for status of the shop ban or not !!
 // fix the payment request of shops its needs new table !! and delete the old ones code of it !!!
 // show bankinfo for every shop on admin control to he can pay !!
+// add the routs above  app.use("/user",userrout)
 
 
 // after finish go to strip payment , then go dropshipping the orders then testing !!! 

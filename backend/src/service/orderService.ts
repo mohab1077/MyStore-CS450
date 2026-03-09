@@ -296,3 +296,104 @@ export const myorders = async ({myuser,storeId}:Imyroder)=>{
 const find = await orderModel.find({storeId,customerId:myuser});
 return ({ status: 200, msg: find });
 }
+
+
+///// new things for admin 
+
+
+
+
+export const gettodaySellsadmin = async () => {
+
+
+    const start = new Date();
+    start.setHours(0, 0, 0, 0); // بداية اليوم
+
+    const end = new Date();
+    end.setHours(23, 59, 59, 999); // نهاية اليوم
+
+    const salesToday = await orderModel.aggregate([
+        {
+            $match: {
+                paymentStatus: "paid",
+                orderDate: { $gte: start, $lte: end }
+            }
+        },
+        {
+            $group: {
+                _id: null,
+                totalSales: { $sum: "$totalAmount" },
+                ordersCount: { $sum: 1 }
+            }
+        }
+    ]);
+
+    return ({ status: 200, msg: salesToday[0] || { totalSales: 0, ordersCount: 0 } })
+}
+
+interface Igethistoadmin {
+     startDate: Date, endDate: Date
+}
+export const getHistorySellsadmin = async ({ startDate, endDate }: Igethistoadmin) => {
+    
+    const result = await orderModel.aggregate([
+        {
+            $match: {
+                paymentStatus: "paid",
+                orderDate: {
+                    $gte: new Date(startDate),
+                    $lte: new Date(endDate)
+                }
+            }
+        },
+        {
+            $group: {
+                _id: null,
+                totalSales: { $sum: "$totalAmount" },
+                ordersCount: { $sum: 1 }
+            }
+        }
+    ]);
+    return ({ status: 200, msg: result[0] || { totalSales: 0, ordersCount: 0 } });
+
+
+}
+
+interface Igetmonthadmin {
+     month: number, year: number
+}
+
+export const getmonthlySellsadmin = async ({  month, year }: Igetmonthadmin) => {
+    
+    // بداية الشهر
+    const start = new Date(year, month - 1, 1);
+
+    // بداية الشهر التالي
+    const end = new Date(year, month, 1);
+
+    const result = await orderModel.aggregate([
+        {
+            $match: {
+                
+                paymentStatus: "paid",
+                orderDate: {
+                    $gte: start,
+                    $lt: end
+                }
+            }
+        },
+        {
+            $group: {
+                _id: null,
+                totalSales: { $sum: "$totalAmount" },
+                ordersCount: { $sum: 1 }
+            }
+        }
+    ]);
+    return {
+        status: 200,
+        msg: result[0] || { totalSales: 0, ordersCount: 0 }
+    };
+
+
+}

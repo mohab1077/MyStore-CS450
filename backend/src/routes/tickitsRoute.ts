@@ -1,0 +1,37 @@
+import express from "express"
+import adminMiddleware from "../middlewares/adminMiddleware";
+import asyncHandler from "../Errors/asyncHandler";
+import { completetickits, sendtickits, showtickits } from "../service/tickitsService";
+
+
+const router = express.Router();
+
+
+// show the tickits for admin
+
+router.get("/",adminMiddleware, asyncHandler (async(req:any , res)=>{
+  const {status , msg} = await showtickits() // pagination!!
+  return res.status(status).json(msg)
+}))
+
+// send the tickits from anybody 
+
+
+router.post("/",adminMiddleware, asyncHandler (async(req:any , res)=>{
+  const {storeId,subject,decription,email,number} = req.body
+  const {status , msg} = await sendtickits({storeId,subject,decription,email,number}) 
+  return res.status(status).json(msg)
+}))
+
+
+
+router.post("/",adminMiddleware, asyncHandler (async(req:any , res)=>{
+  const {_id} = req.body
+  const {status , msg} = await completetickits({_id}) 
+  return res.status(status).json(msg)
+}))
+
+
+
+
+export default router;
