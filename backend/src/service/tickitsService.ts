@@ -1,8 +1,23 @@
+import { LIMIT } from "../constants/pagination";
 import { ticketModel } from "../modules/tickits"
+interface Ishow {
+    page: number
+}
+export const showtickits = async ({ page }: Ishow) => {
+    const skip = (page - 1) * LIMIT;
+    const find = await ticketModel.find({ status: "pending" }).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);;
+    const total = await ticketModel.countDocuments({ status: "pending" });
 
-export const showtickits = async () => {
-    const find = await ticketModel.find({ status: "pending" }).sort({ createdAt: -1 }); // pagination !!
-    return ({ status: 200, msg: find });
+    return ({
+        status: 200, msg: {
+            data: find,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        }
+    });
 }
 
 interface Itickit {

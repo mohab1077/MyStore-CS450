@@ -10,7 +10,8 @@ const router = express.Router();
 // show the tickits for admin
 
 router.get("/",adminMiddleware, asyncHandler (async(req:any , res)=>{
-  const {status , msg} = await showtickits() // pagination!!
+  const page = Number(req.query.page) || 1;
+  const {status , msg} = await showtickits({page}) 
   return res.status(status).json(msg)
 }))
 

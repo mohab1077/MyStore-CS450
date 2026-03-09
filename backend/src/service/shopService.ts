@@ -1,3 +1,4 @@
+import { LIMIT } from "../constants/pagination";
 import { bankInfoModel } from "../modules/bankInfo";
 import { Counter } from "../modules/counter";
 import { invoiceModel } from "../modules/invoice";
@@ -10,6 +11,10 @@ export const CreateShop = async ({ myuser, websiteId, ShopName, shopNumber }: Ic
     const find = await shopModel.findOne({ websiteId })
     if (find) {
         return ({ status: 400, msg: "this shop id already taken" });
+    }
+    const count = await shopModel.countDocuments({ userId: myuser });
+    if (count > 10) {
+        return ({ status: 400, msg: "something wrong" });
     }
     await shopModel.create({ websiteId, ShopName, shopNumber, userId: myuser });
     return ({ status: 200, msg: "shop has been created" });
@@ -125,12 +130,25 @@ export const domainreq = async ({ id, domain, myuser }: Idomain) => {
     find.save()
     return ({ status: 200, msg: "domain request has been sent" });
 }
-
-export const domains = async () => {
+interface Idomainss {
+    page: number
+}
+export const domains = async ({ page }: Idomainss) => {
+    const skip = (page - 1) * LIMIT;
     const find = await shopModel.find({ domainStatus: "pending" }, {
         websiteId: 1, ShopName: 1, domain: 1, _id: 1
+    }).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);
+    const total = await shopModel.countDocuments({ domainStatus: "pending" });
+    return ({
+        status: 200, msg: {
+            data: find,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        }
     });
-    return ({ status: 200, msg: find });
 
 }
 interface Idomainn {
@@ -214,11 +232,22 @@ export const payment = async ({ myuser, storeId, payments }: Ipayment) => {
 }
 
 interface Ishowalls {
-    myuser: any
+    myuser: any, page: number
 }
-export const showshopsall = async ({ myuser }: Ishowalls) => {//pagination !!
-    const find = await shopModel.find({});
-    return ({ status: 200, msg: find });
+export const showshopsall = async ({ myuser, page }: Ishowalls) => {//pagination !!
+    const skip = (page - 1) * LIMIT;
+    const find = await shopModel.find({}).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);
+    const total = await shopModel.countDocuments({});
+    return ({
+        status: 200, msg: {
+            data: find,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        }
+    });
 }
 
 
@@ -239,8 +268,12 @@ export const getsearchshop = async ({ q }: IgetSearch) => {
 
 }
 
-
-export const getAllsearchshop = async ({ q }: IgetSearch) => {
+interface Iall {
+    q: string;
+    page: number
+}
+export const getAllsearchshop = async ({ q, page }: Iall) => {
+    const skip = (page - 1) * LIMIT;
     const results = await shopModel.find({
         $or: [
             { ShopName: { $regex: `^${q}`, $options: "i" } },
@@ -248,8 +281,25 @@ export const getAllsearchshop = async ({ q }: IgetSearch) => {
             { shopNumber: { $regex: `^${q}`, $options: "i" } }
 
         ]
+    }).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);
+    const total = await shopModel.countDocuments({
+        $or: [
+            { ShopName: { $regex: `^${q}`, $options: "i" } },
+            { websiteId: { $regex: `^${q}`, $options: "i" } },
+            { shopNumber: { $regex: `^${q}`, $options: "i" } }
+
+        ]
     });
-    return ({ status: 200, msg: results })
+    return ({
+        status: 200, msg: {
+            data: results,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        }
+    })
 
 }
 interface Ishopstatus {

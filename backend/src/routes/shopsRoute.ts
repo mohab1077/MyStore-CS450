@@ -61,7 +61,8 @@ router.post("/domain",trederMiddleware, asyncHandler (async(req:any , res)=>{
 }))
 // show requests of domain for the admin
 router.get("/domain/req",adminMiddleware, asyncHandler (async(req:any , res)=>{
-  const {status , msg} = await domains()
+    const page = Number(req.query.page) || 1;
+  const {status , msg} = await domains({page})
   return res.status(status).json(msg)
 }))
 //admin accept the domain 
@@ -84,7 +85,7 @@ router.post("/balance",trederMiddleware, asyncHandler (async(req:any , res)=>{
   return res.status(status).json(msg)
 }))
 
-
+// payments availibe on the shop
 router.put("/payments",trederMiddleware, asyncHandler (async(req:any , res)=>{
   const myuser = req?.user?._id
   const {storeId,payments} = req.body
@@ -96,7 +97,8 @@ router.put("/payments",trederMiddleware, asyncHandler (async(req:any , res)=>{
 
 router.get("/showshops",adminMiddleware, asyncHandler (async(req:any , res)=>{ /// pagination later!!
   const myuser = req?.user?._id
-  const {status , msg} = await showshopsall({myuser})
+  const page = Number(req.query.page) || 1;
+  const {status , msg} = await showshopsall({myuser,page})
   return res.status(status).json(msg)
 }))
 
@@ -111,7 +113,8 @@ router.get("/search",adminMiddleware, asyncHandler(async (req: any, res) => {
 
 router.get("/Allsearch",adminMiddleware, asyncHandler(async (req: any, res) => {
   const q = req.query.q;
-  const { status, msg } = await getAllsearchshop({ q })
+  const page = Number(req.query.page) || 1;
+  const { status, msg } = await getAllsearchshop({ q,page })
   return res.status(status).json(msg)
 }))
 // edit status ban or active
