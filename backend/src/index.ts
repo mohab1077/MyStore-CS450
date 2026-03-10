@@ -4,6 +4,18 @@ import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
 import path from "path";
+import bankRoute from "./routes/bankRoute";
+import cartRoute from "./routes/cartRoute";
+import contactsRoute from "./routes/contactsRoute";
+import coponsRoute from "./routes/coponsRoute";
+import customersRoute from "./routes/customersRoute";
+import invoiceRoute from "./routes/invoiceRoute";
+import ordersRoute from "./routes/ordersRoute";
+import productsRoute from "./routes/productsRoute";
+import shopsRoute from "./routes/shopsRoute";
+import tickitsRoute from "./routes/tickitsRoute";
+import userRoute from "./routes/userRoute";
+import uploadRoutes from "./routes/uploadRoutes";
 
 
 
@@ -31,7 +43,18 @@ mongoose
   .then(() => console.log("Mongo connected!"))
   .catch((err) => console.log("Failed to connect!", err));
 
-//app.use("/user",userrout)
+app.use("/bank",bankRoute)
+app.use("/cart",cartRoute)
+app.use("/contact",contactsRoute)
+app.use("/copon",coponsRoute)
+app.use("/customer",customersRoute)
+app.use("/invoice",invoiceRoute)
+app.use("/order",ordersRoute)
+app.use("/product",productsRoute)
+app.use("/shop",shopsRoute)
+app.use("/ticket",tickitsRoute)
+app.use("/user",userRoute)
+app.use("/upload", uploadRoutes);
 
 
 // for pictures
@@ -54,7 +77,7 @@ app.use((err:any, req:any, res:any, next:any) => {
 // do recheck for status of the shop ban or not done
 // fix the payment request of shops its needs new table !! and delete the old ones code of it !!!  deleted we dont need that
 // show bankinfo for every shop on admin control to he can pay !! // done with alone route
-// show products with searching category for trader !!! 
+// show products with searching category for trader !!! done
 // add the routs above  app.use("/user",userrout)
 
 
