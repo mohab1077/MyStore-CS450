@@ -112,8 +112,8 @@ export const getprod = async ({ websiteId, page }: Igerprod) => {
     if (!find) {
         return ({ status: 400, msg: "shop not found" })
     }
-    if(find.Status == 'banned'){
-         return ({ status: 400, msg: "sorry something wrong here" });
+    if (find.Status == 'banned') {
+        return ({ status: 400, msg: "sorry something wrong here" });
     }
     const findprods = await productModel.find({ storeId: find._id, status: 'active' }).sort({ createdAt: -1 })
         .skip(skip)
@@ -187,9 +187,15 @@ export const getprodTrader = async ({ storeID, myuser, page }: IgetProdTrader) =
 
 interface IgetSearch {
     q: string;
+    websiteId: string;
 }
-export const getsearch = async ({ q }: IgetSearch) => {
+export const getsearch = async ({ q, websiteId }: IgetSearch) => {
+    const find = await shopModel.findOne({ websiteId });
+    if (!find) {
+        return ({ status: 400, msg: "shop not found" })
+    }
     const results = await productModel.find({
+        storeId: find._id,
         name: { $regex: `^${q}`, $options: "i" }
     }).limit(5);
     return ({ status: 200, msg: results })
@@ -199,17 +205,22 @@ export const getsearch = async ({ q }: IgetSearch) => {
 interface IgetSearcha {
     q: string;
     page: number;
+    websiteId: string;
 }
 
-export const getAllsearch = async ({ q, page }: IgetSearcha) => {
+export const getAllsearch = async ({ q, page, websiteId }: IgetSearcha) => {
+    const find = await shopModel.findOne({ websiteId });
+    if (!find) {
+        return ({ status: 400, msg: "shop not found" })
+    }
     const skip = (page - 1) * LIMIT;
-
     const results = await productModel.find({
+        storeId: find._id,
         name: { $regex: `^${q}`, $options: "i" }
     }).sort({ createdAt: -1 })
         .skip(skip)
         .limit(LIMIT);
-    const total = await productModel.countDocuments({ name: { $regex: `^${q}`, $options: "i" } });
+    const total = await productModel.countDocuments({ storeId: find._id, name: { $regex: `^${q}`, $options: "i" } });
     return ({
         status: 200, msg: {
             data: results,
@@ -220,3 +231,103 @@ export const getAllsearch = async ({ q, page }: IgetSearcha) => {
     })
 
 }
+
+
+/// traders 
+
+
+
+
+interface Igerprodcattrader {
+    category: string;
+    page: number;
+    storeID: any;
+    myuser: any;
+}
+export const getprodcategorytrader = async ({ category, page, myuser, storeID }: Igerprodcattrader) => {
+    const find = await shopModel.findById(storeID);
+    if (!find) {
+        return ({ status: 400, msg: "shop not found" })
+    }
+
+    if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    const skip = (page - 1) * LIMIT;
+
+    const findprods = await productModel.find({ storeId: find._id, category }).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);
+    const total = await productModel.countDocuments({ storeId: find._id, category });
+    return ({
+        status: 200, msg: {
+            data: findprods,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        }
+    })
+}
+
+
+
+
+interface IgetSearchtrader {
+    q: string;
+    storeID: any;
+    myuser: any;
+}
+export const getsearchtrader = async ({ q, myuser, storeID }: IgetSearchtrader) => {
+
+    const find = await shopModel.findById(storeID);
+    if (!find) {
+        return ({ status: 400, msg: "shop not found" })
+    }
+
+    if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    const results = await productModel.find({
+        storeId: find._id,
+        name: { $regex: `^${q}`, $options: "i" }
+    }).limit(5);
+    return ({ status: 200, msg: results })
+
+}
+
+interface IgetSearchatrader {
+    q: string;
+    page: number;
+    storeID: any;
+    myuser: any;
+
+}
+
+export const getAllsearchtrader = async ({ q, page, storeID, myuser }: IgetSearchatrader) => {
+    const find = await shopModel.findById(storeID);
+    if (!find) {
+        return ({ status: 400, msg: "shop not found" })
+    }
+
+    if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    const skip = (page - 1) * LIMIT;
+    const results = await productModel.find({
+        storeId: find._id,
+        name: { $regex: `^${q}`, $options: "i" }
+    }).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);
+    const total = await productModel.countDocuments({ storeId: find._id, name: { $regex: `^${q}`, $options: "i" } });
+    return ({
+        status: 200, msg: {
+            data: results,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        }
+    })
+
+}
+
