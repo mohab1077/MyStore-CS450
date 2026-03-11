@@ -55,7 +55,8 @@ router.post("/sellsmonthly", trederMiddleware, asyncHandler(async (req: any, res
 router.post("/neworder", customerMiddleware, asyncHandler(async (req: any, res) => {
   const myuser = req?.user?._id
   const { storeId, method, copon, address } = req.body
-  const { status, msg } = await neworder({ storeId, myuser, method, copon, address })
+  const baseUrl = `${req.protocol}://${req.get("host")}`;
+  const { status, msg } = await neworder({ storeId, myuser, method, copon, address , baseUrl })
   return res.status(status).json(msg)
 }))
 // falied .back the stock to the original order and put the payment as falided use _id

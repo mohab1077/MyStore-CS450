@@ -16,6 +16,10 @@ import shopsRoute from "./routes/shopsRoute";
 import tickitsRoute from "./routes/tickitsRoute";
 import userRoute from "./routes/userRoute";
 import uploadRoutes from "./routes/uploadRoutes";
+import dollarPriceRoute from "./routes/dollarPriceRoute";
+import { FirststartTelegramRateJob, startTelegramRateJob } from "./Auth/scheduler";
+import { fetchLatestDollarLyPost } from "./Auth/telegramRate";
+import nowpaymentsRoute from "./routes/nowpaymentsRoute";
 
 
 
@@ -54,6 +58,9 @@ app.use("/product",productsRoute)
 app.use("/shop",shopsRoute)
 app.use("/ticket",tickitsRoute)
 app.use("/user",userRoute)
+app.use("/dollar",dollarPriceRoute)
+app.use("/webhooks",nowpaymentsRoute)
+
 app.use("/upload", uploadRoutes);
 
 
@@ -78,13 +85,20 @@ app.use((err:any, req:any, res:any, next:any) => {
 // fix the payment request of shops its needs new table !! and delete the old ones code of it !!!  deleted we dont need that
 // show bankinfo for every shop on admin control to he can pay !! // done with alone route
 // show products with searching category for trader !!! done
-// add the routs above  app.use("/user",userrout)
+// add the routs above  app.use("/user",userrout) done
+
+// add telegram bot and fetch the prices from channel + add backup if channel faileds and let the admin add $ price + test it done
+// fetch paymentsnow api to the backend for creating inovices + test it 
 
 
-
-// after finish go to strip payment , then go dropshipping the orders then testing !!! 
+// then go dropshipping the orders then testing !!! 
 // after finish the frontend check the themes sections  // change the themes on shop table
 
+
+// when server are started
+//FirststartTelegramRateJob()
+// it will run every day on 9am
+//startTelegramRateJob();
 
 const server = app.listen(port, "0.0.0.0", () => {
   console.log(`Server is running at: http://0.0.0.0:${port}`);

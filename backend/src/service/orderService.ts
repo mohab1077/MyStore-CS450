@@ -7,6 +7,8 @@ import { productModel } from "../modules/products";
 import { couponModel } from "../modules/copons";
 import { paymentModel } from "../modules/payments";
 import { LIMIT } from "../constants/pagination";
+import axios from "axios";
+import { dollarPriceModel } from "../modules/dollarPrice";
 
 interface Ishow {
     storeId: any, myuser: any, page: number
@@ -196,6 +198,7 @@ interface Ineworder {
     method: "cash" | "stripe" | "moamalat" | "Lypay";
     copon: string;
     address: string;
+    baseUrl:any
 
 }
 
@@ -210,7 +213,7 @@ export async function getNextSequence(key: string): Promise<number> {
 
 
 }
-export const neworder = async ({ storeId, myuser, method, copon, address }: Ineworder) => {
+export const neworder = async ({ storeId, myuser, method, copon, address , baseUrl }: Ineworder) => {
     const findCart = await cartModel.findOne({ status: "pending", storeId, userId: myuser });
     if (!findCart) {
         return ({ status: 400, msg: "cart not found" })
@@ -245,21 +248,44 @@ export const neworder = async ({ storeId, myuser, method, copon, address }: Inew
         const neg = totalAmount * findCopon.value / 100;
         totalAmount -= neg;
     }
-
+    const Lyprice = await dollarPriceModel.findOne({});
+    if(!Lyprice){
+        return ({ status: 400, msg: "something wrong with LY" })
+    }
     // create order
     const order = await orderModel.create({ orderNumber, storeId, customerId: myuser, products: findCart.items, totalAmount, shippingAddress: address })
-
+    const DolarPrice = totalAmount / Lyprice.price
 
     // open strip or moamalat or other payments sessions 
+    let goingto;
+    let providerRef = ""
+    if (method == "stripe") {
+        const expires = new Date(Date.now() + 30 * 60 * 1000);
 
+        const res = await axios.post(
+            "https://api.nowpayments.io/v1/invoice",
+            {
+                price_amount: DolarPrice,
+                price_currency: "usd",
+                order_id: order._id,
+                order_description: order.products,
+                expiration_date: expires.toISOString(),
+                ipn_callback_url: `${baseUrl}/webhooks/nowpayments`
+            },
+            {
+                headers: {
+                    "x-api-key": process.env.NOWPAYMENTS_API_KEY,
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+        goingto = res.data.invoice_url;
+        providerRef = res.data.id;
+    }
 
-    /////
-
-
-    //// take the provicer ref from strip
-
-    await paymentModel.create({ storeId, orderId: order._id, provider: method, amount: totalAmount, providerRef: "" })
-    return ({ status: 200, msg: { order: order, goingto: "" } })
+   
+    await paymentModel.create({ storeId, orderId: order._id, provider: method, amount: totalAmount, providerRef})
+    return ({ status: 200, msg: { order: order, goingto } })
 
 }
 interface Isucc {
