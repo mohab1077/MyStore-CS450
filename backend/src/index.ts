@@ -20,6 +20,7 @@ import dollarPriceRoute from "./routes/dollarPriceRoute";
 import { FirststartTelegramRateJob, startTelegramRateJob } from "./Auth/scheduler";
 import { fetchLatestDollarLyPost } from "./Auth/telegramRate";
 import nowpaymentsRoute from "./routes/nowpaymentsRoute";
+import axios from "axios";
 
 
 
@@ -47,19 +48,20 @@ mongoose
   .then(() => console.log("Mongo connected!"))
   .catch((err) => console.log("Failed to connect!", err));
 
-app.use("/bank",bankRoute)
-app.use("/cart",cartRoute)
-app.use("/contact",contactsRoute)
-app.use("/copon",coponsRoute)
-app.use("/customer",customersRoute)
-app.use("/invoice",invoiceRoute)
-app.use("/order",ordersRoute)
-app.use("/product",productsRoute)
-app.use("/shop",shopsRoute)
-app.use("/ticket",tickitsRoute)
-app.use("/user",userRoute)
-app.use("/dollar",dollarPriceRoute)
-app.use("/webhooks",nowpaymentsRoute)
+
+app.use("/bank", bankRoute)
+app.use("/cart", cartRoute)
+app.use("/contact", contactsRoute)
+app.use("/copon", coponsRoute)
+app.use("/customer", customersRoute)
+app.use("/invoice", invoiceRoute)
+app.use("/order", ordersRoute)
+app.use("/product", productsRoute)
+app.use("/shop", shopsRoute)
+app.use("/ticket", tickitsRoute)
+app.use("/user", userRoute)
+app.use("/dollar", dollarPriceRoute)
+app.use("/webhooks", nowpaymentsRoute)
 
 app.use("/upload", uploadRoutes);
 
@@ -68,7 +70,7 @@ app.use("/upload", uploadRoutes);
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
 // ❗ Error Middleware 
-app.use((err:any, req:any, res:any, next:any) => {
+app.use((err: any, req: any, res: any, next: any) => {
   console.error("ERROR 💥", err);
   return res.status(err.status || 500).json({
     message: err.message || "Internal Server Error",

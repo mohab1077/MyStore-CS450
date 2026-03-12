@@ -269,7 +269,6 @@ export const neworder = async ({ storeId, myuser, method, copon, address , baseU
                 price_currency: "usd",
                 order_id: order._id,
                 order_description: order.products,
-                expiration_date: expires.toISOString(),
                 ipn_callback_url: `${baseUrl}/webhooks/nowpayments`
             },
             {
@@ -279,7 +278,29 @@ export const neworder = async ({ storeId, myuser, method, copon, address , baseU
                 }
             }
         );
-        goingto = res.data.invoice_url;
+
+        const invoice = res.data;
+        
+            const paymentRes = await axios.post(
+              "https://api.nowpayments.io/v1/invoice-payment",
+              {
+                iid: invoice.id,
+                pay_currency: "usdttrc20",
+                order_description: "Test product"
+              },
+              {
+                headers: {
+                  "x-api-key": process.env.NOWPAYMENTS_API_KEY,
+                  "Content-Type": "application/json"
+                }
+              }
+            );
+        
+            const invoicePayment = paymentRes.data;
+        
+            const paymentLink = `https://nowpayments.io/payment?iid=${invoice.id}&paymentId=${invoicePayment.payment_id}`;
+
+        goingto = paymentLink;
         providerRef = res.data.id;
     }
 
