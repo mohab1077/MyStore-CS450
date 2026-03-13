@@ -14,4 +14,4 @@ const checkListSchema = new Schema<IcheckList>(
 );
 
 
-export const checkListModel = mongoose.model<IcheckList>("codes", checkListSchema);
+export const checkListModel = mongoose.model<IcheckList>("checklist", checkListSchema);
