@@ -5,12 +5,13 @@ import { changePass, ConfirmCode, getinfo, Login, putinfo, SendCode, sighup } fr
 import adminMiddleware from "../middlewares/adminMiddleware";
 import trederMiddleware from "../middlewares/trederMiddleware";
 import { forgotPasswordLimiter } from "../middlewares/limit";
+import adminOrTraderMiddle from "../middlewares/adminOrTraderMiddle";
 
 const router = express.Router();
 
 
 
-router.post("/login",forgotPasswordLimiter,asyncHandler (async(req , res)=>{
+router.post("/login",forgotPasswordLimiter,asyncHandler (async(req , res)=>{ //tested
     const {email , password} = req.body
     const {status , msg,access} = await Login({email , password})
     return res.status(status).json({msg,access})
@@ -19,7 +20,7 @@ router.post("/login",forgotPasswordLimiter,asyncHandler (async(req , res)=>{
 // create tager acc
 
 
-router.post("/sighup",asyncHandler (async(req , res)=>{
+router.post("/sighup",asyncHandler (async(req , res)=>{ // tested
     const {email , password , phone , name} = req.body
     const {status , msg} = await sighup({email , password , phone , name})
     return res.status(status).json(msg)
@@ -41,7 +42,7 @@ router.post("/ConfirmCode",forgotPasswordLimiter, asyncHandler (async(req , res)
 }))
 
 
-router.put("/pass",adminMiddleware,trederMiddleware , asyncHandler (async(req:any , res)=>{
+router.put("/pass",adminOrTraderMiddle , asyncHandler (async(req:any , res)=>{
   const myuser = req?.user?._id
   const {password} = req.body
   const {status , msg} = await changePass({password,myuser})
@@ -50,14 +51,14 @@ router.put("/pass",adminMiddleware,trederMiddleware , asyncHandler (async(req:an
 
 // 
 
-router.get("/info",adminMiddleware,trederMiddleware , asyncHandler (async(req:any , res)=>{
+router.get("/info",adminOrTraderMiddle , asyncHandler (async(req:any , res)=>{ //tested
   const myuser = req?.user?._id
   const {status , msg} = await getinfo({myuser})
   return res.status(status).json(msg)
 }))
 
 
-router.put("/info",adminMiddleware,trederMiddleware , asyncHandler (async(req:any , res)=>{
+router.put("/info",adminOrTraderMiddle , asyncHandler (async(req:any , res)=>{
   const myuser = req?.user?._id
   const {name , email , phone} = req.body
   const {status , msg} = await putinfo({name , email , phone ,myuser })
