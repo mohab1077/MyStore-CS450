@@ -9,6 +9,8 @@ import { paymentModel } from "../modules/payments";
 import { LIMIT } from "../constants/pagination";
 import axios from "axios";
 import { dollarPriceModel } from "../modules/dollarPrice";
+import { customerModel } from "../modules/customers";
+import { checkListModel } from "../modules/checkList";
 
 interface Ishow {
     storeId: any, myuser: any, page: number
@@ -260,8 +262,7 @@ export const neworder = async ({ storeId, myuser, method, copon, address , baseU
     let goingto;
     let providerRef = ""
     if (method == "stripe") {
-        const expires = new Date(Date.now() + 30 * 60 * 1000);
-
+        
         const res = await axios.post(
             "https://api.nowpayments.io/v1/invoice",
             {
@@ -269,7 +270,8 @@ export const neworder = async ({ storeId, myuser, method, copon, address , baseU
                 price_currency: "usd",
                 order_id: order._id,
                 order_description: order.products,
-                ipn_callback_url: `${baseUrl}/webhooks/nowpayments`
+                ipn_callback_url: `${baseUrl}/webhooks/nowpayments`,
+                is_fixed_rate: true
             },
             {
                 headers: {
@@ -303,6 +305,50 @@ export const neworder = async ({ storeId, myuser, method, copon, address , baseU
         goingto = paymentLink;
         providerRef = res.data.id;
     }
+    else if(method == "moamalat"){
+          const customer = await customerModel.findById(myuser);
+          if(!customer){
+            return ({ status: 400, msg: "error something wrong with customer" })
+          }
+          const res = await axios.post(
+            "https://mypay.ly/pay/api/v1/authentication/token",
+            {
+                client_id: process.env.MyPayClientID,
+                secret_id: process.env.MypayClientSecret
+            },
+            {
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            }
+        )
+        const token = res.data.data.access_token;
+
+          const resmypay = await axios.post(
+            "https://mypay.ly/pay/api/v1/payment/create",
+            {
+                amount:totalAmount,
+                currency: "LYD",
+                return_url : "", // later
+                cancel_url : "", // later
+                custom : order._id,
+                payment_gateway: "moamalat",
+                full_name : customer?.name,
+                email : customer?.email,
+                phone : customer?.phone   
+            },
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                }
+            }
+        )
+        goingto = resmypay.data.data.payment_url;
+        providerRef = resmypay.data.data.token;
+        const expires = new Date(Date.now() + 30 * 60 * 1000);
+        await checkListModel.create({orderId:order._id.toString() , expiresAt:expires})
+    }
 
    
     await paymentModel.create({ storeId, orderId: order._id, provider: method, amount: totalAmount, providerRef})
@@ -324,6 +370,7 @@ export const successorder = async ({ _id }: Isucc) => {
         return ({ status: 400, msg: "something went wrong pls check db" })
     }
     findpayment.status = 'paid'
+    await findpayment.save()
     return ({ status: 200, msg: "payment has been paid" });
 
 }
@@ -332,6 +379,9 @@ export const faliedorder = async ({ _id }: Isucc) => {
     const findorder = await orderModel.findById(_id);
     if (!findorder) {
         return ({ status: 400, msg: "order not found" })
+    }
+    if(findorder.paymentStatus == "paid"){
+        return ({ status: 400, msg: "order has been paid before" })
     }
     for (const item of findorder.products) {
         const findprod = await productModel.findById(item.productId);
@@ -347,6 +397,7 @@ export const faliedorder = async ({ _id }: Isucc) => {
         return ({ status: 400, msg: "something went wrong pls check db" })
     }
     findpayment.status = 'failed'
+    await findpayment.save()
     return ({ status: 200, msg: "payment has been failed" });
 }
 interface Imyroder {

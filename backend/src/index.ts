@@ -21,6 +21,8 @@ import { FirststartTelegramRateJob, startTelegramRateJob } from "./Auth/schedule
 import { fetchLatestDollarLyPost } from "./Auth/telegramRate";
 import nowpaymentsRoute from "./routes/nowpaymentsRoute";
 import axios from "axios";
+import MyPayRoute from "./routes/MyPayRoute";
+import { startExpireOrderJob } from "./Auth/schdulerOrders";
 
 
 
@@ -61,7 +63,9 @@ app.use("/shop", shopsRoute)
 app.use("/ticket", tickitsRoute)
 app.use("/user", userRoute)
 app.use("/dollar", dollarPriceRoute)
+
 app.use("/webhooks", nowpaymentsRoute)
+app.use("/Mypay", MyPayRoute)
 
 app.use("/upload", uploadRoutes);
 
@@ -90,9 +94,9 @@ app.use((err: any, req: any, res: any, next: any) => {
 // add the routs above  app.use("/user",userrout) done
 
 // add telegram bot and fetch the prices from channel + add backup if channel faileds and let the admin add $ price + test it done
-// fetch paymentsnow api to the backend for creating inovices + test it 
+// fetch paymentsnow api to the backend for creating inovices + test it  done
 
-
+ // cash , ly pay need solotion bulid the cancel route 
 // then go dropshipping the orders then testing !!! 
 // after finish the frontend check the themes sections  // change the themes on shop table
 
@@ -101,6 +105,9 @@ app.use((err: any, req: any, res: any, next: any) => {
 //FirststartTelegramRateJob()
 // it will run every day on 9am
 //startTelegramRateJob();
+
+// for expired orders
+startExpireOrderJob()
 
 const server = app.listen(port, "0.0.0.0", () => {
   console.log(`Server is running at: http://0.0.0.0:${port}`);
