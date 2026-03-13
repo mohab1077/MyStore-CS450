@@ -97,7 +97,8 @@ app.use((err: any, req: any, res: any, next: any) => {
 // fetch paymentsnow api to the backend for creating inovices + test it  done
 
  // cash , ly pay need solotion bulid the cancel route 
-// then go dropshipping the orders then testing !!! 
+//testing !!! 
+// dropshipping canceled
 // after finish the frontend check the themes sections  // change the themes on shop table
 
 

@@ -200,7 +200,7 @@ interface Ineworder {
     method: "cash" | "stripe" | "moamalat" | "Lypay";
     copon: string;
     address: string;
-    baseUrl:any
+    baseUrl: any
 
 }
 
@@ -215,7 +215,7 @@ export async function getNextSequence(key: string): Promise<number> {
 
 
 }
-export const neworder = async ({ storeId, myuser, method, copon, address , baseUrl }: Ineworder) => {
+export const neworder = async ({ storeId, myuser, method, copon, address, baseUrl }: Ineworder) => {
     const findCart = await cartModel.findOne({ status: "pending", storeId, userId: myuser });
     if (!findCart) {
         return ({ status: 400, msg: "cart not found" })
@@ -251,7 +251,7 @@ export const neworder = async ({ storeId, myuser, method, copon, address , baseU
         totalAmount -= neg;
     }
     const Lyprice = await dollarPriceModel.findOne({});
-    if(!Lyprice){
+    if (!Lyprice) {
         return ({ status: 400, msg: "something wrong with LY" })
     }
     // create order
@@ -262,7 +262,7 @@ export const neworder = async ({ storeId, myuser, method, copon, address , baseU
     let goingto;
     let providerRef = ""
     if (method == "stripe") {
-        
+
         const res = await axios.post(
             "https://api.nowpayments.io/v1/invoice",
             {
@@ -282,35 +282,35 @@ export const neworder = async ({ storeId, myuser, method, copon, address , baseU
         );
 
         const invoice = res.data;
-        
-            const paymentRes = await axios.post(
-              "https://api.nowpayments.io/v1/invoice-payment",
-              {
+
+        const paymentRes = await axios.post(
+            "https://api.nowpayments.io/v1/invoice-payment",
+            {
                 iid: invoice.id,
                 pay_currency: "usdttrc20",
                 order_description: "Test product"
-              },
-              {
+            },
+            {
                 headers: {
-                  "x-api-key": process.env.NOWPAYMENTS_API_KEY,
-                  "Content-Type": "application/json"
+                    "x-api-key": process.env.NOWPAYMENTS_API_KEY,
+                    "Content-Type": "application/json"
                 }
-              }
-            );
-        
-            const invoicePayment = paymentRes.data;
-        
-            const paymentLink = `https://nowpayments.io/payment?iid=${invoice.id}&paymentId=${invoicePayment.payment_id}`;
+            }
+        );
+
+        const invoicePayment = paymentRes.data;
+
+        const paymentLink = `https://nowpayments.io/payment?iid=${invoice.id}&paymentId=${invoicePayment.payment_id}`;
 
         goingto = paymentLink;
         providerRef = res.data.id;
     }
-    else if(method == "moamalat"){
-          const customer = await customerModel.findById(myuser);
-          if(!customer){
+    else if (method == "moamalat") {
+        const customer = await customerModel.findById(myuser);
+        if (!customer) {
             return ({ status: 400, msg: "error something wrong with customer" })
-          }
-          const res = await axios.post(
+        }
+        const res = await axios.post(
             "https://mypay.ly/pay/api/v1/authentication/token",
             {
                 client_id: process.env.MyPayClientID,
@@ -324,18 +324,18 @@ export const neworder = async ({ storeId, myuser, method, copon, address , baseU
         )
         const token = res.data.data.access_token;
 
-          const resmypay = await axios.post(
+        const resmypay = await axios.post(
             "https://mypay.ly/pay/api/v1/payment/create",
             {
-                amount:totalAmount,
+                amount: totalAmount,
                 currency: "LYD",
-                return_url : "", // later
-                cancel_url : "", // later
-                custom : order._id,
+                return_url: "", // later
+                cancel_url: "", // later
+                custom: order._id,
                 payment_gateway: "moamalat",
-                full_name : customer?.name,
-                email : customer?.email,
-                phone : customer?.phone   
+                full_name: customer?.name,
+                email: customer?.email,
+                phone: customer?.phone
             },
             {
                 headers: {
@@ -347,11 +347,13 @@ export const neworder = async ({ storeId, myuser, method, copon, address , baseU
         goingto = resmypay.data.data.payment_url;
         providerRef = resmypay.data.data.token;
         const expires = new Date(Date.now() + 30 * 60 * 1000);
-        await checkListModel.create({orderId:order._id.toString() , expiresAt:expires})
+        await checkListModel.create({ orderId: order._id.toString(), expiresAt: expires })
     }
+    else {
+        //goingto = ""  go to waiting for confrimation on frontend
+    }
+    await paymentModel.create({ storeId, orderId: order._id, provider: method, amount: totalAmount, providerRef })
 
-   
-    await paymentModel.create({ storeId, orderId: order._id, provider: method, amount: totalAmount, providerRef})
     return ({ status: 200, msg: { order: order, goingto } })
 
 }
@@ -380,7 +382,7 @@ export const faliedorder = async ({ _id }: Isucc) => {
     if (!findorder) {
         return ({ status: 400, msg: "order not found" })
     }
-    if(findorder.paymentStatus == "paid"){
+    if (findorder.paymentStatus == "paid") {
         return ({ status: 400, msg: "order has been paid before" })
     }
     for (const item of findorder.products) {
@@ -520,4 +522,80 @@ export const getmonthlySellsadmin = async ({ month, year }: Igetmonthadmin) => {
     };
 
 
+}
+
+
+
+interface Iconfirm {
+    _id: any, storeId :any,myuser:any
+}
+export const confirmorder = async ({ _id,storeId,myuser }: Iconfirm) => {
+    const find = await shopModel.findById(storeId);
+    if (!find) {
+        return ({ status: 400, msg: "shop not found" })
+    }
+
+    if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    if (find.Status == 'banned') {
+        return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    }
+    const findorder = await orderModel.findById(_id);
+    if (!findorder) {
+        return ({ status: 400, msg: "order not found" })
+    }
+    const findpayment = await paymentModel.findOne({ orderId: _id });
+    if (!findpayment) {
+        return ({ status: 400, msg: "something went wrong pls check db" })
+    }
+    if (findpayment.provider != "Lypay" && findpayment.provider != "cash") {
+        return ({ status: 400, msg: "something went wrong " })
+    }
+    findorder.paymentStatus = 'paid';
+    await findorder.save();
+    findpayment.status = 'paid'
+    await findpayment.save()
+    return ({ status: 200, msg: "payment has been paid" });
+
+}
+
+export const cancelorder = async ({ _id ,storeId,myuser }: Iconfirm) => {
+    const find = await shopModel.findById(storeId);
+    if (!find) {
+        return ({ status: 400, msg: "shop not found" })
+    }
+
+    if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    if (find.Status == 'banned') {
+        return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    }
+    const findorder = await orderModel.findById(_id);
+    if (!findorder) {
+        return ({ status: 400, msg: "order not found" })
+    }
+    if (findorder.paymentStatus == "paid") {
+        return ({ status: 400, msg: "order has been paid before" })
+    }
+    const findpayment = await paymentModel.findOne({ orderId: _id });
+    if (!findpayment) {
+        return ({ status: 400, msg: "something went wrong pls check db" })
+    }
+    if (findpayment.provider != "Lypay" && findpayment.provider != "cash") {
+        return ({ status: 400, msg: "something went wrong " })
+    }
+
+    for (const item of findorder.products) {
+        const findprod = await productModel.findById(item.productId);
+        if (!findprod) {
+            return ({ status: 400, msg: "something went wrong pls check db" })
+        }
+        findprod.stock += item.quantity;
+        await findprod.save();
+    }
+    findpayment.status = 'failed'
+    await findpayment.save()
+    return ({ status: 200, msg: "payment has been failed" });
 }

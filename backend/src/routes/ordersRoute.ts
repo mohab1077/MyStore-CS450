@@ -2,7 +2,7 @@
 import express from "express"
 import trederMiddleware from "../middlewares/trederMiddleware";
 import asyncHandler from "../Errors/asyncHandler";
-import { faliedorder, getHistorySells, getHistorySellsadmin, getmonthlySells, getmonthlySellsadmin, gettodaySells, gettodaySellsadmin, myorders, neworder, putOrdersTrader, showOrdersTrader, successorder } from "../service/orderService";
+import { cancelorder, confirmorder, faliedorder, getHistorySells, getHistorySellsadmin, getmonthlySells, getmonthlySellsadmin, gettodaySells, gettodaySellsadmin, myorders, neworder, putOrdersTrader, showOrdersTrader, successorder } from "../service/orderService";
 import customerMiddleware from "../middlewares/customerMiddleware";
 import adminMiddleware from "../middlewares/adminMiddleware";
 
@@ -59,16 +59,18 @@ router.post("/neworder", customerMiddleware, asyncHandler(async (req: any, res) 
   const { status, msg } = await neworder({ storeId, myuser, method, copon, address , baseUrl })
   return res.status(status).json(msg)
 }))
-// falied .back the stock to the original order and put the payment as falided use _id
-router.post("/falied", asyncHandler(async (req: any, res) => {
-  const { _id } = req.body
-  const { status, msg } = await faliedorder({ _id })
+// cancel order if it was payment method lypay , cash
+router.post("/cancel",trederMiddleware , asyncHandler(async (req: any, res) => {
+  const { _id ,storeId } = req.body
+  const myuser = req?.user?._id
+  const { status, msg } = await cancelorder({ _id , storeId,myuser })
   return res.status(status).json(msg)
 }))
-// success put the order as paid ,  also the payment as paid  use_id
-router.post("/success", asyncHandler(async (req: any, res) => {
-  const { _id } = req.body
-  const { status, msg } = await successorder({ _id })
+// confirm order if it was payment method lypay , cash
+router.post("/confirm",trederMiddleware, asyncHandler(async (req: any, res) => {
+   const { _id ,storeId } = req.body
+  const myuser = req?.user?._id
+  const { status, msg } = await confirmorder({ _id ,storeId,myuser })
   return res.status(status).json(msg)
 }))
 
