@@ -29,9 +29,9 @@ export interface Ishop extends Document {
 
 const lyPaySchema = new Schema<IlyPay>(
   {
-    name: { type: String ,required:true },
-    BankName: { type: String , required: true, },
-    Iban: { type: String , required: true,},
+    name: { type: String ,default: "" },
+    BankName: { type: String , default: "" },
+    Iban: { type: String , default: ""},
   },
 
   { _id: false }

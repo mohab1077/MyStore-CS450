@@ -67,7 +67,7 @@ export const sighup = async ({ email, password, phone, name }: Isighup) => {
         };
     }
     const hashpass = await bcrypt.hash(password, 10);
-    await usermodel.create({ email, password:hashpass, phone, name , type:"trader" });
+    await usermodel.create({ email, password: hashpass, phone, name, type: "trader" });
 
     return {
         status: 200,
@@ -128,7 +128,7 @@ export const ConfirmCode = async ({ code, email }: IconfirmCode) => {
     if (!finduser) {
         return { status: 401, msg: "wrong code" };
     }
-    const find = await codeModel.findOne({ email })
+    const find = await codeModel.findOne({ email }).sort({ createdAt: -1 });
     if (!find) {
         return ({ status: 401, msg: "wrong code" });
     }
@@ -185,14 +185,14 @@ export const getinfo = async ({ myuser }: Iget) => {
     }
     return ({ status: 200, msg: data });
 }
-interface Iinfo{
-   myuser: any
-   name:string;
-   phone:string;
-   email:string; 
+interface Iinfo {
+    myuser: any
+    name: string;
+    phone: string;
+    email: string;
 }
-export const putinfo = async ({name , email , phone ,myuser}:Iinfo)=>{
-   const find = await usermodel.findById(myuser);
+export const putinfo = async ({ name, email, phone, myuser }: Iinfo) => {
+    const find = await usermodel.findById(myuser);
     if (!find) {
         return ({ status: 400, msg: "user not found" });
     }

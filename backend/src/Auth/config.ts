@@ -1,7 +1,10 @@
+import dotenv from "dotenv";
+dotenv.config();
+
 import nodemailer from "nodemailer";
 
 
-// automation for sening codes
+
 export const mailTransporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
