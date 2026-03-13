@@ -6,7 +6,7 @@ export const startExpireOrderJob = () => {
 
   cron.schedule("*/10 * * * *", async () => {
     try {
-
+    
       const now = new Date();
 
       const expiredOrders = await checkListModel.find({

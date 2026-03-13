@@ -96,9 +96,10 @@ app.use((err: any, req: any, res: any, next: any) => {
 // add telegram bot and fetch the prices from channel + add backup if channel faileds and let the admin add $ price + test it done
 // fetch paymentsnow api to the backend for creating inovices + test it  done
 
- // cash , ly pay need solotion bulid the cancel route 
+ // cash , ly pay need solotion bulid the cancel route done
+ // dropshipping canceled
 //testing !!! 
-// dropshipping canceled
+
 // after finish the frontend check the themes sections  // change the themes on shop table
 
 

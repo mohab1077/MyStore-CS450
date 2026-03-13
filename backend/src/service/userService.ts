@@ -67,7 +67,7 @@ export const sighup = async ({ email, password, phone, name }: Isighup) => {
         };
     }
     const hashpass = await bcrypt.hash(password, 10);
-    await usermodel.create({ email, password:hashpass, phone, name });
+    await usermodel.create({ email, password:hashpass, phone, name , type:"trader" });
 
     return {
         status: 200,
