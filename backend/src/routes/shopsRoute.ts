@@ -1,36 +1,42 @@
 import express from "express"
 import asyncHandler from "../Errors/asyncHandler";
 import trederMiddleware from "../middlewares/trederMiddleware";
-import { acceptDomain, CreateShop, domainreq, domains, editcategory, editShop, findShop, getAllsearchshop, getbills, getcategory, getsearchshop, payment, rejectDomain, shopstatus, showbal, showshops, showshopsall, upbills } from "../service/shopService";
+import { acceptDomain, CreateShop, domainreq, domains, editcategory, editShop, findShop, getAllsearchshop, getbills, getcategory, getsearchshop, getshopinfo, payment, rejectDomain, shopstatus, showbal, showshops, showshopsall, upbills } from "../service/shopService";
 import adminMiddleware from "../middlewares/adminMiddleware";
 
 
 const router = express.Router();
 
 
-router.post("/CreateShop",trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.post("/CreateShop",trederMiddleware, asyncHandler (async(req:any , res)=>{ //tested
   const myuser = req?.user?._id
   const {websiteId,ShopName,shopNumber} = req.body
   const {status , msg} = await CreateShop({myuser,websiteId,ShopName,shopNumber})
   return res.status(status).json(msg)
 }))
 
-router.post("/findShop",trederMiddleware, asyncHandler (async(req:any , res)=>{
-  const myuser = req?.user?._id
+router.post("/findShop",trederMiddleware, asyncHandler (async(req:any , res)=>{ // tested
+  const myuser = req?.user?._id 
   const {websiteId} = req.body
   const {status , msg} = await findShop({websiteId})
   return res.status(status).json(msg)
 }))
 
-
-router.put("/edit",trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.get("/",trederMiddleware, asyncHandler (async(req:any , res)=>{ //tested
+  const myuser = req?.user?._id 
+  const{id} = req.body
+  const {status , msg} = await getshopinfo({id,myuser})
+  return res.status(status).json(msg)
+}))
+router.put("/edit",trederMiddleware, asyncHandler (async(req:any , res)=>{ //tested
+  const myuser = req?.user?._id 
   const {ShopName , logo , description,shopNumber,defaultCurrency,id,LyPayInfo} = req.body
-  const {status , msg} = await editShop({ShopName , logo , description,shopNumber,defaultCurrency,id,LyPayInfo})
+  const {status , msg} = await editShop({ShopName , logo , description,shopNumber,defaultCurrency,id,LyPayInfo,myuser})
   return res.status(status).json(msg)
 }))
 
 // show shops
-router.get("/myshops",trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.get("/myshops",trederMiddleware, asyncHandler (async(req:any , res)=>{ //tested
   const myuser = req?.user?._id
   const {status , msg} = await showshops({myuser})
   return res.status(status).json(msg)

@@ -33,6 +33,17 @@ export const findShop = async ({ websiteId }: Ifind) => {
     return ({ status: 200, msg: find });
 
 }
+
+export const getshopinfo = async ({id,myuser}:any)=>{
+    const find = await shopModel.findById(id);
+    if (!find) {
+        return ({ status: 400, msg: "this id not found on db" });
+    }
+    if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    return ({ status: 200, msg: find });
+}
 interface IlyPay {
     name: string;
     BankName: string;
@@ -46,12 +57,16 @@ interface Ieditshop {
     defaultCurrency: string;
     id: string;
     LyPayInfo: IlyPay;
+    myuser:any
 
 }
-export const editShop = async ({ ShopName, logo, description, shopNumber, defaultCurrency, id, LyPayInfo }: Ieditshop) => {
+export const editShop = async ({ ShopName, logo, description, shopNumber, defaultCurrency, id, LyPayInfo,myuser }: Ieditshop) => {
     const find = await shopModel.findById(id);
     if (!find) {
         return ({ status: 400, msg: "this id not found on db" });
+    }
+    if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
     if (find.Status == 'banned') {
         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
