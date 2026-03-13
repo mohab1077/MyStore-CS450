@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import crypto from "node:crypto";
 import { paymentModel } from "../modules/payments";
 import { orderModel } from "../modules/orders";
+import { checkListModel } from "../modules/checkList";
 
 const router = express.Router();
 
@@ -84,6 +85,8 @@ router.post(
         if (findorder.paymentStatus !== "paid") {
           findorder.paymentStatus = "paid";
           await findorder.save();
+          await checkListModel.findOneAndDelete({orderId:findorder._id.toString()});
+          
         }
       }
 
