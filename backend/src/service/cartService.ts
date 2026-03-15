@@ -1,4 +1,5 @@
 import { cartModel } from "../modules/cart";
+import { productModel } from "../modules/products";
 
 interface Iadd {
     _id: any, myuser: any, storeId: any
@@ -8,14 +9,22 @@ export const addcart = async ({ _id, myuser, storeId }: Iadd) => {
     const findCart = await cartModel.findOne({ status: "pending", storeId, userId: myuser });
     if (!findCart) {
         const Cart = await cartModel.create({ status: "pending", storeId, userId: myuser })
-        Cart.items.push({ productId: _id, quantity: 1 })
+        const findprod = await productModel.findById(_id)
+        if (!findprod) {
+            return ({ status: 200, msg: "This Product not found" })
+        }
+        Cart.items.push({ productId: _id, quantity: 1, name: findprod.name, price: findprod.price })
         await Cart.save()
         return ({ status: 200, msg: "Product added to Cart" })
     }
     if (findCart.items.some(item => item.productId.equals(_id))) {
         return ({ status: 400, msg: "Product added to Cart before" });
     }
-    findCart.items.push({ productId: _id, quantity: 1 })
+    const findprod = await productModel.findById(_id)
+    if (!findprod) {
+        return ({ status: 200, msg: "This Product not found" })
+    }
+    findCart.items.push({ productId: _id, quantity: 1, name: findprod.name, price: findprod.price })
     await findCart.save()
     return ({ status: 200, msg: "Product added to Cart" })
 }
@@ -29,7 +38,10 @@ export const editcart = async ({ _id, myuser, storeId, quatity }: Iedit) => {
     if (!findCart) {
         return ({ status: 400, msg: "cart not found" })
     }
-
+    const findprod = await productModel.findById(_id)
+    if (!findprod) {
+        return ({ status: 200, msg: "This Product not found" })
+    }
     const existingItem = findCart.items.find(
         (item) => item.productId.toString() === _id
     );
@@ -39,7 +51,8 @@ export const editcart = async ({ _id, myuser, storeId, quatity }: Iedit) => {
     } else {
         findCart.items.push({
             productId: _id,
-            quantity: 1
+            quantity: 1,
+            name: findprod.name, price: findprod.price
         });
     }
 

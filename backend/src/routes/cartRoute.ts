@@ -33,7 +33,7 @@ router.delete("/cart",customerMiddleware , asyncHandler (async(req:any , res)=>{
 }))
 
 // show cart
-router.post("/cart",customerMiddleware , asyncHandler (async(req:any , res)=>{
+router.post("/cart",customerMiddleware , asyncHandler (async(req:any , res)=>{ //tested
   const myuser = req?.user?._id
   const {storeId} = req.body
   const {status , msg} = await showcart({myuser,storeId})
