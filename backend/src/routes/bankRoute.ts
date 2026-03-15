@@ -8,7 +8,7 @@ const router = express.Router();
 
 // create bank acc information of geting payments and edit
 
-router.post("/create", trederMiddleware, asyncHandler(async (req: any, res) => {
+router.post("/create", trederMiddleware, asyncHandler(async (req: any, res) => { // tssted
   const myuser = req?.user?._id
   const { storeId, iban, bankName, name } = req.body
   const { status, msg } = await createBank({ myuser, storeId, iban, bankName, name })
@@ -16,14 +16,14 @@ router.post("/create", trederMiddleware, asyncHandler(async (req: any, res) => {
 }))
 
 
-router.post("/get/admin", trederMiddleware, asyncHandler(async (req: any, res) => {
+router.post("/get/admin", adminMiddleware, asyncHandler(async (req: any, res) => {
   const { _id } = req.body;
   const { status, msg } = await getBankforadmin({ _id })
   return res.status(status).json(msg)
 }))
 // get
 
-router.post("/get", trederMiddleware, asyncHandler(async (req: any, res) => {
+router.post("/get", trederMiddleware, asyncHandler(async (req: any, res) => { // tested
   const myuser = req?.user?._id
   const { storeId } = req.body
   const { status, msg } = await getBank({ myuser, storeId })
