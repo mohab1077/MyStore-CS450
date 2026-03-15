@@ -8,7 +8,7 @@ const router = express.Router();
 
 
 // create copon of the store
-router.post("/create",trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.post("/create",trederMiddleware, asyncHandler (async(req:any , res)=>{ //tested
   const myuser = req?.user?._id
   const {storeId,Code,value,daysOfTheCopon} = req.body
   const {status , msg} = await createcopon({myuser,storeId,Code,value,daysOfTheCopon})
@@ -16,14 +16,14 @@ router.post("/create",trederMiddleware, asyncHandler (async(req:any , res)=>{
 }))
 
 // delete copon
-router.delete("/",trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.delete("/",trederMiddleware, asyncHandler (async(req:any , res)=>{ // tested
   const myuser = req?.user?._id
   const {storeId,_id} = req.body
   const {status , msg} = await deletecopon({myuser,storeId,_id})
   return res.status(status).json(msg)
 }))
 // show copons of the store
-router.post("/show",trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.post("/show",trederMiddleware, asyncHandler (async(req:any , res)=>{ // tested
   const myuser = req?.user?._id
   const {storeId} = req.body
   const page = Number(req.query.page) || 1;

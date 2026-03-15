@@ -17,7 +17,7 @@ export const createBank = async ({ myuser, storeId, iban, bankName, name }: Iban
         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
     const findBank = await bankInfoModel.findOne({ userId: myuser })
-    if (findBank && findBank.iban != iban) {
+    if (findBank) {
         findBank.iban = iban;
         findBank.bankName = bankName;
         findBank.name = name;
