@@ -96,6 +96,13 @@ export const sighupcsm = async ({ email, password, phone, name, storeId }: Isign
         };
     }
     const hashpass = await bcrypt.hash(password, 10);
+    const findstore = await shopModel.findById(storeId);
+    if (!findstore) {
+        return {
+            status: 400,
+            msg: "shop not found"
+        };
+    }
     await customerModel.create({ email, password: hashpass, phone, name, storeId });
 
     return {

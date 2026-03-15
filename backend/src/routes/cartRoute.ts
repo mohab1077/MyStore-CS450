@@ -9,7 +9,7 @@ const router = express.Router();
 
 // add to cart
 
-router.post("/addcart",customerMiddleware , asyncHandler (async(req:any , res)=>{
+router.post("/addcart",customerMiddleware , asyncHandler (async(req:any , res)=>{ //tested
   const myuser = req?.user?._id
   const {_id,storeId} = req.body
   const {status , msg} = await addcart({_id,myuser,storeId})

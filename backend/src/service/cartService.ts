@@ -12,6 +12,9 @@ export const addcart = async ({ _id, myuser, storeId }: Iadd) => {
         await Cart.save()
         return ({ status: 200, msg: "Product added to Cart" })
     }
+    if (findCart.items.some(item => item.productId.equals(_id))) {
+        return ({ status: 400, msg: "Product added to Cart before" });
+    }
     findCart.items.push({ productId: _id, quantity: 1 })
     await findCart.save()
     return ({ status: 200, msg: "Product added to Cart" })
