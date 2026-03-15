@@ -323,19 +323,20 @@ export const neworder = async ({ storeId, myuser, method, copon, address, baseUr
             }
         )
         const token = res.data.data.access_token;
+        
 
         const resmypay = await axios.post(
             "https://mypay.ly/pay/api/v1/payment/create",
             {
-                amount: totalAmount,
+                amount: totalAmount.toString(),
                 currency: "LYD",
-                return_url: "", // later
-                cancel_url: "", // later
+                return_url: "https://yourstore.com/payment/success", // later
+                cancel_url: "https://yourstore.com/payment/cancel", // later
                 custom: order._id,
                 payment_gateway: "moamalat",
-                full_name: customer?.name,
-                email: customer?.email,
-                phone: customer?.phone
+                full_name: customer.name,
+                email: customer.email,
+                phone: customer.phone
             },
             {
                 headers: {
