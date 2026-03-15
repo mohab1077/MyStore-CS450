@@ -66,7 +66,7 @@ router.post("/domain",trederMiddleware, asyncHandler (async(req:any , res)=>{//t
   return res.status(status).json(msg)
 }))
 // show requests of domain for the admin
-router.get("/domain/req",adminMiddleware, asyncHandler (async(req:any , res)=>{
+router.get("/domain/req",adminMiddleware, asyncHandler (async(req:any , res)=>{ // tested
     const page = Number(req.query.page) || 1;
   const {status , msg} = await domains({page})
   return res.status(status).json(msg)

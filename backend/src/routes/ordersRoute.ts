@@ -52,7 +52,7 @@ router.post("/sellsmonthly", trederMiddleware, asyncHandler(async (req: any, res
 
 
 // create order  from pending cart and negative the stock and create the payment table return _id  , all , copon check
-router.post("/neworder", customerMiddleware, asyncHandler(async (req: any, res) => {
+router.post("/neworder", customerMiddleware, asyncHandler(async (req: any, res) => { //tested
   const myuser = req?.user?._id
   const { storeId, method, copon, address } = req.body
   const baseUrl = `${req.protocol}://${req.get("host")}`;
