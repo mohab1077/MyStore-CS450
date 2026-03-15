@@ -10,7 +10,7 @@ const router = express.Router();
 
 
 // show orders of traders
-router.get("/orders", trederMiddleware, asyncHandler(async (req: any, res) => {
+router.get("/orders", trederMiddleware, asyncHandler(async (req: any, res) => { //tested
   const myuser = req?.user?._id
   const { storeId } = req.body
   const page = Number(req.query.page) || 1;
@@ -19,7 +19,7 @@ router.get("/orders", trederMiddleware, asyncHandler(async (req: any, res) => {
 }))
 
 // upteda the orders of traders .. status 
-router.put("/orders", trederMiddleware, asyncHandler(async (req: any, res) => {
+router.put("/orders", trederMiddleware, asyncHandler(async (req: any, res) => { //tested
   const myuser = req?.user?._id
   const { storeId, _id, orderStatus } = req.body
   const { status, msg } = await putOrdersTrader({ storeId, myuser, _id, orderStatus })
@@ -27,7 +27,7 @@ router.put("/orders", trederMiddleware, asyncHandler(async (req: any, res) => {
 }))
 
 // show the sells of today 
-router.post("/sells", trederMiddleware, asyncHandler(async (req: any, res) => {
+router.post("/sells", trederMiddleware, asyncHandler(async (req: any, res) => { //tested
   const myuser = req?.user?._id
   const { storeId } = req.body
   const { status, msg } = await gettodaySells({ storeId, myuser })
@@ -36,14 +36,14 @@ router.post("/sells", trederMiddleware, asyncHandler(async (req: any, res) => {
 
 // show the sells date to date
 
-router.post("/sellsHistory", trederMiddleware, asyncHandler(async (req: any, res) => {
+router.post("/sellsHistory", trederMiddleware, asyncHandler(async (req: any, res) => { //tested
   const myuser = req?.user?._id
   const { storeId, startDate, endDate } = req.body
   const { status, msg } = await getHistorySells({ storeId, myuser, startDate, endDate })
   return res.status(status).json(msg)
 }))
 // show monthly history with year 
-router.post("/sellsmonthly", trederMiddleware, asyncHandler(async (req: any, res) => {
+router.post("/sellsmonthly", trederMiddleware, asyncHandler(async (req: any, res) => { //tested
   const myuser = req?.user?._id
   const { storeId, month, year } = req.body
   const { status, msg } = await getmonthlySells({ storeId, myuser, month, year })
@@ -60,14 +60,14 @@ router.post("/neworder", customerMiddleware, asyncHandler(async (req: any, res) 
   return res.status(status).json(msg)
 }))
 // cancel order if it was payment method lypay , cash
-router.post("/cancel",trederMiddleware , asyncHandler(async (req: any, res) => {
+router.post("/cancel",trederMiddleware , asyncHandler(async (req: any, res) => {  //tested
   const { _id ,storeId } = req.body
   const myuser = req?.user?._id
   const { status, msg } = await cancelorder({ _id , storeId,myuser })
   return res.status(status).json(msg)
 }))
 // confirm order if it was payment method lypay , cash
-router.post("/confirm",trederMiddleware, asyncHandler(async (req: any, res) => {
+router.post("/confirm",trederMiddleware, asyncHandler(async (req: any, res) => { //tested
    const { _id ,storeId } = req.body
   const myuser = req?.user?._id
   const { status, msg } = await confirmorder({ _id ,storeId,myuser })
@@ -76,7 +76,7 @@ router.post("/confirm",trederMiddleware, asyncHandler(async (req: any, res) => {
 
 
 // show orders of the customer later
-router.get("/myorder", customerMiddleware, asyncHandler(async (req: any, res) => {
+router.get("/myorder", customerMiddleware, asyncHandler(async (req: any, res) => { //tested
   const myuser = req?.user?._id
   const { storeId } = req.body
   const page = Number(req.query.page) || 1;

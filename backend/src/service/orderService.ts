@@ -220,8 +220,7 @@ export const neworder = async ({ storeId, myuser, method, copon, address, baseUr
     if (!findCart) {
         return ({ status: 400, msg: "cart not found" })
     }
-    findCart.status = "complete";
-    await findCart.save();
+
     const orderNumber = await getNextSequence("orderNumber");
 
     let totalAmount = 0;
@@ -238,7 +237,7 @@ export const neworder = async ({ storeId, myuser, method, copon, address, baseUr
         await find.save();
     }
     if (copon != "") {
-        const findCopon = await couponModel.findOne({ storeId, code: copon });
+        const findCopon = await couponModel.findOne({ storeId, Code: copon });
         if (!findCopon) {
             return ({ status: 400, msg: "copon not found" })
         }
@@ -256,7 +255,9 @@ export const neworder = async ({ storeId, myuser, method, copon, address, baseUr
     }
     // create order
     const order = await orderModel.create({ orderNumber, storeId, customerId: myuser, products: findCart.items, totalAmount, shippingAddress: address })
-    const DolarPrice = totalAmount / Lyprice.price
+
+    const DolarPrice = Math.floor(totalAmount / Lyprice.price) + 1;
+   
 
     // open strip or moamalat or other payments sessions 
     let goingto;
@@ -269,7 +270,6 @@ export const neworder = async ({ storeId, myuser, method, copon, address, baseUr
                 price_amount: DolarPrice,
                 price_currency: "usd",
                 order_id: order._id,
-                order_description: order.products,
                 ipn_callback_url: `${baseUrl}/webhooks/nowpayments`,
                 is_fixed_rate: true
             },
@@ -352,6 +352,8 @@ export const neworder = async ({ storeId, myuser, method, copon, address, baseUr
     else {
         //goingto = ""  go to waiting for confrimation on frontend
     }
+    findCart.status = "complete";
+    await findCart.save();
     await paymentModel.create({ storeId, orderId: order._id, provider: method, amount: totalAmount, providerRef })
 
     return ({ status: 200, msg: { order: order, goingto } })

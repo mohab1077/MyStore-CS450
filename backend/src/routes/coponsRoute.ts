@@ -31,7 +31,7 @@ router.post("/show",trederMiddleware, asyncHandler (async(req:any , res)=>{ // t
   return res.status(status).json(msg)
 }))
 // for customer is copon available?  later.........  return _id , value
-router.post("/valid",customerMiddleware, asyncHandler (async(req:any , res)=>{
+router.post("/valid",customerMiddleware, asyncHandler (async(req:any , res)=>{ //tested
   const myuser = req?.user?._id
   const {storeId,copon} = req.body
   const {status , msg} = await validcopon({storeId,copon})

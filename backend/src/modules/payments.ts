@@ -32,7 +32,6 @@ const paymentSchema = new Schema<IPayment>(
       type: String,
       enum: ["cash", "stripe", "moamalat" , "Lypay"],
       required: true,
-      index: true,
     },
 
     amount: {
@@ -59,7 +58,7 @@ const paymentSchema = new Schema<IPayment>(
     providerRef: {
       type: String,
       trim: true,
-      index: true, // مهم لو بتبحث به
+      
     },
   },
   { timestamps: true }
@@ -68,10 +67,6 @@ const paymentSchema = new Schema<IPayment>(
 /* ✅ مفيد للتقارير والفلترة */
 paymentSchema.index({ storeId: 1, createdAt: -1 });
 
-/* ✅ يمنع تكرار نفس عملية الدفع من مزود الدفع */
-paymentSchema.index(
-  { provider: 1, providerRef: 1 },
-  { unique: true, sparse: true }
-);
+
 
 export const paymentModel = mongoose.model<IPayment>("payments", paymentSchema);
