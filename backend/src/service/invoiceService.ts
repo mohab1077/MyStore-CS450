@@ -87,13 +87,63 @@ interface Ilimit {
     page?: number
 }
 export const limitsearch = async ({ q }: Ilimit) => {
+
+    const query: any[] = [
+        { invoiceNumber: { $regex: `^${q}`, $options: "i" } }
+    ];
+
+    // سنة فقط
+    if (/^\d{4}$/.test(q)) {
+        const year = Number(q);
+
+        const start = new Date(year, 0, 1);
+        const end = new Date(year + 1, 0, 1);
+
+        query.push({
+            date: {
+                $gte: start,
+                $lt: end
+            }
+        });
+    }
+
+    // شهر فقط مثل 2025-5
+    else if (/^\d{4}-\d{1,2}$/.test(q)) {
+
+        const [year, month] = q.split("-").map(Number);
+
+        const start = new Date(year, month - 1, 1);
+        const end = new Date(year, month, 1);
+
+        query.push({
+            date: {
+                $gte: start,
+                $lt: end
+            }
+        });
+    }
+
+    // يوم كامل مثل 2025-5-1
+    else if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(q)) {
+
+        const [year, month, day] = q.split("-").map(Number);
+
+        const start = new Date(year, month - 1, day);
+        const end = new Date(year, month - 1, day + 1);
+
+        query.push({
+            date: {
+                $gte: start,
+                $lt: end
+            }
+        });
+    }
+
     const results = await invoiceModel.find({
-        $or: [
-            { invoiceNumber: { $regex: `^${q}`, $options: "i" } },
-            { date: { $regex: `^${q}`, $options: "i" } },
-        ]
+        $or: query
     }).limit(5);
-    return ({ status: 200, msg: results })
+
+    return ({ status: 200, msg: results });
 }
 
 
@@ -103,27 +153,72 @@ interface Ilimitt {
 }
 export const totalsearch = async ({ q, page }: Ilimitt) => {
     const skip = (page - 1) * LIMIT;
-    const results = await invoiceModel.find({
-        $or: [
-            { invoiceNumber: { $regex: `^${q}`, $options: "i" } },
-            { date: { $regex: `^${q}`, $options: "i" } },
-        ]
-    }).sort({ createdAt: -1 })
+
+    const orQuery: any[] = [
+        { invoiceNumber: { $regex: `^${q}`, $options: "i" } }
+    ];
+
+    // سنة فقط
+    if (/^\d{4}$/.test(q)) {
+        const year = Number(q);
+
+        const start = new Date(year, 0, 1);
+        const end = new Date(year + 1, 0, 1);
+
+        orQuery.push({
+            date: {
+                $gte: start,
+                $lt: end
+            }
+        });
+    }
+
+    // شهر فقط مثل 2025-5
+    else if (/^\d{4}-\d{1,2}$/.test(q)) {
+        const [year, month] = q.split("-").map(Number);
+
+        const start = new Date(year, month - 1, 1);
+        const end = new Date(year, month, 1);
+
+        orQuery.push({
+            date: {
+                $gte: start,
+                $lt: end
+            }
+        });
+    }
+
+    // يوم كامل مثل 2025-5-1
+    else if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(q)) {
+        const [year, month, day] = q.split("-").map(Number);
+
+        const start = new Date(year, month - 1, day);
+        const end = new Date(year, month - 1, day + 1);
+
+        orQuery.push({
+            date: {
+                $gte: start,
+                $lt: end
+            }
+        });
+    }
+
+    const filter = { $or: orQuery };
+
+    const results = await invoiceModel.find(filter)
+        .sort({ createdAt: -1 })
         .skip(skip)
         .limit(LIMIT);
-    const total = await invoiceModel.countDocuments({
-        $or: [
-            { invoiceNumber: { $regex: `^${q}`, $options: "i" } },
-            { date: { $regex: `^${q}`, $options: "i" } },
-        ]
-    });
 
-    return ({
-        status: 200, msg: {
+    const total = await invoiceModel.countDocuments(filter);
+
+    return {
+        status: 200,
+        msg: {
             data: results,
             page,
             totalPages: Math.ceil(total / LIMIT),
             total,
         }
-    })
+    };
 }

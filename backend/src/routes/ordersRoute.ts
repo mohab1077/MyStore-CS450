@@ -87,7 +87,7 @@ router.get("/myorder", customerMiddleware, asyncHandler(async (req: any, res) =>
 
 
 // show the sells of today 
-router.post("/sells/admin", adminMiddleware, asyncHandler(async (req: any, res) => {
+router.post("/sells/admin", adminMiddleware, asyncHandler(async (req: any, res) => { //tested
 
   const { status, msg } = await gettodaySellsadmin()
   return res.status(status).json(msg)
@@ -95,14 +95,14 @@ router.post("/sells/admin", adminMiddleware, asyncHandler(async (req: any, res) 
 
 // show the sells date to date
 
-router.post("/sellsHistory/admin", adminMiddleware, asyncHandler(async (req: any, res) => {
+router.post("/sellsHistory/admin", adminMiddleware, asyncHandler(async (req: any, res) => { //tested
 
   const { startDate, endDate } = req.body
   const { status, msg } = await getHistorySellsadmin({ startDate, endDate })
   return res.status(status).json(msg)
 }))
 // show monthly history with year 
-router.post("/sellsmonthly/admin", adminMiddleware, asyncHandler(async (req: any, res) => {
+router.post("/sellsmonthly/admin", adminMiddleware, asyncHandler(async (req: any, res) => { //tested
   const { month, year } = req.body
   const { status, msg } = await getmonthlySellsadmin({ month, year })
   return res.status(status).json(msg)

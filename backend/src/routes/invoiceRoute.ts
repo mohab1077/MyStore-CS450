@@ -30,7 +30,7 @@ router.post("/invoice/fast", trederMiddleware, asyncHandler(async (req: any, res
 
 
 // show the all invoices 
-router.get("/", adminMiddleware, asyncHandler(async (req: any, res) => {  /// pagination later!!
+router.get("/", adminMiddleware, asyncHandler(async (req: any, res) => {  /// tested
     const page = Number(req.query.page) || 1;
   const { status, msg } = await showAllInvoices({page})
   return res.status(status).json(msg)
@@ -38,7 +38,7 @@ router.get("/", adminMiddleware, asyncHandler(async (req: any, res) => {  /// pa
 
 // search the invoices limit 
 
-router.post("/limitsearch", adminMiddleware, asyncHandler(async (req: any, res) => {  /// pagination later!!
+router.post("/limitsearch", adminMiddleware, asyncHandler(async (req: any, res) => {  /// tested
   const q = req.query.q;
   const { status, msg } = await limitsearch({ q })
   return res.status(status).json(msg)

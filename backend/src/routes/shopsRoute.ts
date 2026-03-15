@@ -72,13 +72,13 @@ router.get("/domain/req",adminMiddleware, asyncHandler (async(req:any , res)=>{ 
   return res.status(status).json(msg)
 }))
 //admin accept the domain 
-router.post("/accept",adminMiddleware, asyncHandler (async(req:any , res)=>{
+router.post("/accept",adminMiddleware, asyncHandler (async(req:any , res)=>{ //tested
   const {id} = req.body
   const {status , msg} = await acceptDomain({id})
   return res.status(status).json(msg)
 }))
 // admin reject the domain 
-router.post("/reject",adminMiddleware, asyncHandler (async(req:any , res)=>{
+router.post("/reject",adminMiddleware, asyncHandler (async(req:any , res)=>{ //tested
   const {id} = req.body
   const {status , msg} = await rejectDomain({id})
   return res.status(status).json(msg)
@@ -101,7 +101,7 @@ router.put("/payments",trederMiddleware, asyncHandler (async(req:any , res)=>{ /
 
 // 
 
-router.get("/showshops",adminMiddleware, asyncHandler (async(req:any , res)=>{ 
+router.get("/showshops",adminMiddleware, asyncHandler (async(req:any , res)=>{  //tested
   const myuser = req?.user?._id
   const page = Number(req.query.page) || 1;
   const {status , msg} = await showshopsall({myuser,page})
@@ -109,7 +109,7 @@ router.get("/showshops",adminMiddleware, asyncHandler (async(req:any , res)=>{
 }))
 
 // search for shops show limit 
-router.get("/search",adminMiddleware, asyncHandler(async (req: any, res) => {
+router.get("/search",adminMiddleware, asyncHandler(async (req: any, res) => { //tested
   const q = req.query.q;
   const { status, msg } = await getsearchshop({ q })
   return res.status(status).json(msg)
@@ -117,25 +117,25 @@ router.get("/search",adminMiddleware, asyncHandler(async (req: any, res) => {
 // search for shops show all
 
 
-router.get("/Allsearch",adminMiddleware, asyncHandler(async (req: any, res) => {
+router.get("/Allsearch",adminMiddleware, asyncHandler(async (req: any, res) => { // tested
   const q = req.query.q;
   const page = Number(req.query.page) || 1;
   const { status, msg } = await getAllsearchshop({ q,page })
   return res.status(status).json(msg)
 }))
 // edit status ban or active
-router.post("/shopstatus",adminMiddleware, asyncHandler(async (req: any, res) => {
+router.post("/shopstatus",adminMiddleware, asyncHandler(async (req: any, res) => { //tested
   const {_id,Status} = req.body
   const { status, msg } = await shopstatus({_id,Status })
   return res.status(status).json(msg)
 }))
 // show the total balance of all shops by admin
-router.get("/getbiils",adminMiddleware, asyncHandler(async (req: any, res) => {
+router.get("/getbiils",adminMiddleware, asyncHandler(async (req: any, res) => { //tested
   const { status, msg } = await getbills()
   return res.status(status).json(msg)
 }))
 // uptate the balance of the shop and create invoice by admin
-router.post("/bills",adminMiddleware, asyncHandler(async (req: any, res) => {
+router.post("/bills",adminMiddleware, asyncHandler(async (req: any, res) => { //tested
   const {_id,amount} = req.body
   const { status, msg } = await upbills({_id,amount})
   return res.status(status).json(msg)
