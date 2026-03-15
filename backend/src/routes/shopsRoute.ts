@@ -42,7 +42,7 @@ router.get("/myshops",trederMiddleware, asyncHandler (async(req:any , res)=>{ //
   return res.status(status).json(msg)
 }))
 // crud category to my shop
-router.get("/category",trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.get("/category",trederMiddleware, asyncHandler (async(req:any , res)=>{ // tested
   const myuser = req?.user?._id
   const {id} = req.body
   const {status , msg} = await getcategory({id,myuser})
@@ -50,7 +50,7 @@ router.get("/category",trederMiddleware, asyncHandler (async(req:any , res)=>{
 }))
 
 
-router.put("/category",trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.put("/category",trederMiddleware, asyncHandler (async(req:any , res)=>{ // tested
   const myuser = req?.user?._id
   const {id,categorys} = req.body
   const {status , msg} = await editcategory({id,categorys,myuser})
@@ -59,7 +59,7 @@ router.put("/category",trederMiddleware, asyncHandler (async(req:any , res)=>{
 
 
 // domain request
-router.post("/domain",trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.post("/domain",trederMiddleware, asyncHandler (async(req:any , res)=>{//tested
    const myuser = req?.user?._id
   const {id,domain} = req.body
   const {status , msg} = await domainreq({id,domain,myuser})
@@ -84,7 +84,7 @@ router.post("/reject",adminMiddleware, asyncHandler (async(req:any , res)=>{
   return res.status(status).json(msg)
 }))
 
-router.post("/balance",trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.post("/balance",trederMiddleware, asyncHandler (async(req:any , res)=>{ //tested
   const myuser = req?.user?._id
   const {storeId} = req.body
   const {status , msg} = await showbal({myuser,storeId})
@@ -92,7 +92,7 @@ router.post("/balance",trederMiddleware, asyncHandler (async(req:any , res)=>{
 }))
 
 // payments availibe on the shop
-router.put("/payments",trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.put("/payments",trederMiddleware, asyncHandler (async(req:any , res)=>{ //tested
   const myuser = req?.user?._id
   const {storeId,payments} = req.body
   const {status , msg} = await payment({myuser,storeId,payments})
@@ -101,7 +101,7 @@ router.put("/payments",trederMiddleware, asyncHandler (async(req:any , res)=>{
 
 // 
 
-router.get("/showshops",adminMiddleware, asyncHandler (async(req:any , res)=>{ /// pagination later!!
+router.get("/showshops",adminMiddleware, asyncHandler (async(req:any , res)=>{ 
   const myuser = req?.user?._id
   const page = Number(req.query.page) || 1;
   const {status , msg} = await showshopsall({myuser,page})

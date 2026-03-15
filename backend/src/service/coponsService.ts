@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { LIMIT } from "../constants/pagination";
 import { couponModel } from "../modules/copons";
 import { shopModel } from "../modules/shops";
@@ -19,10 +20,13 @@ export const createcopon = async ({ myuser, storeId, Code, value, daysOfTheCopon
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
+    
+
     if(find.Status == 'banned'){
          return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
-    const findCopon = await couponModel.findOne({ storeId, code:Code });
+
+    const findCopon = await couponModel.findOne({ storeId, Code });
     if (findCopon) {
         return ({ status: 400, msg: "this copon Created before please use Another one" })
     }

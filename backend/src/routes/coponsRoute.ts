@@ -16,7 +16,7 @@ router.post("/create",trederMiddleware, asyncHandler (async(req:any , res)=>{
 }))
 
 // delete copon
-router.delete("/create",trederMiddleware, asyncHandler (async(req:any , res)=>{
+router.delete("/",trederMiddleware, asyncHandler (async(req:any , res)=>{
   const myuser = req?.user?._id
   const {storeId,_id} = req.body
   const {status , msg} = await deletecopon({myuser,storeId,_id})

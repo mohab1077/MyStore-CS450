@@ -11,14 +11,14 @@ const router = express.Router();
 
 
 // create product
-router.post("/create", trederMiddleware, asyncHandler(async (req: any, res) => {
+router.post("/create", trederMiddleware, asyncHandler(async (req: any, res) => { //tested
   const myuser = req?.user?._id
   const { id, name, price, description, imgs, attributes, stock, category } = req.body
   const { status, msg } = await createprod({ id, myuser, name, price, description, imgs, attributes, stock, category })
   return res.status(status).json(msg)
 }))
 // upteated a product
-router.put("/edit", trederMiddleware, asyncHandler(async (req: any, res) => {
+router.put("/edit", trederMiddleware, asyncHandler(async (req: any, res) => { // tested
   const myuser = req?.user?._id
   const { id, name, price, description, imgs, attributes, stock, category, _id, statuss } = req.body
   // id = _id of the product
@@ -26,7 +26,7 @@ router.put("/edit", trederMiddleware, asyncHandler(async (req: any, res) => {
   return res.status(status).json(msg)
 }))
 // delete a product 
-router.delete("/prod", trederMiddleware, asyncHandler(async (req: any, res) => {
+router.delete("/prod", trederMiddleware, asyncHandler(async (req: any, res) => { //tested
   const myuser = req?.user?._id
   const { id, _id } = req.body
   // id = _id of the product
@@ -35,7 +35,7 @@ router.delete("/prod", trederMiddleware, asyncHandler(async (req: any, res) => {
 }))
 // show products anyone , dont show the hidden one 
 
-router.get("/prod", asyncHandler(async (req: any, res) => {
+router.get("/prod", asyncHandler(async (req: any, res) => { //tested
 
   const { websiteId } = req.body
    const page = Number(req.query.page) || 1;
@@ -45,7 +45,7 @@ router.get("/prod", asyncHandler(async (req: any, res) => {
 
 // show prod with spiscf category
 
-router.get("/prodCategory", asyncHandler(async (req: any, res) => {
+router.get("/prodCategory", asyncHandler(async (req: any, res) => { //tested
 
   const { websiteId, category } = req.body
   const page = Number(req.query.page) || 1;
@@ -56,7 +56,7 @@ router.get("/prodCategory", asyncHandler(async (req: any, res) => {
 
 
 // search for product show limit 
-router.get("/search", asyncHandler(async (req: any, res) => {
+router.get("/search", asyncHandler(async (req: any, res) => { //tested
   const q = req.query.q;
   const { websiteId} = req.body
   const { status, msg } = await getsearch({ q,websiteId})
@@ -65,7 +65,7 @@ router.get("/search", asyncHandler(async (req: any, res) => {
 // search for product show all
 
 
-router.get("/Allsearch", asyncHandler(async (req: any, res) => {
+router.get("/Allsearch", asyncHandler(async (req: any, res) => { //tested
   const q = req.query.q;
   const page = Number(req.query.page) || 1;
   const { websiteId} = req.body
@@ -76,8 +76,8 @@ router.get("/Allsearch", asyncHandler(async (req: any, res) => {
 
 // show products for trader 
 
-router.get("/TraderProd", trederMiddleware, asyncHandler(async (req: any, res) => {
-  const myuser = req?.user?._id
+router.get("/TraderProd", trederMiddleware, asyncHandler(async (req: any, res) => { //tested
+  const myuser = req?.user?._id 
   const { storeID} = req.body
    const page = Number(req.query.page) || 1;
   const { status, msg } = await getprodTrader({ storeID, myuser,page})
@@ -89,7 +89,7 @@ router.get("/TraderProd", trederMiddleware, asyncHandler(async (req: any, res) =
 
 // show prod with spiscf category
 
-router.get("/prodCategory/trader",trederMiddleware, asyncHandler(async (req: any, res) => {
+router.get("/prodCategory/trader",trederMiddleware, asyncHandler(async (req: any, res) => { //tested
  const myuser = req?.user?._id
   const { storeID, category } = req.body
   const page = Number(req.query.page) || 1;
@@ -100,7 +100,7 @@ router.get("/prodCategory/trader",trederMiddleware, asyncHandler(async (req: any
 
 
 // search for product show limit 
-router.get("/search/trader",trederMiddleware, asyncHandler(async (req: any, res) => {
+router.get("/search/trader",trederMiddleware, asyncHandler(async (req: any, res) => { //tested
   const q = req.query.q;
   const myuser = req?.user?._id
    const { storeID} = req.body
@@ -110,7 +110,7 @@ router.get("/search/trader",trederMiddleware, asyncHandler(async (req: any, res)
 // search for product show all
 
 
-router.get("/Allsearch/trader",trederMiddleware, asyncHandler(async (req: any, res) => {
+router.get("/Allsearch/trader",trederMiddleware, asyncHandler(async (req: any, res) => { //tested
   const q = req.query.q;
   const myuser = req?.user?._id
   const { storeID} = req.body
