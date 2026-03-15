@@ -92,7 +92,7 @@ interface Ivalid {
     storeId: any, copon: string
 }
 export const validcopon = async ({ storeId, copon }: Ivalid) => {
-    const findCopon = await couponModel.findOne({ storeId, code: copon });
+    const findCopon = await couponModel.findOne({ storeId, Code: copon });
     if (!findCopon) {
         return ({ status: 400, msg: "copon not found" })
     }

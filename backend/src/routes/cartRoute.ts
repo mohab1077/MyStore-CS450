@@ -17,7 +17,7 @@ router.post("/addcart",customerMiddleware , asyncHandler (async(req:any , res)=>
 }))
 
 // edit the quantity of the cart check the quantity only
-router.post("/editcart",customerMiddleware , asyncHandler (async(req:any , res)=>{
+router.post("/editcart",customerMiddleware , asyncHandler (async(req:any , res)=>{ //tested
   const myuser = req?.user?._id
   const {_id,storeId,quatity} = req.body
   const {status , msg} = await editcart({_id,myuser,storeId,quatity})
@@ -25,7 +25,7 @@ router.post("/editcart",customerMiddleware , asyncHandler (async(req:any , res)=
 }))
 
 // delete the prod from cart
-router.delete("/cart",customerMiddleware , asyncHandler (async(req:any , res)=>{
+router.delete("/cart",customerMiddleware , asyncHandler (async(req:any , res)=>{ //tested
   const myuser = req?.user?._id
   const {_id,storeId} = req.body
   const {status , msg} = await delcart({_id,myuser,storeId})

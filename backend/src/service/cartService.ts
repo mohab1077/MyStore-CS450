@@ -22,7 +22,10 @@ export const addcart = async ({ _id, myuser, storeId }: Iadd) => {
     }
     const findprod = await productModel.findById(_id)
     if (!findprod) {
-        return ({ status: 200, msg: "This Product not found" })
+        return ({ status: 400, msg: "This Product not found" })
+    }
+    if(findprod.stock < 1){
+      return ({ status: 400, msg: "This Product has no stock " })
     }
     findCart.items.push({ productId: _id, quantity: 1, name: findprod.name, price: findprod.price })
     await findCart.save()
@@ -41,6 +44,9 @@ export const editcart = async ({ _id, myuser, storeId, quatity }: Iedit) => {
     const findprod = await productModel.findById(_id)
     if (!findprod) {
         return ({ status: 200, msg: "This Product not found" })
+    }
+    if(findprod.stock < quatity){
+      return ({ status: 400, msg: "This Product has no stock " })
     }
     const existingItem = findCart.items.find(
         (item) => item.productId.toString() === _id
