@@ -10,7 +10,7 @@ const router = express.Router();
 
 
 // show the old invoices has been paid to the traders 
-router.post("/invoice", trederMiddleware, asyncHandler(async (req: any, res) => {
+router.post("/invoice", trederMiddleware, asyncHandler(async (req: any, res) => { //tested
   const myuser = req?.user?._id
   const { storeId } = req.body
   const page = Number(req.query.page) || 1;
@@ -47,7 +47,7 @@ router.post("/limitsearch", adminMiddleware, asyncHandler(async (req: any, res) 
 
 // total search 
 
-router.post("/allsearch", adminMiddleware, asyncHandler(async (req: any, res) => {  /// pagination later!!
+router.post("/allsearch", adminMiddleware, asyncHandler(async (req: any, res) => {  /// tested
   const q = req.query.q;
   const page = Number(req.query.page) || 1;
   const { status, msg } = await totalsearch({ q,page })

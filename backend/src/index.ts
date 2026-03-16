@@ -23,6 +23,7 @@ import nowpaymentsRoute from "./routes/nowpaymentsRoute";
 import axios from "axios";
 import MyPayRoute from "./routes/MyPayRoute";
 import { startExpireOrderJob } from "./Auth/schdulerOrders";
+import { perDayLimiter, perHourLimiter, perMinuteLimiter, perSecondLimiter } from "./middlewares/globalRateLimit";
 
 
 
@@ -31,7 +32,13 @@ dotenv.config();
 
 const app = express();
 const port = 5001;
+app.set("trust proxy", 1); // for render
 
+//limition 
+app.use(perSecondLimiter);
+app.use(perMinuteLimiter);
+app.use(perHourLimiter);
+app.use(perDayLimiter);
 
 app.use(express.json());
 app.use(cors());
