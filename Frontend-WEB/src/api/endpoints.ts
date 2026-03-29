@@ -2,37 +2,45 @@ export const ENDPOINTS = {
   user: {
     LOGIN: "/user/login",
     REGISTER: "/user/sighup",
-    SENDCODE: "/user/sendCode",
-    ConfirmCode: "/user/ConfirmCode",
-    Forgetpass: "/user/pass",
-    getInfo: "/user/info",
-    editInfo: "/user/info"
+    SEND_CODE: "/user/sendCode",
+    CONFIRM_CODE: "/user/ConfirmCode",
+    CHANGE_PASSWORD: "/user/pass",
+    GET_INFO: "/user/info",
+    EDIT_INFO: "/user/info",
   },
   ticket: {
-    getTicket: "/ticket/",
-    CreateTicket: "/ticket/",
-    editStatus: "/ticket/admin"
+    GET_TICKETS: "/ticket/",
+    CREATE_TICKET: "/ticket/",
+    UPDATE_STATUS: "/ticket/admin",
   },
-  shop: {
-    Create: "/shop/CreateShop",
-    findShop: "/shop/findShop",
-    getShop: "/shop/",
-    editShop: "/shop/edit",
-    getmyshops: "/shop/myshops",
-    getcategory: "/shop/category",
-    domainReq: "/shop/domain",
-    showreqDomain: "/shop/domain/req",
-    acceptDomain: "/shop/accept",
-    rejectDomain: "/shop/reject",
-    showbalance: "/shop/balance",
-    getAvailablePayments: "/shop/payments",
-    showshops: "/shop/showshops",
-    Search: "/shop/search",
-    Allsearch: "/shop/Allsearch",
-    shopstatus: "/shop/shopstatus",
-    getbiils: "/shop/getbiils",
-    bills: "/shop/bills"
+ shop: {
+    CREATE: "/shop/CreateShop",
+    FIND: "/shop/findShop",
+    GET_ONE: "/shop/",
+    EDIT: "/shop/edit",
 
+    GET_MY_SHOPS: "/shop/myshops",
+
+    GET_CATEGORY: "/shop/category",
+    EDIT_CATEGORY: "/shop/category",
+
+    DOMAIN_REQUEST: "/shop/domain",
+    GET_DOMAIN_REQUESTS: "/shop/domain/req",
+    ACCEPT_DOMAIN: "/shop/accept",
+    REJECT_DOMAIN: "/shop/reject",
+
+    GET_BALANCE: "/shop/balance",
+    UPDATE_PAYMENTS: "/shop/payments",
+
+    GET_ALL_SHOPS: "/shop/showshops",
+
+    SEARCH: "/shop/search",
+    SEARCH_ALL: "/shop/Allsearch",
+
+    UPDATE_STATUS: "/shop/shopstatus",
+
+    GET_BILLS: "/shop/getbiils",
+    UPDATE_BILLS: "/shop/bills",
   },
   product: {
     Create: "/product/create",
