@@ -109,6 +109,7 @@ app.use((err: any, req: any, res: any, next: any) => {
 
 // after finish the frontend check the themes sections  // change the themes on shop table
 // check payment now for fixed rate WTF is happened with high fees on fixed rate mode !!!
+// change the get mothodes from req.body to req.query it means from params !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 // when server are started
 //FirststartTelegramRateJob()

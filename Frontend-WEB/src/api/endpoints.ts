@@ -13,7 +13,7 @@ export const ENDPOINTS = {
     CREATE_TICKET: "/ticket/",
     UPDATE_STATUS: "/ticket/admin",
   },
- shop: {
+  shop: {
     CREATE: "/shop/CreateShop",
     FIND: "/shop/findShop",
     GET_ONE: "/shop/",
@@ -43,38 +43,46 @@ export const ENDPOINTS = {
     UPDATE_BILLS: "/shop/bills",
   },
   product: {
-    Create: "/product/create",
-    edit: "/product/edit",
-    deleteProd: "/product/prod",
-    getProd: "/product/prod",
-    getcategory: "/product/prodCategory",
-    search: "/product/search",
-    Allsearch: "/product/Allsearch",
-    TraderProd: "/product/TraderProd",
-    getProdCategory: "/product/prodCategory/trader",
-    traderSearch: "/product/search/trader",
-    traderAllsearch: "/product/Allsearch/trader"
+    CREATE: "/product/create",
+    EDIT: "/product/edit",
+    DELETE: "/product/prod",
+
+    GET_PROD: "/product/prod",
+    GET_CATEGORY: "/product/prodCategory",
+
+    SEARCH: "/product/search",
+    SEARCH_ALL: "/product/Allsearch",
+
+    TRADER_PROD: "/product/TraderProd",
+    TRADER_CATEGORY: "/product/prodCategory/trader",
+    TRADER_SEARCH: "/product/search/trader",
+    TRADER_SEARCH_ALL: "/product/Allsearch/trader",
   },
   order: {
-    getorders: "/order/orders",
-    edit: "/order/orders",
-    traderDaySells: "/order/sells",
-    traderHistory: "/order/sellsHistory",
-    traderSellsMonthly: "/order/sellsmonthly",
-    newOrder: "/order/neworder",
-    cancelOrder: "/order/cancel",
-    confirmOrder: "/order/confirm",
-    csmOrders: "/order/myorder",
-    admindaysells: "/order/sells/admin",
-    adminHistory: "/order/sellsHistory/admin",
-    adminSellsMonthly: "/order/sellsmonthly/admin"
-  },
-  invoice: {
-    getInvoices: "/invoice/invoice",
-    adminGetInvoices: "/invoice",
-    searchLimitInvoices: "/invoice/limitsearch",
-    searchTotalInvoices: "/invoice/allsearch"
+    GET_ORDERS: "/order/orders",
+    EDIT_ORDER: "/order/orders",
 
+    TRADER_DAY_SELLS: "/order/sells",
+    TRADER_HISTORY: "/order/sellsHistory",
+    TRADER_SELLS_MONTHLY: "/order/sellsmonthly",
+
+    NEW_ORDER: "/order/neworder",
+    CANCEL_ORDER: "/order/cancel",
+    CONFIRM_ORDER: "/order/confirm",
+
+    CUSTOMER_ORDERS: "/order/myorder",
+
+    ADMIN_DAY_SELLS: "/order/sells/admin",
+    ADMIN_HISTORY: "/order/sellsHistory/admin",
+    ADMIN_SELLS_MONTHLY: "/order/sellsmonthly/admin",
+  },
+  // src/api/endpoints.ts
+
+  invoice: {
+    GET_INVOICES: "/invoice/invoice",
+    ADMIN_GET_INVOICES: "/invoice",
+    SEARCH_LIMIT: "/invoice/limitsearch",
+    SEARCH_TOTAL: "/invoice/allsearch",
   },
   dollar: {
     edit: "/dollar/",
