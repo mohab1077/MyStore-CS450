@@ -85,44 +85,47 @@ export const ENDPOINTS = {
     SEARCH_TOTAL: "/invoice/allsearch",
   },
   dollar: {
-    edit: "/dollar/",
-    get: "/dollar/"
+    EDIT: "/dollar/",
+    GET: "/dollar/",
   },
   customer: {
-    getCustomers: "/customer/customers",
-    getCustomerOrders: "/customer/csmOrders",
-    myOrders: "/customer/myorders",
+    GET_CUSTOMERS: "/customer/customers",
+    GET_CUSTOMER_ORDERS: "/customer/csmOrders",
+    MY_ORDERS: "/customer/myorders",
+
     REGISTER: "/customer/sighup",
     LOGIN: "/customer/login",
-    getInfo: "/customer/info",
-    editInfo: "/customer/info",
-    SENDCODE: "/customer/sendCode",
-    ConfirmCode: "/customer/ConfirmCode",
-    changePass: "/customer/pass"
+
+    GET_INFO: "/customer/info",
+    EDIT_INFO: "/customer/info",
+
+    SEND_CODE: "/customer/sendCode",
+    CONFIRM_CODE: "/customer/ConfirmCode",
+    CHANGE_PASS: "/customer/pass",
   },
   copon: {
-    create: "/copon/create",
-    delete: "/copon/",
-    show: "/copon/show",
-    valid: "/copon/valid"
+    CREATE: "/copon/create",
+    DELETE: "/copon/",
+    SHOW: "/copon/show",
+    VALID: "/copon/valid",
   },
   contact: {
-    get: "/contact/",
-    edit: "/contact/"
+    GET: "/contact/",
+    EDIT: "/contact/",
   },
   cart: {
-    add: "/cart/addcart",
-    edit: "/cart/editcart",
-    delete: "/cart/cart",
-    get: "/cart/cart"
+    ADD: "/cart/addcart",
+    EDIT: "/cart/editcart",
+    DELETE: "/cart/cart",
+    GET: "/cart/cart",
   },
   bank: {
-    create: "/bank/create",
-    get: "/bank/get",
-    getAdmin: "/bank/get/admin",
-    showRequests: "/bank/",
-    accept: "/bank/accept",
-    reject: "/bank/reject"
+    CREATE: "/bank/create",
+    GET: "/bank/get",
+    GET_ADMIN: "/bank/get/admin",
+    SHOW_REQUESTS: "/bank/",
+    ACCEPT: "/bank/accept",
+    REJECT: "/bank/reject",
   }
 
 

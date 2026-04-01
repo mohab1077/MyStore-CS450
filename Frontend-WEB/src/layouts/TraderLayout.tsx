@@ -1,0 +1,75 @@
+import { useEffect, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import SideBar, { DropdownMenu } from "../components/common/SideBar";
+
+export default function TraderLayout() {
+  
+  const [open, setOpen] = useState(false);
+  const [selectedMenu, setSelectedMenu] = useState("Account");
+  const [selectedSidebarItem, setSelectedSidebarItem] = useState("home"); 
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    const path = location.pathname; // /user/bill
+
+    const lastPart = path.split("/").pop(); // bill
+
+    setSelectedSidebarItem(lastPart || "home");
+  }, [location.pathname]);
+
+
+  return (
+    <div className="flex min-h-screen bg-white">
+      <button
+        type="button"
+        onClick={() => setMobileSidebarOpen(true)}
+        className="fixed left-4 top-4 z-40 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold shadow md:hidden"
+      >
+        ☰ Menu
+      </button>
+
+      {mobileSidebarOpen && (
+        <button
+          type="button"
+          aria-label="Close sidebar overlay"
+          onClick={() => setMobileSidebarOpen(false)}
+          className="fixed inset-0 z-30 bg-black/40 md:hidden"
+        />
+      )}
+
+      <div
+        className={`fixed left-0 top-0 z-40 h-full transform transition-transform duration-300 md:static md:translate-x-0 ${
+          mobileSidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="relative h-full">
+          <div className="absolute right-3 top-3 z-50 md:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(false)}
+              className="rounded-lg bg-white px-3 py-1 text-sm font-semibold shadow"
+            >
+              ✕
+            </button>
+          </div>
+
+          <SideBar
+            onToggle={() => setOpen((prev) => !prev)}
+            selectedItem={selectedSidebarItem}
+            onSelectItem={(item) => {
+              setSelectedSidebarItem(item);
+              setMobileSidebarOpen(false);
+            }}
+          />
+
+          {open && <DropdownMenu selected={selectedMenu} onSelect={setSelectedMenu} />}
+        </div>
+      </div>
+
+      <div className="flex-1 p-10 pt-20 md:pt-10">
+        <Outlet />
+      </div>
+    </div> )
+  
+}
