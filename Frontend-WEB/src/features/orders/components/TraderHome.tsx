@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import ProductFormModal from "../../products/components/AddProduct";
 
 type OrderItem = {
   id: string;
@@ -489,20 +490,15 @@ function OrdersTable() {
 }
 
 function TopTabs() {
+  
   return (
     <div className="flex flex-col gap-3 border-b border-zinc-200 bg-[#f7f5f2] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-lg font-semibold text-zinc-900">Order Management</h1>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-900 shadow-sm transition-all duration-150 hover:bg-zinc-50 hover:border-zinc-400 hover:shadow active:scale-[0.96] active:bg-zinc-100"
-        >
-          + Add New Order
-        </button>
-      </div>
+     
+      
     </div>
   );
 }
@@ -539,6 +535,8 @@ function StatPill() {
 }
 
 export default function TraderHome() {
+  
+
   return (
     <div className="min-h-screen bg-[#f7f5f2]">
       <TopTabs />
@@ -559,6 +557,7 @@ active:scale-95
  rounded-md">›</button>
                 </div>
             </div>
+    
     </div>
   );
 }

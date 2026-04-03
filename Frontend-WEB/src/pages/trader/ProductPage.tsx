@@ -1,5 +1,9 @@
+import ProductManagementPage from "../../features/products/components/ProductHome";
+
 export default function ProductPage() {
     return (
-       <div className="mb-4 text-2xl font-bold text-zinc-900">ProductPage</div>
+       <div className="min-w-0 flex-1 pt-16 md:pt-0">
+               <ProductManagementPage />
+               </div>
     )
 }
