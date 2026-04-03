@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { capitalizeFirst } from "../../utils/capitalizeFirst";
 
 function Avatar() {
     return (
@@ -19,10 +20,6 @@ function SidebarHeader({ onToggle }: { onToggle: () => void }) {
                 <Avatar />
                 <span className="font-semibold">Sam Lee</span>
             </button>
-
-            <button type="button" className="text-lg">
-                🔔
-            </button>
         </div>
     );
 }
@@ -35,13 +32,11 @@ export function DropdownMenu({
     onSelect: (item: string) => void;
 }) {
     const items = [
-        "Switch Linktrees",
-        "Create new Linktree",
+        "MyShop Info",
+        "Switch Shop",
+        "Create new Shop",
         "Account",
-        "Billing",
-        "Ask a question",
-        "Help topics",
-        "Share feedback",
+        "Help",
         "Log out",
     ];
 
@@ -92,8 +87,9 @@ function SidebarButton({
             key={item}
             type="button"
             onClick={() => {
-                onSelect(item);
-                navigate(`/user/${item}`);
+                onSelect(capitalizeFirst(item));
+                const firstWord = item.split(" ")[0].toLocaleLowerCase()
+                navigate(`/user/${firstWord}`);
             }}
             className={`w-full rounded-lg px-3 py-2 text-left transition ${isSelected
                     ? "bg-purple-100 font-medium text-purple-600"
@@ -114,42 +110,16 @@ export default function Sidebar({
     selectedItem: string;
     onSelectItem: (item: string) => void;
 }) {
-    const mainItems = ["home", "bill", "Design", "Earn"];
-    const secondaryItems = ["Audience", "Insights"];
-    const toolItems = ["Social planner", "Instagram auto-reply", "Link shortener", "Post ideas"];
+    const mainItems = ["Home", "Order Management", "Products" ,"Invoices", "Design Management", "Offers and discounts" , "Payments" , "Customers" , "Analysis"];
+
+    
 
     return (
         <div className="relative min-h-screen w-[260px] space-y-4 bg-[#f5f5f3] p-4">
             <SidebarHeader onToggle={onToggle} />
 
-            <div className="mt-2 font-semibold text-gray-500">My Linktree</div>
-
             <div className="space-y-2">
                 {mainItems.map((item) => (
-                    <SidebarButton
-                        key={item}
-                        item={item}
-                        selectedItem={selectedItem}
-                        onSelect={onSelectItem}
-                    />
-                ))}
-            </div>
-
-            <div className="space-y-2 pt-4">
-                {secondaryItems.map((item) => (
-                    <SidebarButton
-                        key={item}
-                        item={item}
-                        selectedItem={selectedItem}
-                        onSelect={onSelectItem}
-                    />
-                ))}
-            </div>
-
-            <div className="pt-6 text-sm text-gray-500">Tools</div>
-
-            <div className="space-y-2">
-                {toolItems.map((item) => (
                     <SidebarButton
                         key={item}
                         item={item}

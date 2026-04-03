@@ -1,22 +1,38 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import SideBar, { DropdownMenu } from "../components/common/SideBar";
+import { capitalizeFirst } from "../utils/capitalizeFirst";
 
 export default function TraderLayout() {
   
   const [open, setOpen] = useState(false);
-  const [selectedMenu, setSelectedMenu] = useState("Account");
-  const [selectedSidebarItem, setSelectedSidebarItem] = useState("home"); 
+  const [selectedMenu, setSelectedMenu] = useState("");
+  const [selectedSidebarItem, setSelectedSidebarItem] = useState("Home"); 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
     const path = location.pathname; // /user/bill
 
-    const lastPart = path.split("/").pop(); // bill
+    let lastPart = path.split("/").pop(); // bill
 
-    setSelectedSidebarItem(lastPart || "home");
-  }, [location.pathname]);
+    // if for words who has spaces bettwen each other
+   
+     if(lastPart == "order" || lastPart == "Order" ){
+      setSelectedSidebarItem(capitalizeFirst("Order Management") || "Home");
+     }
+     else if(lastPart == "design" || lastPart == "Design"){
+      setSelectedSidebarItem(capitalizeFirst("Design Management") || "Home");
+     }
+     else if(lastPart == "offers" || lastPart == "Offers" ){
+      setSelectedSidebarItem(capitalizeFirst("Offers and discounts") || "Home");
+     }
+     else{
+      setSelectedSidebarItem(capitalizeFirst(lastPart) || "Home");
+     }
+   
+
+  }, []);
 
 
   return (
@@ -58,7 +74,7 @@ export default function TraderLayout() {
             onToggle={() => setOpen((prev) => !prev)}
             selectedItem={selectedSidebarItem}
             onSelectItem={(item) => {
-              setSelectedSidebarItem(item);
+              setSelectedSidebarItem(capitalizeFirst(item));
               setMobileSidebarOpen(false);
             }}
           />
@@ -67,7 +83,7 @@ export default function TraderLayout() {
         </div>
       </div>
 
-      <div className="flex-1 p-10 pt-20 md:pt-10">
+      <div className="flex-1">
         <Outlet />
       </div>
     </div> )

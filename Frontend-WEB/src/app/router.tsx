@@ -3,6 +3,13 @@ import Home from "../layouts/Home";
 import TraderLayout from "../layouts/TraderLayout";
 import HomePage from "../pages/trader/HomePage";
 import BillsPage from "../pages/trader/BillsPage";
+import Analysis from "../pages/trader/AnalysisPage";
+import CoponsPage from "../pages/trader/CoponsPage";
+import CustomerPage from "../pages/trader/CustomerPage";
+import DesignPage from "../pages/trader/DesignPage";
+import OrdersPage from "../pages/trader/OrdersPage";
+import PaymentsPage from "../pages/trader/PaymentsPage";
+import ProductPage from "../pages/trader/ProductPage";
 
 
 export const router = createBrowserRouter([
@@ -16,7 +23,14 @@ export const router = createBrowserRouter([
     element: <TraderLayout />, // 👈 layout هنا
     children: [
       { index: true, path:"home",element: <HomePage /> },
-      { path: "bill", element: <BillsPage /> },
+      { path: "invoices", element: <BillsPage /> },
+      { path: "analysis", element: <Analysis /> },
+      { path: "offers", element: <CoponsPage /> },
+      { path: "customers", element: <CustomerPage /> },
+      { path: "design", element: <DesignPage /> },
+      { path: "order", element: <OrdersPage /> },
+      { path: "payments", element: <PaymentsPage /> },
+      { path: "products", element: <ProductPage /> },
       
     ],
   },
