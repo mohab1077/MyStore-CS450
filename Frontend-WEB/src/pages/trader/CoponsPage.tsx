@@ -1,5 +1,9 @@
+import CouponsPage from "../../features/copons/components/coponsHome";
+
 export default function CoponsPage() {
     return (
-       <div className="mb-4 text-2xl font-bold text-zinc-900">CoponsPage</div>
+       <div className="min-w-0 flex-1 pt-16 md:pt-0">
+               <CouponsPage />
+               </div>
     )
 }

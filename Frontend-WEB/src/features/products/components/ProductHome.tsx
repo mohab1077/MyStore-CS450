@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import ProductFormModal from "./AddProduct";
+import { CategoryFormModal } from "./AddCategory";
 
 type ProductStatus = "active" | "hidden";
 
@@ -34,7 +35,9 @@ function StatusBadge({ status }: { status: ProductStatus }) {
 }
 
 function TopTabs() {
-    const [open, setOpen] = useState(false);
+    const [open, setOpen] = useState(false); // for add prod model
+    const [openCategory, setOpenCategory] = useState(false); // for add Category model
+
     return (
         <div className="flex flex-col gap-3 border-b border-zinc-200 bg-[#f7f5f2] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-3">
@@ -49,8 +52,22 @@ function TopTabs() {
                 >
                     + Add New Product
                 </button>
+                <button
+                    onClick={() => setOpenCategory(true)}
+                    type="button"
+                    className="rounded-lg border border-purple-300 bg-purple-50 px-3 py-2 text-sm font-medium text-purple-700 shadow-sm transition-all duration-150 hover:bg-purple-100 hover:border-purple-400 hover:shadow active:scale-[0.96] active:bg-purple-200"
+                >
+                    Categorys
+                </button>
             </div>
+
             {open && <ProductFormModal open={open} setOpen={setOpen} />}
+            {openCategory && <CategoryFormModal
+                open={openCategory}
+                setOpen={setOpenCategory}
+                id="123"
+                initialCategories={["Shoes", "Clothing"]}
+            />}
         </div>
     );
 }
@@ -132,12 +149,7 @@ function SearchAndFilters({
                 </select>
             </div>
 
-            <button
-                type="button"
-                className="h-10 rounded-lg border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-900 shadow-sm"
-            >
-                Columns
-            </button>
+
         </div>
     );
 }
@@ -219,8 +231,8 @@ function ProductSidePanel({
                             type="button"
                             onClick={() => setActiveTab("details")}
                             className={`border-b-2 pb-3 text-base transition sm:text-lg ${activeTab === "details"
-                                    ? "border-zinc-900 font-semibold text-zinc-900"
-                                    : "border-transparent text-zinc-500"
+                                ? "border-zinc-900 font-semibold text-zinc-900"
+                                : "border-transparent text-zinc-500"
                                 }`}
                         >
                             Details
@@ -230,8 +242,8 @@ function ProductSidePanel({
                             type="button"
                             onClick={() => setActiveTab("attributes")}
                             className={`border-b-2 pb-3 text-base transition sm:text-lg ${activeTab === "attributes"
-                                    ? "border-zinc-900 font-semibold text-zinc-900"
-                                    : "border-transparent text-zinc-500"
+                                ? "border-zinc-900 font-semibold text-zinc-900"
+                                : "border-transparent text-zinc-500"
                                 }`}
                         >
                             Attributes

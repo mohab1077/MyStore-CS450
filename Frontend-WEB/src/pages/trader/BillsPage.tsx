@@ -1,5 +1,9 @@
+import InvoiceBalancePage from "../../features/invoices/components/InvoiceHome";
+
 export default function BillsPage() {
     return (
-       <div className="mb-4 text-2xl font-bold text-zinc-900">bills</div>
+        <div className="min-w-0 flex-1 pt-16 md:pt-0">
+            <InvoiceBalancePage />
+        </div>
     )
 }
