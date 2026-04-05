@@ -1,5 +1,9 @@
+import CustomersPage from "../../features/customers/components/CustomerHistory";
+
 export default function CustomerPage() {
     return (
-       <div className="mb-4 text-2xl font-bold text-zinc-900">CustomerPage</div>
+       <div className="min-w-0 flex-1 pt-16 md:pt-0">
+               <CustomersPage />
+               </div>
     )
 }
