@@ -20,7 +20,7 @@ router.post("/get/admin", adminMiddleware, asyncHandler(async (req: any, res) =>
   const { _id } = req.body;
   const { status, msg } = await getBankforadmin({ _id })
   return res.status(status).json(msg)
-}))
+})) 
 // get
 
 router.post("/get", trederMiddleware, asyncHandler(async (req: any, res) => { // tested

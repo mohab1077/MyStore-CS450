@@ -36,7 +36,7 @@ export default function TraderLayout() {
 
 
   return (
-    <div className="flex min-h-screen bg-white">
+    <div className="flex min-h-screen bg-[#f5f5f3] ">
       <button
         type="button"
         onClick={() => setMobileSidebarOpen(true)}

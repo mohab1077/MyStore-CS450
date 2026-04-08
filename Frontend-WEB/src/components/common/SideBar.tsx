@@ -115,7 +115,7 @@ export default function Sidebar({
     
 
     return (
-        <div className="relative min-h-screen w-[260px] space-y-4 bg-[#f5f5f3] p-4">
+        <div className="relative min-h-screen w-[260px] space-y-4 bg-[#f5f5f3] p-4 border-r border-zinc-200 ">
             <SidebarHeader onToggle={onToggle} />
 
             <div className="space-y-2">
