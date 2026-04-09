@@ -1,5 +1,9 @@
+import DesignManagementPage from "../../features/shop/components/DesignTr";
+
 export default function DesignPage() {
     return (
-       <div className="mb-4 text-2xl font-bold text-zinc-900">DesignPage</div>
+        <div className="min-w-0 flex-1 pt-16 md:pt-0">
+                      <DesignManagementPage />
+                      </div>
     )
 }
