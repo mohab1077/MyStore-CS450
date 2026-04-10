@@ -10,6 +10,9 @@ import DesignPage from "../pages/trader/DesignPage";
 import OrdersPage from "../pages/trader/OrdersPage";
 import PaymentsPage from "../pages/trader/PaymentsPage";
 import ProductPage from "../pages/trader/ProductPage";
+import ShopInfoPage from "../pages/trader/ShopInfoPage";
+import CreateShopPage from "../pages/trader/CreateShopPage";
+import SelectShopPage from "../pages/trader/SelectShopPage";
 
 
 export const router = createBrowserRouter([
@@ -31,8 +34,14 @@ export const router = createBrowserRouter([
       { path: "order", element: <OrdersPage /> },
       { path: "payments", element: <PaymentsPage /> },
       { path: "products", element: <ProductPage /> },
+      { path: "info", element: <ShopInfoPage /> },
+      { path: "create", element: <CreateShopPage /> }
       
     ],
+  },
+   {
+    path: "/choose",
+    element: <SelectShopPage />
   },
 
 ]);
