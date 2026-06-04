@@ -2,6 +2,7 @@ import mongoose, { Schema, Document, Types } from "mongoose";
 
 interface IOrderItem {
   productId: Types.ObjectId;
+  name: string;
   quantity: number;
   
 }
@@ -12,7 +13,7 @@ export interface IOrder extends Document {
   products: IOrderItem[];
   totalAmount: number;
   paymentStatus: "pending" | "paid";
-  orderStatus: "processing" | "shipped" | "delivered";
+  orderStatus: "Processing" | "Shipped" | "Delivered" | "Pending" | "Cancelled";
   shippingAddress: string;
   orderDate: Date;
 }
@@ -25,6 +26,7 @@ const orderItemSchema = new Schema<IOrderItem>(
       required: true,
     },
     quantity: { type: Number, required: true, min: 1 },
+    name : {type: String, required: true}
   },
   { _id: false }
 );
@@ -61,8 +63,8 @@ const orderSchema = new Schema<IOrder>(
 
     orderStatus: {
       type: String,
-      enum: ["processing", "shipped", "delivered"],
-      default: "processing",
+      enum: ["Processing" , "Shipped" , "Delivered" , "Pending" , "Cancelled"],
+      default: "Processing",
       required: true,
       index: true,
     },

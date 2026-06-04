@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react";
+import { useAuth } from "../../../contexts/AuthProvider";
+import { useGetCustomers } from "../hooks/useGetCustomers";
+import { useGetCustomerOrders } from "../hooks/useGetCustomerOrders";
 
 type OrderItem = {
-  productname: string;
+  name: string;
   quantity: number;
 };
 
@@ -18,7 +21,13 @@ type CustomerRow = {
   _id: string;
   name: string;
   phone: string;
-  orders: CustomerOrder[];
+  orders?: CustomerOrder[];
+};
+
+type PageInfo = {
+  page: number;
+  totalPages: number;
+  totalItems: number;
 };
 
 function TopTabs({
@@ -40,6 +49,7 @@ function TopTabs({
             ← Back
           </button>
         )}
+
         <h1 className="text-lg font-semibold text-zinc-900">{title}</h1>
       </div>
 
@@ -55,69 +65,119 @@ function TopTabs({
   );
 }
 
-function CustomersStatPill({ customers }: { customers: CustomerRow[] }) {
-  const totalOrders = customers.reduce((sum, c) => sum + c.orders.length, 0);
-  const totalRevenue = customers.reduce(
-    (sum, c) => sum + c.orders.reduce((orderSum, order) => orderSum + order.totalAmount, 0),
+function CustomersStatPill({
+  customers,
+  totalCustomers,
+}: {
+  customers: CustomerRow[];
+  totalCustomers: number;
+}) {
+  const totalOrders = customers.reduce(
+    (sum, c) => sum + (c.orders?.length ?? 0),
     0
   );
+
+  const totalRevenue = customers.reduce((sum, c) => {
+    return (
+      sum +
+      (c.orders ?? []).reduce(
+        (orderSum, order) => orderSum + order.totalAmount,
+        0
+      )
+    );
+  }, 0);
 
   return (
     <div className="rounded-lg border border-zinc-200 bg-white px-4 py-3">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-6 text-sm text-zinc-600">
           <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">{customers.length}</span>
+            <span className="text-lg font-semibold text-zinc-900">
+              {totalCustomers}
+            </span>
             <span>Total customers</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">{totalOrders}</span>
-            <span>Paid orders</span>
+            <span className="text-lg font-semibold text-zinc-900">
+              {totalOrders}
+            </span>
+            <span>Paid orders in this page</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">${totalRevenue.toFixed(2)}</span>
-            <span>Total revenue</span>
+            <span className="text-lg font-semibold text-zinc-900">
+              ${totalRevenue.toFixed(2)}
+            </span>
+            <span>Total revenue in this page</span>
           </div>
         </div>
 
-        <div className="text-sm text-zinc-600">👥 View customers and open a dedicated orders page for each one</div>
+        <div className="text-sm text-zinc-600">
+          👥 View customers and open a dedicated orders page for each one
+        </div>
       </div>
     </div>
   );
 }
 
-function OrdersStatPill({ customer }: { customer: CustomerRow }) {
-  const totalRevenue = customer.orders.reduce((sum, order) => sum + order.totalAmount, 0);
-  const totalProducts = customer.orders.reduce(
-    (sum, order) => sum + order.products.reduce((s, item) => s + item.quantity, 0),
+function OrdersStatPill({
+  customer,
+  orders,
+  totalOrders,
+}: {
+  customer: CustomerRow;
+  orders: CustomerOrder[];
+  totalOrders: number;
+}) {
+  const totalRevenue = orders.reduce(
+    (sum, order) => sum + order.totalAmount,
     0
   );
+
+  const totalProducts = orders.reduce((sum, order) => {
+    return (
+      sum +
+      order.products.reduce((s, item) => s + item.quantity, 0)
+    );
+  }, 0);
 
   return (
     <div className="rounded-lg border border-zinc-200 bg-white px-4 py-3">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-6 text-sm text-zinc-600">
           <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">{customer.name}</span>
+            <span className="text-lg font-semibold text-zinc-900">
+              {customer.name}
+            </span>
             <span>{customer.phone}</span>
           </div>
+
           <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">{customer.orders.length}</span>
+            <span className="text-lg font-semibold text-zinc-900">
+              {totalOrders}
+            </span>
             <span>Total orders</span>
           </div>
+
           <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">${totalRevenue.toFixed(2)}</span>
-            <span>Total spent</span>
+            <span className="text-lg font-semibold text-zinc-900">
+              ${totalRevenue.toFixed(2)}
+            </span>
+            <span>Total spent in this page</span>
           </div>
+
           <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">{totalProducts}</span>
-            <span>Items bought</span>
+            <span className="text-lg font-semibold text-zinc-900">
+              {totalProducts}
+            </span>
+            <span>Items bought in this page</span>
           </div>
         </div>
 
-        <div className="text-sm text-zinc-600">📦 All paid orders for this customer</div>
+        <div className="text-sm text-zinc-600">
+          📦 All paid orders for this customer
+        </div>
       </div>
     </div>
   );
@@ -136,6 +196,7 @@ function SearchBar({
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex h-10 w-full items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 text-zinc-500 sm:w-[260px]">
         <span className="text-sm">⌕</span>
+
         <input
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
@@ -187,6 +248,7 @@ function OrderDetailsPanel({
               <h2 className="truncate text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-[32px]">
                 Order #{order.orderNumber}
               </h2>
+
               <div className="mt-3 inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
                 Paid order
               </div>
@@ -203,29 +265,53 @@ function OrderDetailsPanel({
 
           <div className="grid gap-y-4 text-sm text-zinc-700 sm:grid-cols-[150px_1fr] sm:gap-y-5 sm:text-[15px]">
             <span className="text-zinc-500">Order number</span>
-            <span className="font-medium text-zinc-900">#{order.orderNumber}</span>
+            <span className="font-medium text-zinc-900">
+              #{order.orderNumber}
+            </span>
 
             <span className="text-zinc-500">Total amount</span>
-            <span className="font-medium text-zinc-900">${order.totalAmount.toFixed(2)}</span>
+            <span className="font-medium text-zinc-900">
+              ${order.totalAmount.toFixed(2)}
+            </span>
 
             <span className="text-zinc-500">Order date</span>
-            <span className="font-medium text-zinc-900">{order.orderDate}</span>
+            <span className="font-medium text-zinc-900">
+              {order.orderDate}
+            </span>
 
             <span className="text-zinc-500">Shipping address</span>
-            <span className="font-medium text-zinc-900">{order.shippingAddress}</span>
+            <span className="font-medium text-zinc-900">
+              {order.shippingAddress}
+            </span>
           </div>
 
           <div className="mt-8">
-            <div className="mb-3 text-sm font-medium text-zinc-500">Products</div>
+            <div className="mb-3 text-sm font-medium text-zinc-500">
+              Products
+            </div>
+
             <div className="space-y-3">
-              {order.products.map((product, index) => (
-                <div key={`${product.productname}-${index}`} className="rounded-2xl border border-zinc-200 bg-white p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-medium text-zinc-900">{product.productname}</span>
-                    <span className="text-sm text-zinc-500">Qty: {product.quantity}</span>
+              {order.products.map((product, index) => {
+                const productName =
+                  product.name ?? "Product";
+
+                return (
+                  <div
+                    key={`${productName}-${index}`}
+                    className="rounded-2xl border border-zinc-200 bg-white p-4"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-medium text-zinc-900">
+                        {productName}
+                      </span>
+
+                      <span className="text-sm text-zinc-500">
+                        Qty: {product.quantity}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
@@ -236,38 +322,39 @@ function OrderDetailsPanel({
 
 function CustomersTable({
   customers,
+  pageInfo,
+  onPageChange,
   onViewOrders,
 }: {
   customers: CustomerRow[];
+  pageInfo: PageInfo;
+  onPageChange: (page: number) => void;
   onViewOrders: (customer: CustomerRow) => void;
 }) {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
 
   const filteredRows = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return customers.filter(
-      (row) =>
+
+    return customers.filter((row) => {
+      return (
         q.length === 0 ||
         row.name.toLowerCase().includes(q) ||
         row.phone.toLowerCase().includes(q)
-    );
+      );
+    });
   }, [customers, search]);
 
-  const pageSize = 6;
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
-  const safePage = Math.min(page, totalPages);
-  const paginatedRows = filteredRows.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const currentPage = pageInfo.page;
+  const totalPages = pageInfo.totalPages;
+  const totalItems = pageInfo.totalItems;
 
   return (
     <>
       <div className="rounded-2xl border border-zinc-200 bg-white p-3 shadow-sm sm:p-4">
         <SearchBar
           search={search}
-          onSearchChange={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
+          onSearchChange={setSearch}
           placeholder="Search customer..."
         />
 
@@ -284,61 +371,103 @@ function CustomersTable({
             </thead>
 
             <tbody>
-              {paginatedRows.map((row) => (
-                <tr key={row._id} className="text-sm text-zinc-800 hover:bg-zinc-50">
-                  <td className="py-2 font-semibold">{row.name}</td>
-                  <td className="py-2">{row.phone}</td>
-                  <td className="py-2">{row.orders.length}</td>
-                  <td className="py-2">
-                    ${row.orders.reduce((sum, order) => sum + order.totalAmount, 0).toFixed(2)}
-                  </td>
-                  <td className="py-2">
-                    <button
-                      type="button"
-                      onClick={() => onViewOrders(row)}
-                      className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 transition hover:bg-zinc-50"
-                    >
-                      View Orders
-                    </button>
+              {filteredRows.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="py-6 text-center text-sm text-zinc-500"
+                  >
+                    No customers found
                   </td>
                 </tr>
-              ))}
+              ) : (
+                filteredRows.map((row) => {
+                  const orders = row.orders ?? [];
+                  const totalSpent = orders.reduce(
+                    (sum, order) => sum + order.totalAmount,
+                    0
+                  );
+
+                  return (
+                    <tr
+                      key={row._id}
+                      className="text-sm text-zinc-800 hover:bg-zinc-50"
+                    >
+                      <td className="py-2 font-semibold">{row.name}</td>
+                      <td className="py-2">{row.phone}</td>
+                      <td className="py-2">{orders.length}</td>
+                      <td className="py-2">${totalSpent.toFixed(2)}</td>
+                      <td className="py-2">
+                        <button
+                          type="button"
+                          onClick={() => onViewOrders(row)}
+                          className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 transition hover:bg-zinc-50"
+                        >
+                          View Orders
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
 
         <div className="mt-4 space-y-3 md:hidden">
-          {paginatedRows.map((row) => (
-            <div key={row._id} className="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-left text-sm font-semibold text-zinc-900">{row.name}</div>
-                  <p className="mt-1 text-xs text-zinc-500">{row.phone}</p>
-                </div>
-
-                <span className="inline-flex rounded-full bg-zinc-200 px-3 py-1 text-xs font-medium text-zinc-700">
-                  {row.orders.length} orders
-                </span>
-              </div>
-
-              <div className="mt-3 flex items-center justify-between">
-                <span className="text-xs text-zinc-500">Total spent</span>
-                <span className="text-sm font-semibold text-zinc-900">
-                  ${row.orders.reduce((sum, order) => sum + order.totalAmount, 0).toFixed(2)}
-                </span>
-              </div>
-
-              <div className="mt-3 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => onViewOrders(row)}
-                  className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900"
-                >
-                  View orders
-                </button>
-              </div>
+          {filteredRows.length === 0 ? (
+            <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-center text-sm text-zinc-500">
+              No customers found
             </div>
-          ))}
+          ) : (
+            filteredRows.map((row) => {
+              const orders = row.orders ?? [];
+              const totalSpent = orders.reduce(
+                (sum, order) => sum + order.totalAmount,
+                0
+              );
+
+              return (
+                <div
+                  key={row._id}
+                  className="rounded-xl border border-zinc-200 bg-zinc-50 p-3"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-left text-sm font-semibold text-zinc-900">
+                        {row.name}
+                      </div>
+
+                      <p className="mt-1 text-xs text-zinc-500">
+                        {row.phone}
+                      </p>
+                    </div>
+
+                    <span className="inline-flex rounded-full bg-zinc-200 px-3 py-1 text-xs font-medium text-zinc-700">
+                      {orders.length} orders
+                    </span>
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between">
+                    <span className="text-xs text-zinc-500">Total spent</span>
+                    <span className="text-sm font-semibold text-zinc-900">
+                      ${totalSpent.toFixed(2)}
+                    </span>
+                  </div>
+
+                  <div className="mt-3 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onViewOrders(row)}
+                      className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900"
+                    >
+                      View orders
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
       </div>
 
@@ -346,18 +475,22 @@ function CustomersTable({
         <div className="flex items-center justify-center gap-8 text-zinc-400 sm:flex-1">
           <button
             type="button"
-            onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-            className="rounded-md text-3xl transition-all duration-150 hover:scale-110 hover:text-zinc-900 active:scale-95"
+            disabled={currentPage <= 1}
+            onClick={() => onPageChange(Math.max(1, currentPage - 1))}
+            className="rounded-md text-3xl transition-all duration-150 hover:scale-110 hover:text-zinc-900 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
           >
             ‹
           </button>
+
           <span className="text-sm text-zinc-700">
-            {filteredRows.length === 0 ? 0 : (safePage - 1) * pageSize + 1}-{Math.min(safePage * pageSize, filteredRows.length)} of {filteredRows.length}
+            Page {currentPage} of {totalPages} — Total {totalItems}
           </span>
+
           <button
             type="button"
-            onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-            className="rounded-md text-3xl transition-all duration-150 hover:scale-110 hover:text-zinc-900 active:scale-95"
+            disabled={currentPage >= totalPages}
+            onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
+            className="rounded-md text-3xl transition-all duration-150 hover:scale-110 hover:text-zinc-900 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
           >
             ›
           </button>
@@ -369,50 +502,98 @@ function CustomersTable({
 
 function CustomerOrdersPage({
   customer,
+  storeID,
   onBack,
 }: {
   customer: CustomerRow;
+  storeID: string;
   onBack: () => void;
 }) {
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const [ordersPage, setOrdersPage] = useState(1);
   const [open, setOpen] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    isFetching,
+  } = useGetCustomerOrders(storeID, customer._id, ordersPage);
+
+  const orders: CustomerOrder[] = data?.data ?? [];
+
+  const pageInfo: PageInfo = {
+    page: data?.page ?? ordersPage,
+    totalPages: Math.max(1, data?.totalPages ?? 1),
+    totalItems: data?.total ?? orders.length,
+  };
+
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return customer.orders.filter(
-      (order) =>
+
+    return orders.filter((order) => {
+      return (
         q.length === 0 ||
         String(order.orderNumber).includes(q) ||
         order.shippingAddress.toLowerCase().includes(q)
-    );
-  }, [customer.orders, search]);
+      );
+    });
+  }, [orders, search]);
 
-  const pageSize = 5;
-  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / pageSize));
-  const safePage = Math.min(page, totalPages);
-  const paginatedOrders = filteredOrders.slice((safePage - 1) * pageSize, safePage * pageSize);
-  const selectedOrder = customer.orders.find((order) => order._id === selectedOrderId) ?? null;
+  const selectedOrder =
+    orders.find((order) => order._id === selectedOrderId) ?? null;
 
   const openOrder = (_id: string) => {
     setSelectedOrderId(_id);
     setOpen(true);
   };
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#f7f5f2]">
+        <TopTabs title={`Orders of ${customer.name}`} onBack={onBack} />
+        <div className="p-4 text-sm text-zinc-600">Loading orders...</div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="min-h-screen bg-[#f7f5f2]">
+        <TopTabs title={`Orders of ${customer.name}`} onBack={onBack} />
+        <div className="p-4 text-sm text-red-600">
+          Error loading customer orders
+          <p className="mt-1">
+            {error instanceof Error ? error.message : "Unknown error"}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#f7f5f2]">
       <TopTabs title={`Orders of ${customer.name}`} onBack={onBack} />
+
       <div className="space-y-4 p-4">
-        <OrdersStatPill customer={customer} />
+        {isFetching && (
+          <div className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm text-zinc-500">
+            Updating orders...
+          </div>
+        )}
+
+        <OrdersStatPill
+          customer={customer}
+          orders={orders}
+          totalOrders={pageInfo.totalItems}
+        />
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-3 shadow-sm sm:p-4">
           <SearchBar
             search={search}
-            onSearchChange={(value) => {
-              setSearch(value);
-              setPage(1);
-            }}
+            onSearchChange={setSearch}
             placeholder="Search order number..."
           />
 
@@ -430,69 +611,122 @@ function CustomerOrdersPage({
               </thead>
 
               <tbody>
-                {paginatedOrders.map((order) => (
-                  <tr key={order._id} className="text-sm text-zinc-800 hover:bg-zinc-50">
-                    <td className="py-2 font-semibold">#{order.orderNumber}</td>
-                    <td className="py-2">
-                      <div className="space-y-1">
-                        {order.products.slice(0, 2).map((product, index) => (
-                          <div key={`${product.productname}-${index}`} className="text-xs text-zinc-600">
-                            {product.productname} × {product.quantity}
-                          </div>
-                        ))}
-                        {order.products.length > 2 && (
-                          <div className="text-xs text-zinc-400">+{order.products.length - 2} more</div>
-                        )}
-                      </div>
-                    </td>
-                    <td className="py-2">${order.totalAmount.toFixed(2)}</td>
-                    <td className="py-2">{order.shippingAddress}</td>
-                    <td className="py-2">{order.orderDate}</td>
-                    <td className="py-2">
-                      <button
-                        type="button"
-                        onClick={() => openOrder(order._id)}
-                        className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 transition hover:bg-zinc-50"
-                      >
-                        View
-                      </button>
+                {filteredOrders.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="py-6 text-center text-sm text-zinc-500"
+                    >
+                      No orders found
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredOrders.map((order) => (
+                    <tr
+                      key={order._id}
+                      className="text-sm text-zinc-800 hover:bg-zinc-50"
+                    >
+                      <td className="py-2 font-semibold">
+                        #{order.orderNumber}
+                      </td>
+
+                      <td className="py-2">
+                        <div className="space-y-1">
+                          {order.products.slice(0, 2).map((product, index) => {
+                            const productName =
+                              product.name ??
+          
+                              "Product";
+
+                            return (
+                              <div
+                                key={`${productName}-${index}`}
+                                className="text-xs text-zinc-600"
+                              >
+                                {productName} × {product.quantity}
+                              </div>
+                            );
+                          })}
+
+                          {order.products.length > 2 && (
+                            <div className="text-xs text-zinc-400">
+                              +{order.products.length - 2} more
+                            </div>
+                          )}
+                        </div>
+                      </td>
+
+                      <td className="py-2">
+                        ${order.totalAmount.toFixed(2)}
+                      </td>
+
+                      <td className="py-2">{order.shippingAddress}</td>
+
+                      <td className="py-2">{order.orderDate}</td>
+
+                      <td className="py-2">
+                        <button
+                          type="button"
+                          onClick={() => openOrder(order._id)}
+                          className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 transition hover:bg-zinc-50"
+                        >
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
 
           <div className="mt-4 space-y-3 md:hidden">
-            {paginatedOrders.map((order) => (
-              <div key={order._id} className="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
+            {filteredOrders.length === 0 ? (
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-center text-sm text-zinc-500">
+                No orders found
+              </div>
+            ) : (
+              filteredOrders.map((order) => (
+                <div
+                  key={order._id}
+                  className="rounded-xl border border-zinc-200 bg-zinc-50 p-3"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <button
+                        type="button"
+                        onClick={() => openOrder(order._id)}
+                        className="truncate text-left text-sm font-semibold text-zinc-900"
+                      >
+                        Order #{order.orderNumber}
+                      </button>
+
+                      <p className="mt-1 text-xs text-zinc-500">
+                        {order.orderDate}
+                      </p>
+                    </div>
+
+                    <span className="text-sm font-semibold text-zinc-900">
+                      ${order.totalAmount.toFixed(2)}
+                    </span>
+                  </div>
+
+                  <div className="mt-3 text-xs text-zinc-500">
+                    {order.shippingAddress}
+                  </div>
+
+                  <div className="mt-3 flex gap-2">
                     <button
                       type="button"
                       onClick={() => openOrder(order._id)}
-                      className="truncate text-left text-sm font-semibold text-zinc-900"
+                      className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900"
                     >
-                      Order #{order.orderNumber}
+                      View details
                     </button>
-                    <p className="mt-1 text-xs text-zinc-500">{order.orderDate}</p>
                   </div>
-                  <span className="text-sm font-semibold text-zinc-900">${order.totalAmount.toFixed(2)}</span>
                 </div>
-
-                <div className="mt-3 text-xs text-zinc-500">{order.shippingAddress}</div>
-
-                <div className="mt-3 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => openOrder(order._id)}
-                    className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900"
-                  >
-                    View details
-                  </button>
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
 
@@ -500,18 +734,29 @@ function CustomerOrdersPage({
           <div className="flex items-center justify-center gap-8 text-zinc-400 sm:flex-1">
             <button
               type="button"
-              onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-              className="rounded-md text-3xl transition-all duration-150 hover:scale-110 hover:text-zinc-900 active:scale-95"
+              disabled={pageInfo.page <= 1}
+              onClick={() =>
+                setOrdersPage(Math.max(1, pageInfo.page - 1))
+              }
+              className="rounded-md text-3xl transition-all duration-150 hover:scale-110 hover:text-zinc-900 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
             >
               ‹
             </button>
+
             <span className="text-sm text-zinc-700">
-              {filteredOrders.length === 0 ? 0 : (safePage - 1) * pageSize + 1}-{Math.min(safePage * pageSize, filteredOrders.length)} of {filteredOrders.length}
+              Page {pageInfo.page} of {pageInfo.totalPages} — Total{" "}
+              {pageInfo.totalItems}
             </span>
+
             <button
               type="button"
-              onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-              className="rounded-md text-3xl transition-all duration-150 hover:scale-110 hover:text-zinc-900 active:scale-95"
+              disabled={pageInfo.page >= pageInfo.totalPages}
+              onClick={() =>
+                setOrdersPage(
+                  Math.min(pageInfo.totalPages, pageInfo.page + 1)
+                )
+              }
+              className="rounded-md text-3xl transition-all duration-150 hover:scale-110 hover:text-zinc-900 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
             >
               ›
             </button>
@@ -519,94 +764,102 @@ function CustomerOrdersPage({
         </div>
       </div>
 
-      <OrderDetailsPanel open={open} onClose={() => setOpen(false)} order={selectedOrder} />
+      <OrderDetailsPanel
+        open={open}
+        onClose={() => setOpen(false)}
+        order={selectedOrder}
+      />
     </div>
   );
 }
 
 export default function CustomersPage() {
-  const [selectedCustomer, setSelectedCustomer] = useState<CustomerRow | null>(null);
+  const { storeID } = useAuth();
 
-  const [customers] = useState<CustomerRow[]>([
-    {
-      _id: "1",
-      name: "Ahmed Ali",
-      phone: "+218912345678",
-      orders: [
-        {
-          _id: "o1",
-          orderNumber: 1001,
-          products: [
-            { productname: "Nike Air Max", quantity: 2 },
-            { productname: "Cap", quantity: 1 },
-          ],
-          totalAmount: 255,
-          shippingAddress: "Tripoli, Libya",
-          orderDate: "Jan 21, 2026",
-        },
-        {
-          _id: "o2",
-          orderNumber: 1002,
-          products: [{ productname: "T-Shirt", quantity: 3 }],
-          totalAmount: 135,
-          shippingAddress: "Tripoli, Libya",
-          orderDate: "Jan 25, 2026",
-        },
-        {
-          _id: "o5",
-          orderNumber: 1005,
-          products: [{ productname: "Socks", quantity: 5 }],
-          totalAmount: 50,
-          shippingAddress: "Tripoli, Libya",
-          orderDate: "Jan 28, 2026",
-        },
-      ],
-    },
-    {
-      _id: "2",
-      name: "Sara Mohamed",
-      phone: "+218923456789",
-      orders: [
-        {
-          _id: "o3",
-          orderNumber: 1003,
-          products: [{ productname: "Smart Watch", quantity: 1 }],
-          totalAmount: 340,
-          shippingAddress: "Benghazi, Libya",
-          orderDate: "Jan 23, 2026",
-        },
-      ],
-    },
-    {
-      _id: "3",
-      name: "Yousef Salem",
-      phone: "+218934567890",
-      orders: [
-        {
-          _id: "o4",
-          orderNumber: 1004,
-          products: [
-            { productname: "Shoes", quantity: 1 },
-            { productname: "Socks", quantity: 4 },
-          ],
-          totalAmount: 175,
-          shippingAddress: "Misrata, Libya",
-          orderDate: "Jan 26, 2026",
-        },
-      ],
-    },
-  ]);
+  const [customersPage, setCustomersPage] = useState(1);
+  const [selectedCustomer, setSelectedCustomer] =
+    useState<CustomerRow | null>(null);
+
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    isFetching,
+  } = useGetCustomers(storeID ?? "", customersPage);
+
+  const customers: CustomerRow[] = data?.data ?? [];
+
+  const pageInfo: PageInfo = {
+    page: data?.page ?? customersPage,
+    totalPages: Math.max(1, data?.totalPages ?? 1),
+    totalItems: data?.total ?? customers.length,
+  };
+
+  if (!storeID) {
+    return (
+      <div className="min-h-screen bg-[#f7f5f2]">
+        <TopTabs title="Customers Management" />
+        <div className="p-4 text-sm text-zinc-600">No store selected</div>
+      </div>
+    );
+  }
 
   if (selectedCustomer) {
-    return <CustomerOrdersPage customer={selectedCustomer} onBack={() => setSelectedCustomer(null)} />;
+    return (
+      <CustomerOrdersPage
+        customer={selectedCustomer}
+        storeID={storeID}
+        onBack={() => setSelectedCustomer(null)}
+      />
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#f7f5f2]">
+        <TopTabs title="Customers Management" />
+        <div className="p-4 text-sm text-zinc-600">Loading customers...</div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="min-h-screen bg-[#f7f5f2]">
+        <TopTabs title="Customers Management" />
+        <div className="p-4 text-sm text-red-600">
+          Error loading customers
+          <p className="mt-1">
+            {error instanceof Error ? error.message : "Unknown error"}
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="min-h-screen bg-[#f7f5f2]">
       <TopTabs title="Customers Management" />
+
       <div className="space-y-4 p-4">
-        <CustomersStatPill customers={customers} />
-        <CustomersTable customers={customers} onViewOrders={setSelectedCustomer} />
+        {isFetching && (
+          <div className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm text-zinc-500">
+            Updating customers...
+          </div>
+        )}
+
+        <CustomersStatPill
+          customers={customers}
+          totalCustomers={pageInfo.totalItems}
+        />
+
+        <CustomersTable
+          customers={customers}
+          pageInfo={pageInfo}
+          onPageChange={setCustomersPage}
+          onViewOrders={setSelectedCustomer}
+        />
       </div>
     </div>
   );

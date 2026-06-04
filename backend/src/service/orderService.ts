@@ -43,7 +43,7 @@ export const showOrdersTrader = async ({ storeId, myuser, page }: Ishow) => {
 
 interface IputOrders {
     storeId: any, myuser: any, _id: any,
-    orderStatus: "processing" | "shipped" | "delivered";
+    orderStatus: "Processing" | "Shipped" | "Delivered" | "Pending" | "Cancelled";
 }
 export const putOrdersTrader = async ({ storeId, myuser, _id, orderStatus }: IputOrders) => {
     const find = await shopModel.findById(storeId);
