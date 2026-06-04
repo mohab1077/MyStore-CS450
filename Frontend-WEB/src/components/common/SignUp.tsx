@@ -1,5 +1,10 @@
 import { useState } from "react";
 
+import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import { useRegister } from "../../features/users/hooks/useRegister";
+
+
 function LinktreeLogo() {
   return (
     <div className="flex items-center gap-2 text-black">
@@ -102,11 +107,10 @@ function ActionButton({
     <button
       onClick={onClick}
       disabled={loading}
-      className={`h-14 w-full rounded-xl text-lg font-semibold transition ${
-        loading
+      className={`h-14 w-full rounded-xl text-lg font-semibold transition ${loading
           ? "cursor-not-allowed bg-[#cfcfc7] text-zinc-500 opacity-80"
           : "bg-[#d9d9d2] text-zinc-700 hover:bg-[#cfcfc7]"
-      }`}
+        }`}
     >
       {loading ? "Loading..." : label}
     </button>
@@ -180,22 +184,42 @@ function RightShowcase() {
   );
 }
 
-export function SignupComponent() {
-  const [loading, setLoading] = useState(false);
+type SignupComponentProps = {
+  setMode: React.Dispatch<
+    React.SetStateAction<"login" | "signup">
+  >;
+};
+
+export function SignupComponent({
+  setMode
+}: SignupComponentProps) {
+  // const [loading, setLoading] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
+  const { mutate, isPending, error } = useRegister();
+  const navigate = useNavigate();
   const handleSignup = async () => {
-    try {
-      setLoading(true);
-
-      // هنا تربط request الباك اند
-      await new Promise((res) => setTimeout(res, 2000));
-    } finally {
-      setLoading(false);
-    }
+    mutate(
+      {
+        email: email,
+        password: password,
+        phone: phone,
+        name: name,
+      },
+      {
+        onSuccess: (data:any) => {
+          toast.success(data);
+          setMode("login")
+        },
+        onError: (error: any) => {
+          toast.error(
+            error?.response?.data || "Something went wrong"
+          );
+        },
+      }
+    );
   };
 
   return (
@@ -239,7 +263,7 @@ export function SignupComponent() {
               onChange={(e) => setPassword(e.target.value)}
             />
 
-            <ActionButton loading={loading} onClick={handleSignup} label="Continue" />
+            <ActionButton loading={isPending} onClick={handleSignup} label="Continue" />
           </div>
 
           <p className="mt-10 text-center text-base leading-7 text-zinc-600">
@@ -248,7 +272,15 @@ export function SignupComponent() {
           </p>
 
           <p className="mt-10 text-center text-lg text-zinc-700">
-            Already have an account? <span className="font-semibold text-indigo-600">Log in</span>
+            Already have an account?{" "}
+
+            <button
+              type="button"
+              onClick={() => setMode("login")}
+              className="cursor-pointer font-semibold text-indigo-600 hover:text-indigo-700"
+            >
+              Log in
+            </button>
           </p>
         </div>
       </div>

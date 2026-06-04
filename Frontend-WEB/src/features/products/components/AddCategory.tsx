@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useEditCategory } from "../../shop/hooks/useEditCategory";
+import toast from "react-hot-toast";
 
 type CategoryFormModalProps = {
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -16,6 +18,7 @@ export function CategoryFormModal({
 }: CategoryFormModalProps) {
   const [mounted, setMounted] = useState(false);
   const [categorys, setCategorys] = useState<string[]>(initialCategories);
+  const { mutate } = useEditCategory(id);
 
   useEffect(() => {
     setMounted(true);
@@ -40,13 +43,26 @@ export function CategoryFormModal({
   };
 
   const handleSubmit = () => {
+
     const payload = {
       id,
       categorys: categorys.filter((c) => c.trim() !== ""),
     };
 
+    mutate(payload, {
+      onSuccess: (data) => {
+        toast.success(data);
+         setOpen(false);
+      },
+
+      onError: (error: any) => {
+        toast.error(
+          error?.response?.data || "Something went wrong"
+        );
+      },
+    });
     console.log("SEND TO API:", payload);
-    setOpen(false);
+    
   };
 
   if (!mounted || !open) return null;
@@ -62,7 +78,7 @@ export function CategoryFormModal({
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Manage Categories</h2>
-          <button type="button" onClick={() => setOpen(false)}>
+          <button type="button" onClick={() => setOpen(false)} className="cursor-pointer">
             ✕
           </button>
         </div>
@@ -79,7 +95,7 @@ export function CategoryFormModal({
               <button
                 type="button"
                 onClick={() => removeCategory(index)}
-                className="rounded-lg bg-rose-100 px-3 text-sm text-rose-700"
+                className="rounded-lg bg-rose-100 px-3 text-sm text-rose-700 cursor-pointer"
               >
                 ✕
               </button>
@@ -89,7 +105,7 @@ export function CategoryFormModal({
           <button
             type="button"
             onClick={addCategory}
-            className="w-full rounded-lg border border-dashed py-2 text-sm text-zinc-500 hover:border-purple-500 hover:text-purple-600"
+            className="cursor-pointer w-full rounded-lg border border-dashed py-2 text-sm text-zinc-500 hover:border-purple-500 hover:text-purple-600"
           >
             + Add category
           </button>
@@ -98,7 +114,7 @@ export function CategoryFormModal({
         <button
           type="button"
           onClick={handleSubmit}
-          className="mt-5 w-full rounded-lg bg-purple-600 py-2 text-sm font-medium text-white hover:bg-purple-700"
+          className="mt-5 w-full rounded-lg bg-purple-600 py-2 text-sm font-medium text-white hover:bg-purple-700 cursor-pointer"
         >
           Save Categories
         </button>

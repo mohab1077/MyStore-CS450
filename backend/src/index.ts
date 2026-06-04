@@ -35,10 +35,10 @@ const port = 5001;
 app.set("trust proxy", 1); // for render
 
 //limition 
-app.use(perSecondLimiter);
-app.use(perMinuteLimiter);
-app.use(perHourLimiter);
-app.use(perDayLimiter);
+//app.use(perSecondLimiter);
+//app.use(perMinuteLimiter);
+//app.use(perHourLimiter);
+//app.use(perDayLimiter);
 
 app.use(express.json());
 app.use(cors());

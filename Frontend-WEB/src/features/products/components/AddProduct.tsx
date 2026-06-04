@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { useCreateProduct } from "../hooks/useCreateProduct";
+import { useAuth } from "../../../contexts/AuthProvider";
+import { uploadImagesToBackend } from "../../../api/upload";
+import toast from "react-hot-toast";
+import { useGetCategory } from "../../shop/hooks/useGetCategory";
 
 type ProductFormModalProps = {
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -21,8 +26,21 @@ export default function ProductFormModal({
     attributeName: "",
     attributeValue: "",
   });
+  const { mutate } = useCreateProduct();
+  const { storeID } = useAuth();
+  if (!storeID) {
+    return
+  }
 
-  const categories = ["Shoes", "Clothing", "Electronics", "Accessories"];
+  const { data, isLoading } = useGetCategory(storeID || "");
+
+  const [categories, setCategories] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (data) {
+      setCategories(data);
+    }
+  }, [data]);
 
   useEffect(() => {
     setMounted(true);
@@ -68,14 +86,17 @@ export default function ProductFormModal({
     setImageFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+
+    const uploadedUrls = await uploadImagesToBackend(imageFiles);
     const payload = {
+      id: storeID,
       name: form.name,
-      price: form.price,
+      price: Number(form.price),
       description: form.description,
-      stock: form.stock,
+      stock: Number(form.stock),
       category: form.category,
-      imgs: imageFiles,
+      imgs: uploadedUrls,
       attributes: [
         {
           name: form.attributeName,
@@ -83,6 +104,25 @@ export default function ProductFormModal({
         },
       ],
     };
+    mutate(payload, {
+      onSuccess: (data) => {
+        toast.success(data);
+        setOpen(false);
+      },
+
+      onError: (error: any) => {
+        if (error?.response?.status === 500) {
+          toast.error("Something went wrong");
+          return;
+        }
+        toast.error(
+          error?.response?.data || "Something went wrong"
+
+        );
+        console.log(error?.response?.data);
+      },
+    })
+
 
     console.log(payload);
   };
@@ -100,7 +140,7 @@ export default function ProductFormModal({
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Add Product</h2>
-          <button type="button" onClick={() => setOpen(false)}>
+          <button type="button" onClick={() => setOpen(false)} className="cursor-pointer">
             ✕
           </button>
         </div>
@@ -163,7 +203,7 @@ export default function ProductFormModal({
                     <button
                       type="button"
                       onClick={() => removeImage(index)}
-                      className="absolute right-1 top-1 rounded-full bg-black/60 px-2 text-xs text-white"
+                      className="cursor-pointer absolute right-1 top-1 rounded-full bg-black/60 px-2 text-xs text-white"
                     >
                       ✕
                     </button>
@@ -214,7 +254,7 @@ export default function ProductFormModal({
         <button
           type="button"
           onClick={handleSubmit}
-          className="mt-5 w-full rounded-lg bg-purple-600 py-2 text-sm font-medium text-white hover:bg-purple-700"
+          className="cursor-pointer mt-5 w-full rounded-lg bg-purple-600 py-2 text-sm font-medium text-white hover:bg-purple-700"
         >
           Submit
         </button>

@@ -1,28 +1,30 @@
-import { useMemo, useState } from "react";
-import ProductFormModal from "../../products/components/AddProduct";
+import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { useGetTraderOrders } from "../hooks/useGetTraderOrders";
+import { useAuth } from "../../../contexts/AuthProvider";
+import { useEditTraderOrder } from "../hooks/useEditTraderOrder";
+import toast from "react-hot-toast";
+import { useGetTraderDaySells } from "../hooks/useGetTraderDaySells";
+
 
 type OrderItem = {
-  id: string;
-  name: string;
+  ProductName: string;
   quantity: number;
-  category: string;
-  attributes: string[];
+
 };
 
-type OrderStatus = "pending" | "processing" | "shipped" | "delivered" | "cancelled";
-type PaymentStatus = "paid" | "unpaid" | "refunded";
+type OrderStatus = "Processing" | "Shipped" | "Delivered" | "Pending" | "Cancelled";
+type PaymentStatus = "pending" | "paid";
 
 type OrderRow = {
-  id: string;
-  orderNumber: string;
+  _id: string;
+  orderNumber: number;
   customerEmail: string;
+  products: OrderItem[];
   totalAmount: number;
-  date: string;
-  status: OrderStatus;
   paymentStatus: PaymentStatus;
+  orderStatus: OrderStatus;
   shippingAddress: string;
-  deliveryType: string;
-  items: OrderItem[];
+  orderDate: string;
 };
 
 type OrderSidePanelProps = {
@@ -48,9 +50,8 @@ function OrderSidePanel({ open, onClose, order }: OrderSidePanelProps) {
       )}
 
       <aside
-        className={`fixed right-0 top-0 z-50 h-screen w-full max-w-[580px] border-l border-zinc-200 bg-[#f7f5f2] shadow-2xl transition-transform duration-300 ${
-          open ? "translate-x-0" : "translate-x-full"
-        }`}
+        className={`fixed right-0 top-0 z-50 h-screen w-full max-w-[580px] border-l border-zinc-200 bg-[#f7f5f2] shadow-2xl transition-transform duration-300 ${open ? "translate-x-0" : "translate-x-full"
+          }`}
       >
         <div className="flex h-full flex-col overflow-y-auto p-4 sm:p-6">
           <div className="mb-6 flex items-start justify-between gap-4">
@@ -59,7 +60,7 @@ function OrderSidePanel({ open, onClose, order }: OrderSidePanelProps) {
                 {order.orderNumber}
               </h2>
               <div className="mt-3 flex flex-wrap gap-2">
-                <StatusBadge status={order.status} />
+                <StatusBadge status={order.orderStatus} />
                 <PaymentBadge status={order.paymentStatus} />
               </div>
             </div>
@@ -78,17 +79,15 @@ function OrderSidePanel({ open, onClose, order }: OrderSidePanelProps) {
             <span className="font-medium break-all text-zinc-900">{order.customerEmail}</span>
 
             <span className="text-zinc-500">Created at</span>
-            <span className="font-medium text-zinc-900">{order.date}</span>
+            <span className="font-medium text-zinc-900">{order.orderDate}</span>
 
-            <span className="text-zinc-500">Delivery type</span>
-            <span className="font-medium text-zinc-900">{order.deliveryType}</span>
 
             <span className="text-zinc-500">Shipping address</span>
             <span className="font-medium text-zinc-900">{order.shippingAddress}</span>
 
             <span className="text-zinc-500">Total items</span>
             <span className="font-medium text-zinc-900">
-              {order.items.reduce((sum, item) => sum + item.quantity, 0)}
+              {order.products.reduce((sum, item) => sum + item.quantity, 0)}
             </span>
 
             <span className="text-zinc-500">Total amount</span>
@@ -99,11 +98,10 @@ function OrderSidePanel({ open, onClose, order }: OrderSidePanelProps) {
             <button
               type="button"
               onClick={() => setActiveTab("details")}
-              className={`border-b-2 pb-3 text-base transition sm:text-lg ${
-                activeTab === "details"
-                  ? "border-zinc-900 font-semibold text-zinc-900"
-                  : "border-transparent text-zinc-500"
-              }`}
+              className={`border-b-2 pb-3 text-base transition sm:text-lg ${activeTab === "details"
+                ? "border-zinc-900 font-semibold text-zinc-900"
+                : "border-transparent text-zinc-500"
+                }`}
             >
               Details
             </button>
@@ -111,11 +109,10 @@ function OrderSidePanel({ open, onClose, order }: OrderSidePanelProps) {
             <button
               type="button"
               onClick={() => setActiveTab("products")}
-              className={`border-b-2 pb-3 text-base transition sm:text-lg ${
-                activeTab === "products"
-                  ? "border-zinc-900 font-semibold text-zinc-900"
-                  : "border-transparent text-zinc-500"
-              }`}
+              className={`border-b-2 pb-3 text-base transition sm:text-lg ${activeTab === "products"
+                ? "border-zinc-900 font-semibold text-zinc-900"
+                : "border-transparent text-zinc-500"
+                }`}
             >
               Products
             </button>
@@ -132,12 +129,11 @@ function OrderSidePanel({ open, onClose, order }: OrderSidePanelProps) {
             </div>
           ) : (
             <div className="mt-6 space-y-4">
-              {order.items.map((item) => (
-                <div key={item.id} className="rounded-2xl border border-zinc-200 bg-white p-4">
+              {order.products.map((item) => (
+                <div className="rounded-2xl border border-zinc-200 bg-white p-4">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <h3 className="text-base font-semibold text-zinc-900 sm:text-lg">{item.name}</h3>
-                      <p className="mt-1 text-sm text-zinc-500">Category: {item.category}</p>
+                      <h3 className="text-base font-semibold text-zinc-900 sm:text-lg">{item.ProductName}</h3>
                     </div>
 
                     <span className="shrink-0 rounded-full bg-zinc-100 px-3 py-1 text-sm font-medium text-zinc-700">
@@ -146,14 +142,7 @@ function OrderSidePanel({ open, onClose, order }: OrderSidePanelProps) {
                   </div>
 
                   <div className="mt-4 flex flex-wrap gap-2">
-                    {item.attributes.map((attribute) => (
-                      <span
-                        key={attribute}
-                        className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs text-zinc-700 sm:text-sm"
-                      >
-                        {attribute}
-                      </span>
-                    ))}
+
                   </div>
                 </div>
               ))}
@@ -167,11 +156,11 @@ function OrderSidePanel({ open, onClose, order }: OrderSidePanelProps) {
 
 function StatusBadge({ status }: { status: OrderStatus }) {
   const styles: Record<OrderStatus, string> = {
-    pending: "bg-amber-100 text-amber-700",
-    processing: "bg-blue-100 text-blue-700",
-    shipped: "bg-violet-100 text-violet-700",
-    delivered: "bg-emerald-100 text-emerald-700",
-    cancelled: "bg-rose-100 text-rose-700",
+    Pending: "bg-amber-100 text-amber-700",
+    Processing: "bg-blue-100 text-blue-700",
+    Shipped: "bg-violet-100 text-violet-700",
+    Delivered: "bg-emerald-100 text-emerald-700",
+    Cancelled: "bg-rose-100 text-rose-700",
   };
 
   return (
@@ -184,8 +173,7 @@ function StatusBadge({ status }: { status: OrderStatus }) {
 function PaymentBadge({ status }: { status: PaymentStatus }) {
   const styles: Record<PaymentStatus, string> = {
     paid: "bg-emerald-100 text-emerald-700",
-    unpaid: "bg-zinc-200 text-zinc-700",
-    refunded: "bg-orange-100 text-orange-700",
+    pending: "bg-zinc-200 text-zinc-700"
   };
 
   return (
@@ -235,81 +223,21 @@ active:scale-[0.96] active:bg-zinc-100
     </div>
   );
 }
-
-function OrdersTable() {
+type OrdersTableProps = {
+  rows: OrderRow[];
+  setRows: Dispatch<SetStateAction<OrderRow[]>>;
+};
+function OrdersTable({ rows, setRows }: OrdersTableProps) {
   const [open, setOpen] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const { storeID } = useAuth();
+  if (!storeID) {
+    return
+  }
 
-  const [rows, setRows] = useState<OrderRow[]>([
-    {
-      id: "1",
-      orderNumber: "#ORD-2026-00124",
-      customerEmail: "customer1@example.com",
-      totalAmount: 230,
-      date: "Jan 21, 2026 - 4:36 PM",
-      status: "pending",
-      paymentStatus: "paid",
-      shippingAddress: "Tripoli, Libya",
-      deliveryType: "Home delivery",
-      items: [
-        {
-          id: "1-1",
-          name: "Nike Air Max",
-          quantity: 2,
-          category: "Shoes",
-          attributes: ["Color: Black", "Size: 42"],
-        },
-      ],
-    },
-    {
-      id: "2",
-      orderNumber: "#ORD-2026-00125",
-      customerEmail: "customer2@example.com",
-      totalAmount: 120,
-      date: "Jan 22, 2026 - 10:15 AM",
-      status: "processing",
-      paymentStatus: "unpaid",
-      shippingAddress: "Benghazi, Libya",
-      deliveryType: "Store pickup",
-      items: [
-        {
-          id: "2-1",
-          name: "Cotton T-Shirt",
-          quantity: 1,
-          category: "Clothing",
-          attributes: ["Color: White", "Size: L"],
-        },
-        {
-          id: "2-2",
-          name: "Cap",
-          quantity: 1,
-          category: "Accessories",
-          attributes: ["Color: Black"],
-        },
-      ],
-    },
-    {
-      id: "3",
-      orderNumber: "#ORD-2026-00126",
-      customerEmail: "customer3@example.com",
-      totalAmount: 340,
-      date: "Jan 23, 2026 - 9:20 AM",
-      status: "shipped",
-      paymentStatus: "paid",
-      shippingAddress: "Misrata, Libya",
-      deliveryType: "Home delivery",
-      items: [
-        {
-          id: "3-1",
-          name: "Smart Watch",
-          quantity: 1,
-          category: "Electronics",
-          attributes: ["Color: Silver"],
-        },
-      ],
-    },
-  ]);
+  const { mutate } = useEditTraderOrder();
+
 
   const filteredRows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -317,27 +245,51 @@ function OrdersTable() {
 
     return rows.filter(
       (row) =>
-        row.orderNumber.toLowerCase().includes(q) ||
         row.customerEmail.toLowerCase().includes(q) ||
         row.shippingAddress.toLowerCase().includes(q)
     );
   }, [rows, search]);
 
-  const selectedOrder = rows.find((row) => row.id === selectedOrderId) ?? null;
+  const selectedOrder = rows.find((row) => row._id === selectedOrderId) ?? null;
 
   const updateOrderStatus = (id: string, newStatus: OrderStatus) => {
-    setRows((prev) =>
-      prev.map((row) => (row.id === id ? { ...row, status: newStatus } : row))
+
+    mutate(
+      {
+        storeId: storeID,
+        _id: id,
+        orderStatus: newStatus,
+      },
+      {
+        onSuccess: (data) => {
+
+          toast.success(data)
+          setRows((prev) =>
+            prev.map((row) => (row._id === id ? { ...row, orderStatus: newStatus } : row))
+          );
+        },
+
+        onError: (error: any) => {
+          if (error?.response?.status === 500) {
+            toast.error("Something went wrong");
+            return;
+          }
+
+          toast.error(error.response?.data)
+        },
+      }
     );
+
+
   };
 
   const cycleStatus = (id: string) => {
-    const flow: OrderStatus[] = ["pending", "processing", "shipped", "delivered", "cancelled"];
+    const flow: OrderStatus[] = ["Pending", "Processing", "Shipped", "Delivered", "Cancelled"];
 
     setRows((prev) =>
       prev.map((row) => {
-        if (row.id !== id) return row;
-        const currentIndex = flow.indexOf(row.status);
+        if (row._id !== id) return row;
+        const currentIndex = flow.indexOf(row.orderStatus);
         const nextStatus = flow[(currentIndex + 1) % flow.length];
         return { ...row, status: nextStatus };
       })
@@ -370,15 +322,15 @@ function OrdersTable() {
           <tbody>
             {filteredRows.map((row) => (
               <tr
-                key={row.id}
+                key={row._id}
                 className="rounded-xl text-sm text-zinc-800 hover:bg-zinc-50"
               >
                 <td className="py-2 font-semibold">{row.orderNumber}</td>
                 <td className="py-2">${row.totalAmount.toFixed(2)}</td>
-                <td className="py-2">{row.date}</td>
+                <td className="py-2">{row.orderDate}</td>
                 <td className="py-2">
-                  <button type="button" onClick={() => cycleStatus(row.id)}>
-                    <StatusBadge status={row.status} />
+                  <button type="button" onClick={() => cycleStatus(row._id)}>
+                    <StatusBadge status={row.orderStatus} />
                   </button>
                 </td>
                 <td className="py-2">
@@ -389,22 +341,22 @@ function OrdersTable() {
                   <div className="flex gap-2">
                     <button
                       type="button"
-                      onClick={() => openOrder(row.id)}
+                      onClick={() => openOrder(row._id)}
                       className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 transition hover:bg-zinc-50"
                     >
                       View
                     </button>
 
                     <select
-                      value={row.status}
-                      onChange={(e) => updateOrderStatus(row.id, e.target.value as OrderStatus)}
+                      value={row.orderStatus}
+                      onChange={(e) => updateOrderStatus(row._id, e.target.value as OrderStatus)}
                       className="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-xs outline-none"
                     >
-                      <option value="pending">pending</option>
-                      <option value="processing">processing</option>
-                      <option value="shipped">shipped</option>
-                      <option value="delivered">delivered</option>
-                      <option value="cancelled">cancelled</option>
+                      <option value="Pending">pending</option>
+                      <option value="Processing">processing</option>
+                      <option value="Shipped">shipped</option>
+                      <option value="Delivered">delivered</option>
+                      <option value="Cancelled">cancelled</option>
                     </select>
                   </div>
                 </td>
@@ -417,14 +369,14 @@ function OrdersTable() {
       <div className="mt-4 space-y-3 md:hidden">
         {filteredRows.map((row) => (
           <div
-            key={row.id}
+            key={row._id}
             className="rounded-xl border border-zinc-200 bg-zinc-50 p-3"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <button
                   type="button"
-                  onClick={() => openOrder(row.id)}
+                  onClick={() => openOrder(row._id)}
                   className="truncate text-sm font-semibold text-zinc-900"
                 >
                   {row.orderNumber}
@@ -432,7 +384,7 @@ function OrdersTable() {
                 <p className="mt-1 break-all text-xs text-zinc-500">{row.customerEmail}</p>
               </div>
 
-              <StatusBadge status={row.status} />
+              <StatusBadge status={row.orderStatus} />
             </div>
 
             <div className="mt-3 grid grid-cols-2 gap-3 text-xs text-zinc-600">
@@ -450,7 +402,7 @@ function OrdersTable() {
 
               <div className="col-span-2">
                 <div className="text-zinc-400">Date</div>
-                <div className="mt-1 text-zinc-900">{row.date}</div>
+                <div className="mt-1 text-zinc-900">{row.orderDate}</div>
               </div>
 
               <div className="col-span-2">
@@ -462,22 +414,22 @@ function OrdersTable() {
             <div className="mt-3 flex gap-2">
               <button
                 type="button"
-                onClick={() => openOrder(row.id)}
+                onClick={() => openOrder(row._id)}
                 className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900"
               >
                 View details
               </button>
 
               <select
-                value={row.status}
-                onChange={(e) => updateOrderStatus(row.id, e.target.value as OrderStatus)}
+                value={row.orderStatus}
+                onChange={(e) => updateOrderStatus(row._id, e.target.value as OrderStatus)}
                 className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs outline-none"
               >
-                <option value="pending">pending</option>
-                <option value="processing">processing</option>
-                <option value="shipped">shipped</option>
-                <option value="delivered">delivered</option>
-                <option value="cancelled">cancelled</option>
+                <option value="Pending">pending</option>
+                <option value="Processing">processing</option>
+                <option value="Shipped">shipped</option>
+                <option value="Delivered">delivered</option>
+                <option value="Cancelled">cancelled</option>
               </select>
             </div>
           </div>
@@ -490,74 +442,134 @@ function OrdersTable() {
 }
 
 function TopTabs() {
-  
+
   return (
     <div className="flex flex-col gap-3 border-b border-zinc-200 bg-[#f7f5f2] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-lg font-semibold text-zinc-900">Order Management</h1>
       </div>
 
-     
-      
+
+
     </div>
   );
 }
 
+
+
 function StatPill() {
+  const { mutate, isPending, data, error } = useGetTraderDaySells();
+  const { storeID } = useAuth();
+  useEffect(() => {
+    if (!storeID) return;
+
+    mutate({
+      storeId: storeID,
+    });
+  }, [storeID, mutate]);
+
+  if (isPending) {
+    return <div className="p-4">Loading DaySells...</div>;
+  }
+
+  if (error) {
+    return <div className="p-4">Something went wrong</div>;
+  }
   return (
     <div className="rounded-lg border border-zinc-200 bg-white px-4 py-3">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-6 text-sm text-zinc-600">
           <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">24</span>
-            <span>Total orders</span>
+            <span className="text-lg font-semibold text-zinc-900">
+              {data?.totalSales ?? 0}
+            </span>
+            <span>Total sales today</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">8</span>
-            <span className="text-emerald-600 text-xs font-medium">+33%</span>
-            <span>Delivered</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">5</span>
-            <span className="text-amber-600 text-xs font-medium">Pending</span>
-            <span>Need action</span>
+            <span className="text-lg font-semibold text-zinc-900">
+              {data?.ordersCount ?? 0}
+            </span>
+            <span>Paid orders today</span>
           </div>
         </div>
 
         <div className="text-sm text-zinc-600">
-          📦 Track and manage your recent orders
+          💰 Today&apos;s paid sales summary
         </div>
       </div>
     </div>
   );
 }
-
 export default function TraderHome() {
-  
+  const { storeID } = useAuth();
+
+  const [page, setPage] = useState(1);
+  const [rows, setRows] = useState<OrderRow[]>([]);
+
+  const { data, isLoading, isError, isFetching } = useGetTraderOrders(
+    storeID!,
+    page
+  );
+
+  useEffect(() => {
+    if (data?.data) {
+      setRows(data.data);
+    }
+  }, [data]);
+
+  const pageInfo = {
+    page: data?.page ?? 1,
+    totalPages: data?.totalPages ?? 1,
+    total: data?.total ?? 0,
+  };
+
+  if (isLoading) {
+    return <div className="p-4">Loading orders...</div>;
+  }
+
+  if (isError) {
+    return <div className="p-4">Something went wrong</div>;
+  }
 
   return (
     <div className="min-h-screen bg-[#f7f5f2]">
       <TopTabs />
       <div className="space-y-4 p-4">
         <StatPill />
-        <OrdersTable />
+
+        {isFetching && (
+          <p className="text-sm text-zinc-500">Updating orders...</p>
+        )}
+
+        <OrdersTable rows={rows} setRows={setRows} />
       </div>
-       <div className="mt-1 flex flex-col gap-4 border-t border-zinc-100 pt-1 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center justify-center gap-8 text-zinc-400 sm:flex-1">
-                    <button type="button" className="text-3xl transition-all duration-150
-hover:text-zinc-900 hover:scale-110
-active:scale-95
- rounded-md ">‹</button>
-                    <span className="text-sm text-zinc-700">1-4 of 4</span>
-                    <button type="button" className="text-3xl transition-all duration-150
-hover:text-zinc-900 hover:scale-110
-active:scale-95
- rounded-md">›</button>
-                </div>
-            </div>
-    
+
+      <div className="mt-1 flex flex-col gap-4 border-t border-zinc-100 pt-1 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center justify-center gap-8 text-zinc-400 sm:flex-1">
+          <button
+            type="button"
+            disabled={page <= 1}
+            onClick={() => setPage((old) => old - 1)}
+            className="rounded-md text-3xl transition-all duration-150 hover:scale-110 hover:text-zinc-900 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            ‹
+          </button>
+
+          <span className="text-sm text-zinc-700">
+            Page {pageInfo.page} of {pageInfo.totalPages}
+          </span>
+
+          <button
+            type="button"
+            disabled={pageInfo.page >= pageInfo.totalPages}
+            onClick={() => setPage((old) => old + 1)}
+            className="rounded-md text-3xl transition-all duration-150 hover:scale-110 hover:text-zinc-900 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            ›
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

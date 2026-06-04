@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import ProductFormModal from "./AddProduct";
+import { useAuth } from "../../../contexts/AuthProvider";
+import { useDeleteProduct } from "../hooks/useDeleteProduct";
+import { useEditProduct } from "../hooks/useEditProduct";
+import toast from "react-hot-toast";
+import { useGetCategory } from "../../shop/hooks/useGetCategory";
 import { CategoryFormModal } from "./AddCategory";
 
 type ProductStatus = "active" | "hidden";
@@ -9,16 +14,27 @@ type ProductAttribute = {
     value: string;
 };
 
-type ProductRow = {
+export type ProductRow = {
     _id: string;
+    storeId: string;
+
     name: string;
     price: number;
     description: string;
+
     imgs: string[];
+
     attributes: ProductAttribute[];
+
     stock: number;
     category: string;
+
     status: ProductStatus;
+
+    createdAt: string;
+    updatedAt: string;
+
+    __v: number;
 };
 
 function StatusBadge({ status }: { status: ProductStatus }) {
@@ -37,6 +53,11 @@ function StatusBadge({ status }: { status: ProductStatus }) {
 function TopTabs() {
     const [open, setOpen] = useState(false); // for add prod model
     const [openCategory, setOpenCategory] = useState(false); // for add Category model
+    const { storeID } = useAuth();
+    if (!storeID) {
+        return
+    }
+    const { data, isLoading } = useGetCategory(storeID || "");
 
     return (
         <div className="flex flex-col gap-3 border-b border-zinc-200 bg-[#f7f5f2] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -48,25 +69,25 @@ function TopTabs() {
                 <button
                     onClick={() => setOpen(true)}
                     type="button"
-                    className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-900 shadow-sm transition-all duration-150 hover:bg-zinc-50 hover:border-zinc-400 hover:shadow active:scale-[0.96] active:bg-zinc-100"
+                    className="cursor-pointer rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-900 shadow-sm transition-all duration-150 hover:bg-zinc-50 hover:border-zinc-400 hover:shadow active:scale-[0.96] active:bg-zinc-100"
                 >
                     + Add New Product
                 </button>
                 <button
                     onClick={() => setOpenCategory(true)}
                     type="button"
-                    className="rounded-lg border border-purple-300 bg-purple-50 px-3 py-2 text-sm font-medium text-purple-700 shadow-sm transition-all duration-150 hover:bg-purple-100 hover:border-purple-400 hover:shadow active:scale-[0.96] active:bg-purple-200"
+                    className="cursor-pointer rounded-lg border border-purple-300 bg-purple-50 px-3 py-2 text-sm font-medium text-purple-700 shadow-sm transition-all duration-150 hover:bg-purple-100 hover:border-purple-400 hover:shadow active:scale-[0.96] active:bg-purple-200"
                 >
                     Categorys
                 </button>
             </div>
 
             {open && <ProductFormModal open={open} setOpen={setOpen} />}
-            {openCategory && <CategoryFormModal
+            {openCategory && !isLoading && <CategoryFormModal
                 open={openCategory}
                 setOpen={setOpenCategory}
-                id="123"
-                initialCategories={["Shoes", "Clothing"]}
+                id={storeID}
+                initialCategories={data}
             />}
         </div>
     );
@@ -121,7 +142,15 @@ function SearchAndFilters({
     category: string;
     onCategoryChange: (value: string) => void;
 }) {
-    const categories = ["All", "Shoes", "Clothing", "Electronics", "Accessories"];
+
+     const { storeID } = useAuth();
+    if (!storeID) {
+        return
+    }
+    const { data, isLoading } = useGetCategory(storeID || "");
+
+    const categories = ["All", ...(data || [])];
+
 
     return (
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -276,13 +305,7 @@ function ProductSidePanel({
                     )}
 
                     <div className="mt-8 grid grid-cols-2 gap-3">
-                        <button
-                            type="button"
-                            onClick={() => onToggleStatus(product._id, product.status === "active" ? "hidden" : "active")}
-                            className="rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm font-medium text-zinc-900 transition hover:bg-zinc-50"
-                        >
-                            {product.status === "active" ? "Hide product" : "Make active"}
-                        </button>
+                    
 
                         <button
                             type="button"
@@ -310,6 +333,11 @@ function EditProductModal({
     onSave: (updated: ProductRow) => void;
 }) {
     const [form, setForm] = useState<ProductRow | null>(product);
+    const { storeID } = useAuth();
+    if (!storeID) {
+        return
+    }
+    const { data, isLoading } = useGetCategory(storeID || "");
 
     useEffect(() => {
         if (product) {
@@ -357,6 +385,7 @@ function EditProductModal({
 
     const handleSave = () => {
         if (!form) return;
+
         onSave({
             ...form,
             price: Number(form.price),
@@ -380,7 +409,7 @@ function EditProductModal({
                 <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-zinc-200 bg-white p-5 shadow-2xl sm:p-6">
                     <div className="mb-5 flex items-center justify-between">
                         <h2 className="text-xl font-bold text-zinc-900">Edit product</h2>
-                        <button type="button" onClick={onClose} className="rounded-lg p-2 text-xl text-zinc-500 hover:bg-zinc-100">
+                        <button type="button" onClick={onClose} className="cursor-pointer rounded-lg p-2 text-xl text-zinc-500 hover:bg-zinc-100">
                             ×
                         </button>
                     </div>
@@ -417,11 +446,17 @@ function EditProductModal({
 
                         <div>
                             <label className="mb-2 block text-sm font-medium text-zinc-700">Category</label>
-                            <input
+                            <select
                                 value={form.category}
                                 onChange={(e) => setForm((prev) => (prev ? { ...prev, category: e.target.value } : prev))}
                                 className="w-full rounded-xl border border-zinc-300 px-4 py-3 text-sm outline-none"
-                            />
+                            >
+                                {data.map((item:any) => (
+                                    <option key={item} value={item}>
+                                        {item}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
 
                         <div>
@@ -484,7 +519,7 @@ function EditProductModal({
                                         <button
                                             type="button"
                                             onClick={() => removeImage(index)}
-                                            className="absolute right-1 top-1 bg-black/60 text-white text-xs px-2 rounded"
+                                            className="cursor-pointer absolute right-1 top-1 bg-black/60 text-white text-xs px-2 rounded"
                                         >
                                             ✕
                                         </button>
@@ -496,7 +531,7 @@ function EditProductModal({
                         <div className="sm:col-span-2">
                             <div className="mb-2 flex items-center justify-between">
                                 <label className="block text-sm font-medium text-zinc-700">Attributes</label>
-                                <button type="button" onClick={addAttribute} className="text-sm font-medium text-indigo-600">
+                                <button type="button" onClick={addAttribute} className="cursor-pointer text-sm font-medium text-indigo-600">
                                     + Add attribute
                                 </button>
                             </div>
@@ -518,7 +553,7 @@ function EditProductModal({
                                         <button
                                             type="button"
                                             onClick={() => removeAttribute(index)}
-                                            className="rounded-xl border border-rose-200 bg-rose-50 px-3 text-sm text-rose-700"
+                                            className=" cursor-pointer rounded-xl border border-rose-200 bg-rose-50 px-3 text-sm text-rose-700"
                                         >
                                             Delete
                                         </button>
@@ -532,14 +567,14 @@ function EditProductModal({
                         <button
                             type="button"
                             onClick={onClose}
-                            className="rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm font-medium text-zinc-900"
+                            className="cursor-pointer rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm font-medium text-zinc-900"
                         >
                             Cancel
                         </button>
                         <button
                             type="button"
                             onClick={handleSave}
-                            className="rounded-xl bg-indigo-600 px-4 py-3 text-sm font-medium text-white hover:bg-indigo-700"
+                            className="cursor-pointer rounded-xl bg-indigo-600 px-4 py-3 text-sm font-medium text-white hover:bg-indigo-700"
                         >
                             Save changes
                         </button>
@@ -557,6 +592,9 @@ function ProductsTable({ products, setProducts }: { products: ProductRow[]; setP
     const [search, setSearch] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("All");
     const [page, setPage] = useState(1);
+    const { storeID } = useAuth();
+    const { mutate } = useEditProduct();
+    const deleteMutation = useDeleteProduct();
 
     const filteredRows = useMemo(() => {
         const q = search.trim().toLowerCase();
@@ -575,14 +613,8 @@ function ProductsTable({ products, setProducts }: { products: ProductRow[]; setP
     }, [products, search, selectedCategory]);
 
     const selectedProduct = products.find((row) => row._id === selectedProductId) ?? null;
-    const pageSize = 4;
-    const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
-    const safePage = Math.min(page, totalPages);
-    const paginatedRows = filteredRows.slice((safePage - 1) * pageSize, safePage * pageSize);
-
-    useEffect(() => {
-        if (page > totalPages) setPage(totalPages);
-    }, [page, totalPages]);
+  
+   
 
     const openProduct = (_id: string) => {
         setSelectedProductId(_id);
@@ -599,11 +631,57 @@ function ProductsTable({ products, setProducts }: { products: ProductRow[]; setP
         setProducts((prev) => prev.map((row) => (row._id === _id ? { ...row, status: nextStatus } : row)));
     };
 
-    const saveProduct = (updated: ProductRow) => {
-        setProducts((prev) => prev.map((row) => (row._id === updated._id ? updated : row)));
+    const saveProduct = (product: ProductRow) => {
+        if (!storeID) return;
+        mutate({
+            id: storeID,    // shop id
+            _id: product._id,   // product id
+            name: product.name,
+            price: product.price,
+            description: product.description,
+            imgs: product.imgs,
+            attributes: product.attributes,
+            stock: product.stock,
+            category: product.category,
+            statuss: product.status,
+        },{
+      onSuccess: (data) => {
+        toast.success(data);
+      },
+
+      onError: (error: any) => {
+        if (error?.response?.status === 500) {
+          toast.error("Something went wrong");
+          return;
+        }
+        toast.error(
+          error?.response?.data || "Something went wrong"
+        );
+      },
+    })
+        setProducts((prev) => prev.map((row) => (row._id === product._id ? product : row)));
     };
 
     const deleteProduct = (_id: string) => {
+
+        if (!storeID) return;
+        console.log(_id)
+        deleteMutation.mutate({
+            id: storeID,
+            _id: _id,
+        },{
+      onSuccess: (data) => {
+        toast.success(data);
+         
+      },
+
+      onError: (error: any) => {
+        toast.error(
+          error?.response?.data || "Something went wrong"
+        );
+      },
+    });
+
         setProducts((prev) => prev.filter((row) => row._id !== _id));
         if (selectedProductId === _id) {
             setOpen(false);
@@ -642,7 +720,7 @@ function ProductsTable({ products, setProducts }: { products: ProductRow[]; setP
                         </thead>
 
                         <tbody>
-                            {paginatedRows.map((row) => (
+                            {filteredRows.map((row) => (
                                 <tr key={row._id} className="text-sm text-zinc-800 hover:bg-zinc-50">
                                     <td className="py-2">
                                         <div className="flex items-center gap-3">
@@ -670,21 +748,21 @@ function ProductsTable({ products, setProducts }: { products: ProductRow[]; setP
                                             <button
                                                 type="button"
                                                 onClick={() => openProduct(row._id)}
-                                                className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 transition hover:bg-zinc-50"
+                                                className="cursor-pointer rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 transition hover:bg-zinc-50"
                                             >
                                                 View
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => openEdit(row._id)}
-                                                className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 transition hover:bg-zinc-50"
+                                                className="cursor-pointer rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 transition hover:bg-zinc-50"
                                             >
                                                 Edit
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => deleteProduct(row._id)}
-                                                className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-100"
+                                                className="cursor-pointer rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-100"
                                             >
                                                 Delete
                                             </button>
@@ -697,7 +775,7 @@ function ProductsTable({ products, setProducts }: { products: ProductRow[]; setP
                 </div>
 
                 <div className="mt-4 space-y-3 md:hidden">
-                    {paginatedRows.map((row) => (
+                    {filteredRows.map((row) => (
                         <div key={row._id} className="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
                             <div className="flex items-start gap-3">
                                 <img
@@ -726,7 +804,7 @@ function ProductsTable({ products, setProducts }: { products: ProductRow[]; setP
                                 <button
                                     type="button"
                                     onClick={() => openProduct(row._id)}
-                                    className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900"
+                                    className="cursor-pointer flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900"
                                 >
                                     View details
                                 </button>
@@ -734,7 +812,7 @@ function ProductsTable({ products, setProducts }: { products: ProductRow[]; setP
                                 <button
                                     type="button"
                                     onClick={() => openEdit(row._id)}
-                                    className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900"
+                                    className="cursor-pointer flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900"
                                 >
                                     Edit
                                 </button>
@@ -744,27 +822,7 @@ function ProductsTable({ products, setProducts }: { products: ProductRow[]; setP
                 </div>
             </div>
 
-            <div className="mt-2 flex flex-col gap-4 border-t border-zinc-100 pt-2 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center justify-center gap-8 text-zinc-400 sm:flex-1">
-                    <button
-                        type="button"
-                        onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                        className="rounded-md text-3xl transition-all duration-150 hover:scale-110 hover:text-zinc-900 active:scale-95"
-                    >
-                        ‹
-                    </button>
-                    <span className="text-sm text-zinc-700">
-                        {filteredRows.length === 0 ? 0 : (safePage - 1) * pageSize + 1}-{Math.min(safePage * pageSize, filteredRows.length)} of {filteredRows.length}
-                    </span>
-                    <button
-                        type="button"
-                        onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-                        className="rounded-md text-3xl transition-all duration-150 hover:scale-110 hover:text-zinc-900 active:scale-95"
-                    >
-                        ›
-                    </button>
-                </div>
-            </div>
+
 
             <ProductSidePanel
                 open={open}
@@ -783,72 +841,21 @@ function ProductsTable({ products, setProducts }: { products: ProductRow[]; setP
         </>
     );
 }
+interface Props {
+    data: ProductRow[];
+}
 
-export default function ProductManagementPage() {
-    const [products, setProducts] = useState<ProductRow[]>([
-        {
-            _id: "1",
-            name: "Nike Air Max",
-            price: 230,
-            description: "Comfortable daily sneakers with premium finish.",
-            imgs: [
-                "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80",
-                "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=800&q=80",
-            ],
-            attributes: [
-                { name: "Color", value: "Black" },
-                { name: "Size", value: "42" },
-            ],
-            stock: 14,
-            category: "Shoes",
-            status: "active",
-        },
-        {
-            _id: "2",
-            name: "Cotton T-Shirt",
-            price: 45,
-            description: "Soft cotton t-shirt for everyday wear.",
-            imgs: ["https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80"],
-            attributes: [
-                { name: "Color", value: "White" },
-                { name: "Size", value: "L" },
-            ],
-            stock: 30,
-            category: "Clothing",
-            status: "active",
-        },
-        {
-            _id: "3",
-            name: "Smart Watch",
-            price: 340,
-            description: "Smart watch with elegant design and strong battery.",
-            imgs: ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80"],
-            attributes: [
-                { name: "Color", value: "Silver" },
-                { name: "Warranty", value: "1 year" },
-            ],
-            stock: 8,
-            category: "Electronics",
-            status: "hidden",
-        },
-        {
-            _id: "4",
-            name: "Classic Cap",
-            price: 25,
-            description: "Minimal cap with adjustable strap.",
-            imgs: ["https://images.unsplash.com/photo-1521369909029-2afed882baee?auto=format&fit=crop&w=800&q=80"],
-            attributes: [
-                { name: "Color", value: "Black" },
-                { name: "Material", value: "Cotton" },
-            ],
-            stock: 22,
-            category: "Accessories",
-            status: "active",
-        },
-    ]);
+export default function ProductManagementPage({ data }: Props) {
+
+    const [products, setProducts] = useState<ProductRow[]>([])
+
+    useEffect(() => {
+        setProducts(data);
+    }, [data]);
+
 
     return (
-        <div className="min-h-screen bg-[#f7f5f2]">
+        <div className="h-auto bg-[#f7f5f2]">
             <TopTabs />
             <div className="space-y-4 p-4">
                 <StatPill products={products} />

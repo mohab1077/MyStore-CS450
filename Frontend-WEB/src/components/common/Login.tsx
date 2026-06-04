@@ -1,5 +1,11 @@
 import { useState } from "react";
 
+import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import { useLogin } from "../../features/users/hooks/useLogin";
+import { useAuth } from "../../contexts/AuthProvider";
+
+
 function LinktreeLogo() {
   return (
     <div className="flex items-center gap-2 text-black">
@@ -102,11 +108,10 @@ function ActionButton({
     <button
       onClick={onClick}
       disabled={loading}
-      className={`h-14 w-full rounded-xl text-lg font-semibold transition ${
-        loading
+      className={`h-14 w-full rounded-xl text-lg font-semibold transition ${loading
           ? "cursor-not-allowed bg-[#cfcfc7] text-zinc-500 opacity-80"
           : "bg-[#d9d9d2] text-zinc-700 hover:bg-[#cfcfc7]"
-      }`}
+        }`}
     >
       {loading ? "Loading..." : label}
     </button>
@@ -180,20 +185,42 @@ function RightShowcase() {
   );
 }
 
-export function LoginComponent() {
-  const [loading, setLoading] = useState(false);
+type loginComponentProps = {
+  setMode: React.Dispatch<
+    React.SetStateAction<"login" | "signup">
+  >;
+};
+
+export function LoginComponent({
+  setMode
+}: loginComponentProps) {
+  //const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const { mutate, isPending, error } = useLogin();
+  const { login } = useAuth()
+  const navigate = useNavigate();
 
   const handleLogin = async () => {
-    try {
-      setLoading(true);
+    mutate(
+      {
+        email: email,
+        password: password,
+      },
+      {
+        onSuccess: (data:any) => {
+          login(data.msg)
+          navigate("/user");
 
-      // هنا تربط request الباك اند
-      await new Promise((res) => setTimeout(res, 2000));
-    } finally {
-      setLoading(false);
-    }
+        },
+        onError: (error: any) => {
+          console.log(error?.response?.data)
+          toast.error(
+            error?.response?.data.msg || "Something went wrong"
+          );
+        },
+      }
+    );
   };
 
   return (
@@ -225,7 +252,7 @@ export function LoginComponent() {
               onChange={(e) => setPassword(e.target.value)}
             />
 
-            <ActionButton loading={loading} onClick={handleLogin} label="Continue" />
+            <ActionButton loading={isPending} onClick={handleLogin} label="Continue" />
           </div>
 
           <p className="mt-10 text-center text-base leading-7 text-zinc-600">
@@ -234,7 +261,15 @@ export function LoginComponent() {
           </p>
 
           <p className="mt-10 text-center text-lg text-zinc-700">
-            Don&apos;t have an account? <span className="font-semibold text-indigo-600">Sign up</span>
+            Don&apos;t have an account?{" "}
+
+            <button
+              type="button"
+              onClick={() => setMode("signup")}
+              className="font-semibold text-indigo-600 cursor-pointer"
+            >
+              Sign up
+            </button>
           </p>
         </div>
       </div>

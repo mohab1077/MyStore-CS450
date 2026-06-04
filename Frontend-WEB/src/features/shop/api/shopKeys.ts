@@ -16,4 +16,14 @@ export const shopKeys = {
 
   search: (q: string) =>
     [...shopKeys.all, "search", q] as const,
+
+};
+
+export const paymentKeys = {
+  all: ["payments"] as const,
+
+  trader: () => [...paymentKeys.all, "trader"] as const,
+
+  traderList: (storeId: string) =>
+    [...paymentKeys.trader(), storeId] as const,
 };

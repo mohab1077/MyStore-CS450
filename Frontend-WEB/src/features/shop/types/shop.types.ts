@@ -69,3 +69,7 @@ export type UpdateBillsInput = {
   _id: string;
   amount: number;
 };
+
+export type GetPaymentsInput = {
+  storeId: string;
+};

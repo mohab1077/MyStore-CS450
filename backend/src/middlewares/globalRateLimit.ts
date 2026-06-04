@@ -3,7 +3,7 @@ const rateLimit = (erl as any).rateLimit ?? (erl as any).default;
 
 export const perSecondLimiter = rateLimit({
   windowMs: 1000,
-  max: 5,
+  max: 15,
   standardHeaders: true,
   legacyHeaders: false,
   message: { status: 429, msg: "Too many requests per second." }

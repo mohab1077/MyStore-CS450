@@ -1,7 +1,7 @@
 import express from "express"
 import asyncHandler from "../Errors/asyncHandler";
 import trederMiddleware from "../middlewares/trederMiddleware";
-import { acceptDomain, CreateShop, domainreq, domains, editcategory, editShop, findShop, getAllsearchshop, getbills, getcategory, getsearchshop, getshopinfo, payment, rejectDomain, shopstatus, showbal, showshops, showshopsall, upbills } from "../service/shopService";
+import { acceptDomain, CreateShop, domainreq, domains, editcategory, editShop, findShop, getAllsearchshop, getbills, getcategory, getpayment, getsearchshop, getshopinfo, payment, rejectDomain, shopstatus, showbal, showshops, showshopsall, upbills } from "../service/shopService";
 import adminMiddleware from "../middlewares/adminMiddleware";
 
 
@@ -24,7 +24,7 @@ router.post("/findShop",trederMiddleware, asyncHandler (async(req:any , res)=>{ 
 
 router.get("/",trederMiddleware, asyncHandler (async(req:any , res)=>{ //tested
   const myuser = req?.user?._id 
-  const{id} = req.body
+  const{id} = req.query
   const {status , msg} = await getshopinfo({id,myuser})
   return res.status(status).json(msg)
 }))
@@ -44,7 +44,7 @@ router.get("/myshops",trederMiddleware, asyncHandler (async(req:any , res)=>{ //
 // crud category to my shop
 router.get("/category",trederMiddleware, asyncHandler (async(req:any , res)=>{ // tested
   const myuser = req?.user?._id
-  const {id} = req.body
+  const {id} = req.query
   const {status , msg} = await getcategory({id,myuser})
   return res.status(status).json(msg)
 }))
@@ -99,6 +99,12 @@ router.put("/payments",trederMiddleware, asyncHandler (async(req:any , res)=>{ /
   return res.status(status).json(msg)
 }))
 
+router.get("/payments",trederMiddleware, asyncHandler (async(req:any , res)=>{ //tested
+  const myuser = req?.user?._id
+  const {storeId} = req.query
+  const {status , msg} = await getpayment({myuser,storeId})
+  return res.status(status).json(msg)
+}))
 // 
 
 router.get("/showshops",adminMiddleware, asyncHandler (async(req:any , res)=>{  //tested

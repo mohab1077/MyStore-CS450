@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { useCreateShop } from "../hooks/useCreateShop";
+import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import { useQueryClient } from "@tanstack/react-query";
 
 
 
@@ -43,69 +47,92 @@ function EditCard(props: {
   onSave: () => void;
 }) {
   const { form, setForm, onSave } = props;
-  const [loading, setLoading] = useState(false);
+  const { mutate, isPending } = useCreateShop();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const handleSave = async () => {
-    try {
-      setLoading(true);
-      await new Promise((resolve) => setTimeout(resolve, 700));
-      onSave();
-    } finally {
-      setLoading(false);
-    }
+
+    mutate({
+      websiteId: form.ShopId,
+      ShopName: form.ShopName,
+      shopNumber: form.shopNumber,
+    }, {
+      onSuccess: async (data) => {
+        toast.success(data);
+        await queryClient.invalidateQueries({ queryKey: ["my-shops"] });
+        await queryClient.refetchQueries({ queryKey: ["my-shops"] });
+        navigate("/choose", { replace: true });
+
+      },
+
+      onError: (error: any) => {
+        toast.error(
+          error?.response?.data || "Something went wrong"
+        );
+      },
+    });
+    onSave();
   };
 
- 
+
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm  ">
-      <div className="mb-4 flex items-center justify-between">
-        
-          <h2 className="text-lg font-semibold text-zinc-900">Create Store </h2>
-           <button
-          type="button"
-          disabled={loading}
-          onClick={handleSave}
-          className={` rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
-            loading
-              ? "cursor-not-allowed bg-zinc-300 text-zinc-500"
-              : "bg-zinc-900 text-white hover:bg-zinc-800"
-          }`}
-        >
-          {loading ? "Saving..." : "Save Changes"}
-        </button>
-         
-        
-        
-      </div>
+    <div className="min-h-screen  bg-[#f5f7fb]">
+      <div className="mx-auto flex min-h-screen max-w-3xl items-center justify-center">
+        <div className="w-full rounded-3xl border border-zinc-200 bg-white p-8 shadow-sm">
 
-      <div className="space-y-3">
-        <InputField
-          label="Shop Name"
-          value={form.ShopName}
-          onChange={(value) => setForm((prev) => ({ ...prev, ShopName: value }))}
-          placeholder="Enter shop name"
-        />
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold text-zinc-900">
+              Create Store
+            </h2>
+            <p className="mt-2 text-sm text-zinc-500">
+              Fill in your store information to create a new shop.
+            </p>
+          </div>
 
-       
-        <div className="space-y-3">
-          <InputField
-            label="Shop Number"
-            value={form.shopNumber}
-            onChange={(value) => setForm((prev) => ({ ...prev, shopNumber: value }))}
-            placeholder="Enter shop number"
-          />
+          <div className="space-y-5">
+            <InputField
+              label="Shop Name"
+              value={form.ShopName}
+              onChange={(value) =>
+                setForm((prev) => ({ ...prev, ShopName: value }))
+              }
+              placeholder="Enter shop name"
+            />
+
+            <InputField
+              label="Shop Number"
+              value={form.shopNumber}
+              onChange={(value) =>
+                setForm((prev) => ({ ...prev, shopNumber: value }))
+              }
+              placeholder="Enter shop number"
+            />
+
+            <InputField
+              label="Shop Id"
+              value={form.ShopId}
+              onChange={(value) =>
+                setForm((prev) => ({ ...prev, ShopId: value }))
+              }
+              placeholder="Enter shop Id"
+            />
+          </div>
+
+          <div className="mt-8 flex justify-end">
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={handleSave}
+              className={`rounded-xl px-5 py-3 text-sm font-semibold transition ${isPending
+                  ? "cursor-not-allowed bg-zinc-300 text-zinc-500"
+                  : "bg-zinc-900 text-white hover:bg-zinc-800"
+                }`}
+            >
+              {isPending ? "Creating..." : "Create New Shop"}
+            </button>
+          </div>
         </div>
-
-        
-         <div className="space-y-3">
-          <InputField
-            label="Shop Id"
-            value={form.shopNumber}
-            onChange={(value) => setForm((prev) => ({ ...prev, shopId: value }))}
-            placeholder="Enter shop Id"
-          />
-        </div>
-       
       </div>
     </div>
   );
@@ -113,25 +140,27 @@ function EditCard(props: {
 
 export default function CreateShop() {
   const [storeData, setStoreData] = useState<StoreForm>({
-    ShopName: "My Luxury Store",
-    shopNumber: "ST-2048",
-   ShopId:"moae383"
+    ShopName: "",
+    shopNumber: "",
+    ShopId: ""
   });
 
   const [form, setForm] = useState<StoreForm>(storeData);
 
+
   const handleSave = () => {
     setStoreData(form);
     console.log("UPDATE PAYLOAD:", form);
+
+
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f5f2]">
-     
-      
-        
-        <EditCard form={form} setForm={setForm} onSave={handleSave} />
-      
-    </div>
+    <EditCard
+      form={form}
+      setForm={setForm}
+      onSave={handleSave}
+    />
+
   );
 }

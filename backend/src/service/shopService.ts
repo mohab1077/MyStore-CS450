@@ -259,6 +259,21 @@ export const payment = async ({ myuser, storeId, payments }: Ipayment) => {
     return ({ status: 200, msg: "payemnts has been updated" });
 }
 
+export const getpayment = async ({ myuser, storeId }: any) => {
+    const find = await shopModel.findById(storeId);
+    if (!find) {
+        return ({ status: 400, msg: " shop not found." });
+    }
+    if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    if(find.Status == 'banned'){
+         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    }
+    
+    return ({ status: 200, msg: find.activePayments });
+}
+
 interface Ishowalls {
     myuser: any, page: number
 }

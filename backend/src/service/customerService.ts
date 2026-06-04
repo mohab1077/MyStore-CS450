@@ -55,10 +55,10 @@ export const getcsmOrders = async ({ storeId, myuser, _id, page }: Igetorder) =>
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    const findorders = await orderModel.find({ customerId: _id, storeId }).sort({ createdAt: -1 })
+    const findorders = await orderModel.find({ customerId: _id, storeId ,paymentStatus:"paid" }).sort({ createdAt: -1 })
         .skip(skip)
         .limit(LIMIT);
-    const total = await orderModel.countDocuments({ customerId: _id, storeId });
+    const total = await orderModel.countDocuments({ customerId: _id, storeId ,paymentStatus:"paid" });
     return ({
         status: 200, msg: {
             data: findorders,

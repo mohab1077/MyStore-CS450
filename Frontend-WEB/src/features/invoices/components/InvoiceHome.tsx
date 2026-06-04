@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { useAuth } from "../../../contexts/AuthProvider";
+import { useGetTraderInvoices } from "../hooks/useGetTraderInvoices";
 
 type InvoiceRow = {
   _id: string;
@@ -13,11 +15,19 @@ type BalanceSummary = {
   totalInvoices: number;
 };
 
+type PageInfo = {
+  page: number;
+  totalPages: number;
+  totalItems?: number;
+};
+
 function TopTabs() {
   return (
     <div className="flex flex-col gap-3 border-b border-zinc-200 bg-[#f7f5f2] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-lg font-semibold text-zinc-900">Invoices & Balance</h1>
+        <h1 className="text-lg font-semibold text-zinc-900">
+          Invoices & Balance
+        </h1>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -32,33 +42,52 @@ function TopTabs() {
   );
 }
 
-function StatPill({ balance, invoices }: { balance: BalanceSummary; invoices: InvoiceRow[] }) {
+function StatPill({
+  balance,
+  invoices,
+}: {
+  balance: BalanceSummary;
+  invoices: InvoiceRow[];
+}) {
   return (
     <div className="rounded-lg border border-zinc-200 bg-white px-4 py-3">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-6 text-sm text-zinc-600">
           <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">${balance.availableBalance.toFixed(2)}</span>
+            <span className="text-lg font-semibold text-zinc-900">
+              ${balance.availableBalance.toFixed(2)}
+            </span>
             <span>Available balance</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">${balance.pendingBalance.toFixed(2)}</span>
+            <span className="text-lg font-semibold text-zinc-900">
+              ${balance.pendingBalance.toFixed(2)}
+            </span>
             <span>Pending balance</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">{balance.totalInvoices}</span>
+            <span className="text-lg font-semibold text-zinc-900">
+              {balance.totalInvoices}
+            </span>
             <span>Total invoices</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">${invoices.reduce((sum, item) => sum + item.amountPaid, 0).toFixed(2)}</span>
-            <span>Total paid</span>
+            <span className="text-lg font-semibold text-zinc-900">
+              $
+              {invoices
+                .reduce((sum, item) => sum + item.amountPaid, 0)
+                .toFixed(2)}
+            </span>
+            <span>Total paid in this page</span>
           </div>
         </div>
 
-        <div className="text-sm text-zinc-600">💰 Review paid invoices and current trader balance</div>
+        <div className="text-sm text-zinc-600">
+          💰 Review paid invoices and current trader balance
+        </div>
       </div>
     </div>
   );
@@ -144,10 +173,14 @@ function InvoiceSidePanel({
 
           <div className="grid gap-y-4 text-sm text-zinc-700 sm:grid-cols-[140px_1fr] sm:gap-y-5 sm:text-[15px]">
             <span className="text-zinc-500">Invoice number</span>
-            <span className="font-medium text-zinc-900">{invoice.invoiceNumber}</span>
+            <span className="font-medium text-zinc-900">
+              {invoice.invoiceNumber}
+            </span>
 
             <span className="text-zinc-500">Amount paid</span>
-            <span className="font-medium text-zinc-900">${invoice.amountPaid.toFixed(2)}</span>
+            <span className="font-medium text-zinc-900">
+              ${invoice.amountPaid.toFixed(2)}
+            </span>
 
             <span className="text-zinc-500">Date</span>
             <span className="font-medium text-zinc-900">{invoice.date}</span>
@@ -156,7 +189,8 @@ function InvoiceSidePanel({
           <div className="mt-8 rounded-2xl border border-zinc-200 bg-white p-4">
             <div className="text-sm text-zinc-500">Summary</div>
             <div className="mt-2 text-base text-zinc-800">
-              This invoice has been successfully paid and added to your trader balance records.
+              This invoice has been successfully paid and added to your trader
+              balance records.
             </div>
           </div>
         </div>
@@ -165,22 +199,39 @@ function InvoiceSidePanel({
   );
 }
 
-function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
+function InvoicesTable({
+  invoices,
+  page,
+  pageInfo,
+  onPageChange,
+}: {
+  invoices: InvoiceRow[];
+  page: number;
+  pageInfo?: PageInfo;
+  onPageChange: (page: number) => void;
+}) {
   const [open, setOpen] = useState(false);
-  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(null);
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(
+    null
+  );
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
 
   const filteredRows = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return invoices.filter((row) => q.length === 0 || row.invoiceNumber.toLowerCase().includes(q));
+
+    return invoices.filter((row) => {
+      return (
+        q.length === 0 || row.invoiceNumber.toLowerCase().includes(q)
+      );
+    });
   }, [invoices, search]);
 
-  const pageSize = 6;
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
-  const safePage = Math.min(page, totalPages);
-  const paginatedRows = filteredRows.slice((safePage - 1) * pageSize, safePage * pageSize);
-  const selectedInvoice = invoices.find((row) => row._id === selectedInvoiceId) ?? null;
+  const selectedInvoice =
+    invoices.find((row) => row._id === selectedInvoiceId) ?? null;
+
+  const totalPages = pageInfo?.totalPages ?? 1;
+  const currentPage = pageInfo?.page ?? page;
+  const totalItems = pageInfo?.totalItems ?? filteredRows.length;
 
   const openInvoice = (_id: string) => {
     setSelectedInvoiceId(_id);
@@ -190,13 +241,7 @@ function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
   return (
     <>
       <div className="rounded-2xl border border-zinc-200 bg-white p-3 shadow-sm sm:p-4">
-        <SearchAndFilters
-          search={search}
-          onSearchChange={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
-        />
+        <SearchAndFilters search={search} onSearchChange={setSearch} />
 
         <div className="mt-5 hidden overflow-x-auto md:block">
           <table className="w-full min-w-[760px] border-separate border-spacing-y-2 text-left">
@@ -211,67 +256,94 @@ function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
             </thead>
 
             <tbody>
-              {paginatedRows.map((row) => (
-                <tr key={row._id} className="text-sm text-zinc-800 hover:bg-zinc-50">
-                  <td className="py-2 font-semibold">{row.invoiceNumber}</td>
-                  <td className="py-2">${row.amountPaid.toFixed(2)}</td>
-                  <td className="py-2">{row.date}</td>
-                  <td className="py-2">
-                    <span className="inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
-                      paid
-                    </span>
-                  </td>
-                  <td className="py-2">
-                    <button
-                      type="button"
-                      onClick={() => openInvoice(row._id)}
-                      className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 transition hover:bg-zinc-50"
-                    >
-                      View
-                    </button>
+              {filteredRows.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="py-6 text-center text-sm text-zinc-500"
+                  >
+                    No invoices found
                   </td>
                 </tr>
-              ))}
+              ) : (
+                filteredRows.map((row) => (
+                  <tr
+                    key={row._id}
+                    className="text-sm text-zinc-800 hover:bg-zinc-50"
+                  >
+                    <td className="py-2 font-semibold">
+                      {row.invoiceNumber}
+                    </td>
+                    <td className="py-2">${row.amountPaid.toFixed(2)}</td>
+                    <td className="py-2">{row.date}</td>
+                    <td className="py-2">
+                      <span className="inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
+                        paid
+                      </span>
+                    </td>
+                    <td className="py-2">
+                      <button
+                        type="button"
+                        onClick={() => openInvoice(row._id)}
+                        className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 transition hover:bg-zinc-50"
+                      >
+                        View
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
 
         <div className="mt-4 space-y-3 md:hidden">
-          {paginatedRows.map((row) => (
-            <div key={row._id} className="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
+          {filteredRows.length === 0 ? (
+            <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-center text-sm text-zinc-500">
+              No invoices found
+            </div>
+          ) : (
+            filteredRows.map((row) => (
+              <div
+                key={row._id}
+                className="rounded-xl border border-zinc-200 bg-zinc-50 p-3"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <button
+                      type="button"
+                      onClick={() => openInvoice(row._id)}
+                      className="truncate text-left text-sm font-semibold text-zinc-900"
+                    >
+                      {row.invoiceNumber}
+                    </button>
+                    <p className="mt-1 text-xs text-zinc-500">{row.date}</p>
+                  </div>
+
+                  <span className="inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
+                    paid
+                  </span>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between">
+                  <span className="text-xs text-zinc-500">Amount</span>
+                  <span className="text-sm font-semibold text-zinc-900">
+                    ${row.amountPaid.toFixed(2)}
+                  </span>
+                </div>
+
+                <div className="mt-3 flex gap-2">
                   <button
                     type="button"
                     onClick={() => openInvoice(row._id)}
-                    className="truncate text-left text-sm font-semibold text-zinc-900"
+                    className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900"
                   >
-                    {row.invoiceNumber}
+                    View details
                   </button>
-                  <p className="mt-1 text-xs text-zinc-500">{row.date}</p>
                 </div>
-
-                <span className="inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
-                  paid
-                </span>
               </div>
-
-              <div className="mt-3 flex items-center justify-between">
-                <span className="text-xs text-zinc-500">Amount</span>
-                <span className="text-sm font-semibold text-zinc-900">${row.amountPaid.toFixed(2)}</span>
-              </div>
-
-              <div className="mt-3 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => openInvoice(row._id)}
-                  className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-900"
-                >
-                  View details
-                </button>
-              </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
 
@@ -279,81 +351,108 @@ function InvoicesTable({ invoices }: { invoices: InvoiceRow[] }) {
         <div className="flex items-center justify-center gap-8 text-zinc-400 sm:flex-1">
           <button
             type="button"
-            onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-            className="rounded-md text-3xl transition-all duration-150 hover:scale-110 hover:text-zinc-900 active:scale-95"
+            disabled={currentPage <= 1}
+            onClick={() => onPageChange(Math.max(1, currentPage - 1))}
+            className="rounded-md text-3xl transition-all duration-150 hover:scale-110 hover:text-zinc-900 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
           >
             ‹
           </button>
+
           <span className="text-sm text-zinc-700">
-            {filteredRows.length === 0 ? 0 : (safePage - 1) * pageSize + 1}-{Math.min(safePage * pageSize, filteredRows.length)} of {filteredRows.length}
+            Page {currentPage} of {totalPages} — Total {totalItems}
           </span>
+
           <button
             type="button"
-            onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-            className="rounded-md text-3xl transition-all duration-150 hover:scale-110 hover:text-zinc-900 active:scale-95"
+            disabled={currentPage >= totalPages}
+            onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
+            className="rounded-md text-3xl transition-all duration-150 hover:scale-110 hover:text-zinc-900 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
           >
             ›
           </button>
         </div>
       </div>
 
-      <InvoiceSidePanel open={open} onClose={() => setOpen(false)} invoice={selectedInvoice} />
+      <InvoiceSidePanel
+        open={open}
+        onClose={() => setOpen(false)}
+        invoice={selectedInvoice}
+      />
     </>
   );
 }
 
 export default function InvoiceBalancePage() {
-  const [balance] = useState<BalanceSummary>({
-    availableBalance: 3250,
-    pendingBalance: 420,
-    totalInvoices: 12,
-  });
+  const { storeID } = useAuth();
+  const [page, setPage] = useState(1);
 
-  const [invoices] = useState<InvoiceRow[]>([
-    {
-      _id: "1",
-      invoiceNumber: "INV-2026-001",
-      amountPaid: 230,
-      date: "Jan 21, 2026",
-    },
-    {
-      _id: "2",
-      invoiceNumber: "INV-2026-002",
-      amountPaid: 120,
-      date: "Jan 22, 2026",
-    },
-    {
-      _id: "3",
-      invoiceNumber: "INV-2026-003",
-      amountPaid: 340,
-      date: "Jan 23, 2026",
-    },
-    {
-      _id: "4",
-      invoiceNumber: "INV-2026-004",
-      amountPaid: 90,
-      date: "Jan 24, 2026",
-    },
-    {
-      _id: "5",
-      invoiceNumber: "INV-2026-005",
-      amountPaid: 560,
-      date: "Jan 25, 2026",
-    },
-    {
-      _id: "6",
-      invoiceNumber: "INV-2026-006",
-      amountPaid: 175,
-      date: "Jan 26, 2026",
-    },
-  ]);
+  const { data, isLoading, isError, error, isFetching } =
+    useGetTraderInvoices(storeID ?? "", page);
+
+  const invoices: InvoiceRow[] = data?.data ?? [];
+
+  const pageInfo: PageInfo | undefined = data?.pageInfo;
+
+  const balance: BalanceSummary = {
+    availableBalance: data?.msg?.balance?.availableBalance ?? 0,
+    pendingBalance: data?.msg?.balance?.pendingBalance ?? 0,
+    totalInvoices:
+      data?.msg?.balance?.totalInvoices ??
+      data?.msg?.pageInfo?.totalItems ??
+      invoices.length,
+  };
+
+  if (!storeID) {
+    return (
+      <div className="min-h-screen bg-[#f7f5f2]">
+        <TopTabs />
+        <div className="p-4 text-sm text-zinc-600">No store selected</div>
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#f7f5f2]">
+        <TopTabs />
+        <div className="p-4 text-sm text-zinc-600">Loading invoices...</div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="min-h-screen bg-[#f7f5f2]">
+        <TopTabs />
+        <div className="p-4 text-sm text-red-600">
+          Error loading invoices
+          <p className="mt-1">
+            {error instanceof Error ? error.message : "Unknown error"}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#f7f5f2]">
       <TopTabs />
+
       <div className="space-y-4 p-4">
+        {isFetching && (
+          <div className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm text-zinc-500">
+            Updating invoices...
+          </div>
+        )}
+
         <StatPill balance={balance} invoices={invoices} />
-        <InvoicesTable invoices={invoices} />
+
+        <InvoicesTable
+          invoices={invoices}
+          page={page}
+          pageInfo={pageInfo}
+          onPageChange={setPage}
+        />
       </div>
     </div>
   );

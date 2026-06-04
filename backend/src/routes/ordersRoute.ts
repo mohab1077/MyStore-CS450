@@ -12,7 +12,7 @@ const router = express.Router();
 // show orders of traders
 router.get("/orders", trederMiddleware, asyncHandler(async (req: any, res) => { //tested
   const myuser = req?.user?._id
-  const { storeId } = req.body
+  const { storeId } = req.query;
   const page = Number(req.query.page) || 1;
   const { status, msg } = await showOrdersTrader({ storeId, myuser,page })
   return res.status(status).json(msg)
@@ -78,7 +78,7 @@ router.post("/confirm",trederMiddleware, asyncHandler(async (req: any, res) => {
 // show orders of the customer later
 router.get("/myorder", customerMiddleware, asyncHandler(async (req: any, res) => { //tested
   const myuser = req?.user?._id
-  const { storeId } = req.body
+  const { storeId } = req.query;
   const page = Number(req.query.page) || 1;
   const { status, msg } = await myorders({ myuser, storeId,page })
   return res.status(status).json(msg)

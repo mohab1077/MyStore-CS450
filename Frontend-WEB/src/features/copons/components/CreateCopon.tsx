@@ -1,22 +1,24 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import toast from "react-hot-toast";
+import { useAuth } from "../../../contexts/AuthProvider";
+import { useCreateCopon } from "../hooks/useCreateCopon";
 
-type ProductFormModalProps = {
+type CoponFormModalProps = {
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   open: boolean;
 };
 
-export default function CoponFormModal({
-  setOpen,
-  open,
-}: ProductFormModalProps) {
+export default function CoponFormModal({ setOpen, open }: CoponFormModalProps) {
+  const { storeID } = useAuth();
+  const { mutate: createCoupon, isPending } = useCreateCopon();
+
   const [mounted, setMounted] = useState(false);
-  const [imageFiles, setImageFiles] = useState<File[]>([]);
+
   const [form, setForm] = useState({
     Code: "",
     value: "",
-    days:0
-    
+    days: "",
   });
 
   useEffect(() => {
@@ -35,43 +37,59 @@ export default function CoponFormModal({
     };
   }, [open]);
 
-  const previews = useMemo(() => {
-    return imageFiles.map((file) => ({
-      file,
-      url: URL.createObjectURL(file),
-    }));
-  }, [imageFiles]);
-
-  useEffect(() => {
-    return () => {
-      previews.forEach((p) => URL.revokeObjectURL(p.url));
-    };
-  }, [previews]);
-
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: React.ChangeEvent<HTMLInputElement>
   ) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleImagesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []) as File[];
-    setImageFiles((prev) => [...prev, ...files]);
-  };
-
-  const removeImage = (index: number) => {
-    setImageFiles((prev) => prev.filter((_, i) => i !== index));
+    setForm((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
   };
 
   const handleSubmit = () => {
-    const payload = {
-      Code: form.Code,
-      value: form.value,
-      daysOfTheCopon : form.days
-      
-    };
+    if (!storeID) {
+      toast.error("No store selected");
+      return;
+    }
 
-    console.log(payload);
+    if (!form.Code.trim()) {
+      toast.error("Coupon code is required");
+      return;
+    }
+
+    if (!form.value || Number(form.value) <= 0) {
+      toast.error("Coupon value is required");
+      return;
+    }
+
+    if (!form.days || Number(form.days) <= 0) {
+      toast.error("Coupon days is required");
+      return;
+    }
+
+    createCoupon(
+      {
+        storeId: storeID,
+        Code: form.Code,
+        value: Number(form.value),
+        daysOfTheCopon: Number(form.days),
+      },
+      {
+        onSuccess: (res) => {
+          toast.success(res || "Coupon created successfully");
+          setOpen(false);
+          setForm({
+            Code: "",
+            value: "",
+            days: "",
+          });
+        },
+        onError: (error: any) => {
+          toast.error(error?.response?.data || "Failed to create coupon");
+          console.log("Create coupon error:", error);
+        },
+      }
+    );
   };
 
   if (!mounted || !open) return null;
@@ -82,11 +100,12 @@ export default function CoponFormModal({
       onClick={() => setOpen(false)}
     >
       <div
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl max-h-[90vh] overflow-y-auto"
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Add Product</h2>
+          <h2 className="text-lg font-semibold">Create Coupon</h2>
+
           <button type="button" onClick={() => setOpen(false)}>
             ✕
           </button>
@@ -95,34 +114,38 @@ export default function CoponFormModal({
         <div className="space-y-3">
           <input
             name="Code"
-            placeholder="Code"
+            value={form.Code}
+            placeholder="Coupon code"
             onChange={handleChange}
             className="w-full rounded-lg border px-3 py-2 text-sm"
           />
 
           <input
             name="value"
-            placeholder="value"
-            onChange={handleChange}
-            className="w-full rounded-lg border px-3 py-2 text-sm"
-          />
-          <input
-            name="days"
-            placeholder="days"
+            value={form.value}
+            placeholder="Discount value"
             onChange={handleChange}
             type="number"
             className="w-full rounded-lg border px-3 py-2 text-sm"
           />
 
-         
+          <input
+            name="days"
+            value={form.days}
+            placeholder="Days"
+            onChange={handleChange}
+            type="number"
+            className="w-full rounded-lg border px-3 py-2 text-sm"
+          />
         </div>
 
         <button
           type="button"
+          disabled={isPending}
           onClick={handleSubmit}
-          className="mt-5 w-full rounded-lg bg-purple-600 py-2 text-sm font-medium text-white hover:bg-purple-700"
+          className="mt-5 w-full rounded-lg bg-purple-600 py-2 text-sm font-medium text-white hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Submit
+          {isPending ? "Creating..." : "Submit"}
         </button>
       </div>
     </div>,

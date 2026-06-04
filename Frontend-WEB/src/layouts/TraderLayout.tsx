@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import SideBar, { DropdownMenu } from "../components/common/SideBar";
 import { capitalizeFirst } from "../utils/capitalizeFirst";
+import { useAuth } from "../contexts/AuthProvider";
 
 export default function TraderLayout() {
   
@@ -10,6 +11,8 @@ export default function TraderLayout() {
   const [selectedSidebarItem, setSelectedSidebarItem] = useState("Home"); 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+   const {logout} = useAuth()
 
   useEffect(() => {
     const path = location.pathname; // /user/bill
@@ -34,7 +37,22 @@ export default function TraderLayout() {
 
   }, []);
 
-
+function navigateSelcted (item:string){
+    setSelectedMenu(item);
+    if(item == "Switch Shop"){
+     navigate("/choose");
+    }
+    if(item == "Log out"){
+     logout()
+     navigate("/");
+    }
+    if(item == "Create New Shop"){
+       navigate("../create");
+    }
+    if(item == "Shop Information"){
+       navigate("/user/info");
+    }
+   }
   return (
     <div className="flex min-h-screen bg-[#f5f5f3] ">
       <button
@@ -79,7 +97,7 @@ export default function TraderLayout() {
             }}
           />
 
-          {open && <DropdownMenu selected={selectedMenu} onSelect={setSelectedMenu} />}
+          {open && <DropdownMenu selected={selectedMenu} onSelect={navigateSelcted} />}
         </div>
       </div>
 

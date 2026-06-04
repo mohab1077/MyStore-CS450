@@ -1,10 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useGetMyShops } from "../hooks/useGetMyShops";
+import { useAuth } from "../../../contexts/AuthProvider";
+import { useNavigate } from "react-router-dom";
 
 type Shop = {
   _id: string;
   ShopName: string;
   logo: string;
   Status: string;
+  websiteId?: string
 };
 
 function ShopCard({
@@ -16,15 +20,15 @@ function ShopCard({
   selected: boolean;
   onSelect: () => void;
 }) {
+  console.log()
   return (
     <button
       type="button"
       onClick={onSelect}
-      className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${
-        selected
-          ? "border-zinc-900 bg-zinc-50 ring-2 ring-zinc-900/10"
-          : "border-zinc-200 bg-white hover:bg-zinc-50"
-      }`}
+      className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition cursor-pointer ${selected
+        ? "border-zinc-900 bg-zinc-50 ring-2 ring-zinc-900/10"
+        : "border-zinc-200 bg-white hover:bg-zinc-50"
+        }`}
     >
       <img
         src={shop.logo}
@@ -47,37 +51,49 @@ function ShopCard({
 }
 
 export default function SelectShop() {
-  const [shops] = useState<Shop[]>([
-    {
-      _id: "1",
-      ShopName: "Store One",
-      logo: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200",
-      Status: "active",
-    },
-    {
-      _id: "2",
-      ShopName: "Store Two",
-      logo: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=200",
-      Status: "active",
-    },
-    {
-      _id: "3",
-      ShopName: "Store Three",
-      logo: "https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=200",
-      Status: "inactive",
-    },
-  ]);
+
+  const { setStoreID, setShopInfo } = useAuth()
+  const navigate = useNavigate();
+  const [shops, setShops] = useState<Shop[]>([]);
+  const { data, isLoading, error } = useGetMyShops();
+
+
+  useEffect(() => {
+    if (data) {
+      setShops(data);
+      if (data.length === 0) {
+        navigate("/create")
+      }
+    }
+  }, [data]);
+
 
   const [selected, setSelected] = useState<string>("");
+  const [selectshop, setselectshop] = useState<Shop>();
   const [targetRoute, setTargetRoute] = useState<string>("");
 
   const current = useMemo(() => shops.find((s) => s._id === selected), [shops, selected]);
 
+
   const handleContinue = () => {
     if (!selected) return;
+
+    setStoreID(selected)
+
+    setShopInfo(selectshop?.ShopName || "",
+      selectshop?.websiteId || "" ,selectshop?.logo || "")
+    navigate("/user/products")
     setTargetRoute(`/store/${selected}`);
+
   };
 
+  if (isLoading) {
+    return <h1>Loading...</h1>;
+  }
+
+  if (error) {
+    return <h1>Error...</h1>;
+  }
   return (
     <div className="min-h-screen bg-[#f7f5f2] p-4">
       <div className="mx-auto max-w-2xl rounded-3xl border border-zinc-200 bg-white p-5 shadow-sm">
@@ -93,6 +109,7 @@ export default function SelectShop() {
               onSelect={() => {
                 setSelected(shop._id);
                 setTargetRoute("");
+                setselectshop(shop)
               }}
             />
           ))}
@@ -119,11 +136,10 @@ export default function SelectShop() {
           type="button"
           onClick={handleContinue}
           disabled={!selected}
-          className={`mt-5 w-full rounded-xl px-4 py-3 text-sm font-semibold transition ${
-            selected
-              ? "bg-zinc-900 text-white hover:bg-zinc-800"
-              : "cursor-not-allowed bg-zinc-200 text-zinc-400"
-          }`}
+          className={`mt-5 w-full rounded-xl px-4 py-3 text-sm font-semibold transition  ${selected
+            ? "bg-zinc-900 text-white hover:bg-zinc-800 cursor-pointer"
+            : "cursor-not-allowed bg-zinc-200 text-zinc-400"
+            }`}
         >
           Continue
         </button>

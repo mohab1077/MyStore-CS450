@@ -13,6 +13,8 @@ import ProductPage from "../pages/trader/ProductPage";
 import ShopInfoPage from "../pages/trader/ShopInfoPage";
 import CreateShopPage from "../pages/trader/CreateShopPage";
 import SelectShopPage from "../pages/trader/SelectShopPage";
+import { StoreProtectedRoute } from "./ProtectedRoutes/StoreProtectedRoute";
+import { ProtectedRoute } from "./ProtectedRoutes/ProtectedRoute";
 
 
 export const router = createBrowserRouter([
@@ -22,26 +24,38 @@ export const router = createBrowserRouter([
   },
 
   {
-    path: "/user",
-    element: <TraderLayout />, // 👈 layout هنا
-    children: [
-      { index: true, path:"home",element: <HomePage /> },
-      { path: "invoices", element: <BillsPage /> },
-      { path: "analysis", element: <Analysis /> },
-      { path: "offers", element: <CoponsPage /> },
-      { path: "customers", element: <CustomerPage /> },
-      { path: "design", element: <DesignPage /> },
-      { path: "order", element: <OrdersPage /> },
-      { path: "payments", element: <PaymentsPage /> },
-      { path: "products", element: <ProductPage /> },
-      { path: "info", element: <ShopInfoPage /> },
-      { path: "create", element: <CreateShopPage /> }
-      
+    element: <StoreProtectedRoute />,
+    children: [{
+      path: "/user",
+      element: <TraderLayout />, // 👈 layout هنا
+      children: [
+        { index: true, path: "home", element: <HomePage /> },
+        { path: "invoices", element: <BillsPage /> },
+        { path: "analysis", element: <Analysis /> },
+        { path: "offers", element: <CoponsPage /> },
+        { path: "customers", element: <CustomerPage /> },
+        { path: "design", element: <DesignPage /> },
+        { path: "order", element: <OrdersPage /> },
+        { path: "payments", element: <PaymentsPage /> },
+        { path: "products", element: <ProductPage /> },
+        { path: "info", element: <ShopInfoPage /> },
+
+      ],
+    },
     ],
   },
-   {
-    path: "/choose",
-    element: <SelectShopPage />
+  {
+    element: <ProtectedRoute />,
+    children: [
+      {
+        path: "/choose",
+        element: <SelectShopPage />,
+      },
+      {
+        path: "/create",
+        element: <CreateShopPage />,
+      },
+    ],
   },
 
 ]);
