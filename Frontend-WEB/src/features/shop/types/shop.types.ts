@@ -73,3 +73,13 @@ export type UpdateBillsInput = {
 export type GetPaymentsInput = {
   storeId: string;
 };
+
+export type GetThemeInput = {
+  storeId: string;
+};
+
+export type UpdateThemeInput = {
+  storeId: string;
+  bgColor: string;
+  btColor: string;
+};

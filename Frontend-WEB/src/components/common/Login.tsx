@@ -260,6 +260,18 @@ export function LoginComponent({
             terms and privacy policy.
           </p>
 
+           <p className="mt-10 text-center text-lg text-zinc-700">
+            
+
+            <button
+              type="button"
+              onClick={() => navigate("/forget") }
+              className="font-semibold text-indigo-600 cursor-pointer"
+            >
+              Forgot your Password?
+            </button>
+          </p>
+
           <p className="mt-10 text-center text-lg text-zinc-700">
             Don&apos;t have an account?{" "}
 

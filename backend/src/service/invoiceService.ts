@@ -26,9 +26,9 @@ export const showinvoice = async ({ myuser, storeId, page }: Ishow) => {
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    const findinv = await invoiceModel.find({ storeId, request: false }).sort({ createdAt: -1 }).skip(skip)
+    const findinv = await invoiceModel.find({ storeId }).sort({ createdAt: -1 }).skip(skip)
         .limit(LIMIT);
-    const total = await invoiceModel.countDocuments({ storeId, request: false });
+    const total = await invoiceModel.countDocuments({ storeId });
     return ({
         status: 200, msg: {
             data: findinv,

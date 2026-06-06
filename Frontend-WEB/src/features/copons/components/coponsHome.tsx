@@ -45,89 +45,8 @@ function TopTabs() {
   );
 }
 
-function StatPill({
-  coupons,
-  totalCoupons,
-}: {
-  coupons: CouponRow[];
-  totalCoupons: number;
-}) {
-  const totalValue = coupons.reduce((sum, item) => sum + item.value, 0);
 
-  const expiringSoon = coupons.filter((item) => {
-    const expiresTime = new Date(item.expiresAt).getTime();
 
-    if (Number.isNaN(expiresTime)) {
-      return false;
-    }
-
-    return expiresTime < Date.now() + 7 * 24 * 60 * 60 * 1000;
-  }).length;
-
-  return (
-    <div className="rounded-lg border border-zinc-200 bg-white px-4 py-3">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-6 text-sm text-zinc-600">
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">
-              {totalCoupons}
-            </span>
-            <span>Total coupons</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">
-              {totalValue}%
-            </span>
-            <span>Total discount value in this page</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">
-              {expiringSoon}
-            </span>
-            <span>Expiring soon in this page</span>
-          </div>
-        </div>
-
-        <div className="text-sm text-zinc-600">
-          🏷️ Create and manage your store coupons
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function SearchAndFilters({
-  search,
-  onSearchChange,
-}: {
-  search: string;
-  onSearchChange: (value: string) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="flex h-10 w-full items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 text-zinc-500 sm:w-[260px]">
-          <span className="text-sm">⌕</span>
-          <input
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search coupon code..."
-            className="w-full bg-transparent text-sm outline-none placeholder:text-zinc-400"
-          />
-        </div>
-      </div>
-
-      <button
-        type="button"
-        className="h-10 rounded-lg border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-900 shadow-sm"
-      >
-        Columns
-      </button>
-    </div>
-  );
-}
 
 function CouponSidePanel({
   open,
@@ -237,9 +156,9 @@ function CouponsTable({
   return (
     <>
       <div className="rounded-2xl border border-zinc-200 bg-white p-3 shadow-sm sm:p-4">
-        <SearchAndFilters search={search} onSearchChange={setSearch} />
+       
 
-        <div className="mt-5 hidden overflow-x-auto md:block">
+        <div className=" hidden overflow-x-auto md:block">
           <table className="w-full min-w-[760px] border-separate border-spacing-y-2 text-left">
             <thead>
               <tr className="text-sm text-zinc-500">
@@ -474,7 +393,7 @@ const handleDelete = (_id: string) => {
           </div>
         )}
 
-        <StatPill coupons={coupons} totalCoupons={pageInfo.totalItems} />
+       
 
         <CouponsTable
           coupons={coupons}

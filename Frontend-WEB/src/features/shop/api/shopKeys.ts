@@ -27,3 +27,12 @@ export const paymentKeys = {
   traderList: (storeId: string) =>
     [...paymentKeys.trader(), storeId] as const,
 };
+
+export const themeKeys = {
+  all: ["theme"] as const,
+
+  trader: () => [...themeKeys.all, "trader"] as const,
+
+  traderOne: (storeId: string) =>
+    [...themeKeys.trader(), storeId] as const,
+};

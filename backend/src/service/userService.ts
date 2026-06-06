@@ -171,6 +171,43 @@ export const changePass = async ({ password, myuser }: IchangePass) => {
 
 }
 
+interface IchangePassword {
+    password: string;
+    oldpassword:string
+      myuser: any;
+}
+export const changePassword = async ({ password,oldpassword, myuser }: IchangePassword) => {
+    if (!validator.isStrongPassword(password, {
+        minLength: 8,
+        minLowercase: 1,
+        minUppercase: 1,
+        minNumbers: 1,
+        minSymbols: 1
+    })) {
+        return {
+            status: 400,
+            msg: "Password must contain uppercase, lowercase, number and symbol"
+        };
+    }
+    const findUser = await usermodel.findById(myuser);
+    const pass = await bcrypt.compare(oldpassword, findUser!.password)
+     if (!pass) {
+        return { msg: "The password is incorrect", status: 400 };
+    }
+
+    const hashpass = await bcrypt.hash(password, 10);
+    if (!findUser) {
+        return ({ status: 400, msg: "user not found" });
+
+    }
+    findUser.password = hashpass;
+    await findUser.save();
+    return ({ status: 200, msg: "password updated" });
+
+
+
+}
+
 interface Iget {
     myuser: any
 }

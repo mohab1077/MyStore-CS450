@@ -1,7 +1,7 @@
 import express from "express"
 import asyncHandler from "../Errors/asyncHandler";
 import trederMiddleware from "../middlewares/trederMiddleware";
-import { acceptDomain, CreateShop, domainreq, domains, editcategory, editShop, findShop, getAllsearchshop, getbills, getcategory, getpayment, getsearchshop, getshopinfo, payment, rejectDomain, shopstatus, showbal, showshops, showshopsall, upbills } from "../service/shopService";
+import { acceptDomain, CreateShop, domainreq, domains, editcategory, editShop, findShop, getAllsearchshop, getbills, getcategory, getpayment, getsearchshop, getshopinfo, gettheme, payment, puttheme, rejectDomain, shopstatus, showbal, showshops, showshopsall, upbills } from "../service/shopService";
 import adminMiddleware from "../middlewares/adminMiddleware";
 
 
@@ -147,5 +147,18 @@ router.post("/bills",adminMiddleware, asyncHandler(async (req: any, res) => { //
   return res.status(status).json(msg)
 }))
 
+router.get("/theme",trederMiddleware, asyncHandler (async(req:any , res)=>{ //tested
+  const myuser = req?.user?._id
+  const {storeId} = req.query
+  const {status , msg} = await gettheme({myuser,storeId})
+  return res.status(status).json(msg)
+}))
 
+router.put("/theme",trederMiddleware, asyncHandler (async(req:any , res)=>{ //tested
+  const myuser = req?.user?._id
+  const {storeId,bgColor,btColor} = req.query
+  const {status , msg} = await puttheme({myuser,storeId,bgColor,btColor})
+  return res.status(status).json(msg)
+}))
+// 
 export default router;

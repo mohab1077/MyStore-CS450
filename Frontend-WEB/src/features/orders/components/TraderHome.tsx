@@ -183,46 +183,6 @@ function PaymentBadge({ status }: { status: PaymentStatus }) {
   );
 }
 
-function SearchAndFilters({
-  search,
-  onSearchChange,
-}: {
-  search: string;
-  onSearchChange: (value: string) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="flex h-10 w-full items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 text-zinc-500 sm:w-[260px]">
-          <span className="text-sm">⌕</span>
-          <input
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search order or email..."
-            className="w-full bg-transparent text-sm outline-none placeholder:text-zinc-400"
-          />
-        </div>
-
-        <button
-          type="button"
-          className="h-10 rounded-lg border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-900 shadow-sm shadow-sm transition-all duration-150
-hover:bg-zinc-50 hover:border-zinc-400 hover:shadow
-active:scale-[0.96] active:bg-zinc-100
-"
-        >
-          Filter
-        </button>
-      </div>
-
-      <button
-        type="button"
-        className="h-10 rounded-lg border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-900 shadow-sm"
-      >
-        Columns
-      </button>
-    </div>
-  );
-}
 type OrdersTableProps = {
   rows: OrderRow[];
   setRows: Dispatch<SetStateAction<OrderRow[]>>;
@@ -303,9 +263,9 @@ function OrdersTable({ rows, setRows }: OrdersTableProps) {
 
   return (
     <div className="rounded-2xl border border-zinc-200 bg-white p-3 shadow-sm sm:p-4">
-      <SearchAndFilters search={search} onSearchChange={setSearch} />
+     
 
-      <div className="mt-5 hidden overflow-x-auto md:block">
+      <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[920px] border-separate border-spacing-y-2 text-left">
           <thead>
             <tr className="text-sm text-zinc-500">

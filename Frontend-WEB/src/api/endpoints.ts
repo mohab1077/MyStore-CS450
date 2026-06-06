@@ -7,6 +7,7 @@ export const ENDPOINTS = {
     CHANGE_PASSWORD: "/user/pass",
     GET_INFO: "/user/info",
     EDIT_INFO: "/user/info",
+    CHANGE_PASSWORD2: "/user/changepass",
   },
   ticket: {
     GET_TICKETS: "/ticket/",
@@ -41,6 +42,7 @@ export const ENDPOINTS = {
 
     GET_BILLS: "/shop/getbiils",
     UPDATE_BILLS: "/shop/bills",
+    THEME:"/shop/theme"
   },
   product: {
     CREATE: "/product/create",

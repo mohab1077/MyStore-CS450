@@ -113,7 +113,7 @@ app.use((err: any, req: any, res: any, next: any) => {
 // change the get mothodes from req.body to req.query it means from params !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 // fix the cash . lypay for pending or paid (confimation)!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 // fix get product by id for trader panel , get customer email for trader panel !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
+//edit payment section when order can create multiple link payment .. to be only one link for each order
 
 // when server are started
 //FirststartTelegramRateJob()

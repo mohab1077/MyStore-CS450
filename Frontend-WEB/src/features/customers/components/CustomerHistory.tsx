@@ -54,166 +54,16 @@ function TopTabs({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-900 shadow-sm transition-all duration-150 hover:bg-zinc-50 hover:border-zinc-400 hover:shadow active:scale-[0.96] active:bg-zinc-100"
-        >
-          Export data
-        </button>
+       
       </div>
     </div>
   );
 }
 
-function CustomersStatPill({
-  customers,
-  totalCustomers,
-}: {
-  customers: CustomerRow[];
-  totalCustomers: number;
-}) {
-  const totalOrders = customers.reduce(
-    (sum, c) => sum + (c.orders?.length ?? 0),
-    0
-  );
 
-  const totalRevenue = customers.reduce((sum, c) => {
-    return (
-      sum +
-      (c.orders ?? []).reduce(
-        (orderSum, order) => orderSum + order.totalAmount,
-        0
-      )
-    );
-  }, 0);
 
-  return (
-    <div className="rounded-lg border border-zinc-200 bg-white px-4 py-3">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-6 text-sm text-zinc-600">
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">
-              {totalCustomers}
-            </span>
-            <span>Total customers</span>
-          </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">
-              {totalOrders}
-            </span>
-            <span>Paid orders in this page</span>
-          </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">
-              ${totalRevenue.toFixed(2)}
-            </span>
-            <span>Total revenue in this page</span>
-          </div>
-        </div>
-
-        <div className="text-sm text-zinc-600">
-          👥 View customers and open a dedicated orders page for each one
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function OrdersStatPill({
-  customer,
-  orders,
-  totalOrders,
-}: {
-  customer: CustomerRow;
-  orders: CustomerOrder[];
-  totalOrders: number;
-}) {
-  const totalRevenue = orders.reduce(
-    (sum, order) => sum + order.totalAmount,
-    0
-  );
-
-  const totalProducts = orders.reduce((sum, order) => {
-    return (
-      sum +
-      order.products.reduce((s, item) => s + item.quantity, 0)
-    );
-  }, 0);
-
-  return (
-    <div className="rounded-lg border border-zinc-200 bg-white px-4 py-3">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-6 text-sm text-zinc-600">
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">
-              {customer.name}
-            </span>
-            <span>{customer.phone}</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">
-              {totalOrders}
-            </span>
-            <span>Total orders</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">
-              ${totalRevenue.toFixed(2)}
-            </span>
-            <span>Total spent in this page</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">
-              {totalProducts}
-            </span>
-            <span>Items bought in this page</span>
-          </div>
-        </div>
-
-        <div className="text-sm text-zinc-600">
-          📦 All paid orders for this customer
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function SearchBar({
-  search,
-  onSearchChange,
-  placeholder,
-}: {
-  search: string;
-  onSearchChange: (value: string) => void;
-  placeholder: string;
-}) {
-  return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex h-10 w-full items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 text-zinc-500 sm:w-[260px]">
-        <span className="text-sm">⌕</span>
-
-        <input
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={placeholder}
-          className="w-full bg-transparent text-sm outline-none placeholder:text-zinc-400"
-        />
-      </div>
-
-      <button
-        type="button"
-        className="h-10 rounded-lg border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-900 shadow-sm"
-      >
-        Columns
-      </button>
-    </div>
-  );
-}
 
 function OrderDetailsPanel({
   open,
@@ -352,19 +202,14 @@ function CustomersTable({
   return (
     <>
       <div className="rounded-2xl border border-zinc-200 bg-white p-3 shadow-sm sm:p-4">
-        <SearchBar
-          search={search}
-          onSearchChange={setSearch}
-          placeholder="Search customer..."
-        />
 
-        <div className="mt-5 hidden overflow-x-auto md:block">
+        <div className=" hidden overflow-x-auto md:block">
           <table className="w-full min-w-[860px] border-separate border-spacing-y-2 text-left">
             <thead>
               <tr className="text-sm text-zinc-500">
                 <th className="pb-2 font-medium">Name</th>
                 <th className="pb-2 font-medium">Phone</th>
-                <th className="pb-2 font-medium">Paid Orders</th>
+               
                 <th className="pb-2 font-medium">Total Spent</th>
                 <th className="pb-2 font-medium">Action</th>
               </tr>
@@ -395,7 +240,7 @@ function CustomersTable({
                     >
                       <td className="py-2 font-semibold">{row.name}</td>
                       <td className="py-2">{row.phone}</td>
-                      <td className="py-2">{orders.length}</td>
+                     
                       <td className="py-2">${totalSpent.toFixed(2)}</td>
                       <td className="py-2">
                         <button
@@ -584,20 +429,12 @@ function CustomerOrdersPage({
           </div>
         )}
 
-        <OrdersStatPill
-          customer={customer}
-          orders={orders}
-          totalOrders={pageInfo.totalItems}
-        />
+      
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-3 shadow-sm sm:p-4">
-          <SearchBar
-            search={search}
-            onSearchChange={setSearch}
-            placeholder="Search order number..."
-          />
+      
 
-          <div className="mt-5 hidden overflow-x-auto md:block">
+          <div className=" hidden overflow-x-auto md:block">
             <table className="w-full min-w-[900px] border-separate border-spacing-y-2 text-left">
               <thead>
                 <tr className="text-sm text-zinc-500">
@@ -849,10 +686,7 @@ export default function CustomersPage() {
           </div>
         )}
 
-        <CustomersStatPill
-          customers={customers}
-          totalCustomers={pageInfo.totalItems}
-        />
+   
 
         <CustomersTable
           customers={customers}

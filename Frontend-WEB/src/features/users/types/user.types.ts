@@ -37,3 +37,8 @@ export type UserInfo = {
   email: string;
   phone: string;
 };
+
+export type ChangePasswordInput2 = {
+  oldpassword: string;
+  password: string;
+};

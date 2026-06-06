@@ -1,5 +1,8 @@
 import mongoose, { Schema, Document, Types } from "mongoose";
-
+interface themee{
+  bgColor:string;
+  btColor:string
+}
 interface IlyPay {
   name: string;
   BankName: string;
@@ -15,7 +18,7 @@ export interface Ishop extends Document {
   shopNumber: string;
   Status: "active" | "banned";
   defaultCurrency: string;
-  themes: string;
+  themes: themee;
   domain: string;
   domainStatus: "pending" | "connected" | "rejected" | "";
   category: string[];
@@ -26,6 +29,22 @@ export interface Ishop extends Document {
   bankinfo : Types.ObjectId
   // here u add the bankinfo id
 }
+
+const themeSchema = new Schema<themee>(
+  {
+    bgColor: {
+      type: String,
+      required: true,
+      default: "#ffffff"
+    },
+    btColor: {
+      type: String,
+      required: true,
+      default: "#000000"
+    },
+  },
+  { _id: false }
+);
 
 const lyPaySchema = new Schema<IlyPay>(
   {
@@ -83,7 +102,9 @@ const shopSchema = new Schema<Ishop>(
     },
 
     themes: {
-      type: String,
+      type: themeSchema,
+      default: () => ({})
+     
     },
 
     domain: {

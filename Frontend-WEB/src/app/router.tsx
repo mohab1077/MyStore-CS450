@@ -15,12 +15,19 @@ import CreateShopPage from "../pages/trader/CreateShopPage";
 import SelectShopPage from "../pages/trader/SelectShopPage";
 import { StoreProtectedRoute } from "./ProtectedRoutes/StoreProtectedRoute";
 import { ProtectedRoute } from "./ProtectedRoutes/ProtectedRoute";
+import EditUserInfoPage from "../pages/trader/TraderInfoPage";
+import ChangePasswordPage from "../pages/trader/ChangePassPage";
+import PasswordResetFlow from "../components/common/ForgetPass";
 
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <Home />
+  },
+  {
+    path: "/forget",
+    element: <PasswordResetFlow />
   },
 
   {
@@ -29,13 +36,12 @@ export const router = createBrowserRouter([
       path: "/user",
       element: <TraderLayout />, // 👈 layout هنا
       children: [
-        { index: true, path: "home", element: <HomePage /> },
+         { index: true, path: "order", element: <OrdersPage /> },
         { path: "invoices", element: <BillsPage /> },
         { path: "analysis", element: <Analysis /> },
         { path: "offers", element: <CoponsPage /> },
         { path: "customers", element: <CustomerPage /> },
         { path: "design", element: <DesignPage /> },
-        { path: "order", element: <OrdersPage /> },
         { path: "payments", element: <PaymentsPage /> },
         { path: "products", element: <ProductPage /> },
         { path: "info", element: <ShopInfoPage /> },
@@ -54,6 +60,14 @@ export const router = createBrowserRouter([
       {
         path: "/create",
         element: <CreateShopPage />,
+      },
+       {
+        path: "/account",
+        element: <EditUserInfoPage />,
+      },
+      {
+        path: "/password",
+        element: <ChangePasswordPage />,
       },
     ],
   },

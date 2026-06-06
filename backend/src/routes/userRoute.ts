@@ -1,7 +1,7 @@
 
 import express from "express"
 import asyncHandler from "../Errors/asyncHandler";
-import { changePass, ConfirmCode, getinfo, Login, putinfo, SendCode, sighup } from "../service/userService";
+import { changePass, changePassword, ConfirmCode, getinfo, Login, putinfo, SendCode, sighup } from "../service/userService";
 
 import { forgotPasswordLimiter } from "../middlewares/limit";
 import adminOrTraderMiddle from "../middlewares/adminOrTraderMiddle";
@@ -45,6 +45,13 @@ router.put("/pass",adminOrTraderMiddle , asyncHandler (async(req:any , res)=>{ /
   const myuser = req?.user?._id
   const {password} = req.body
   const {status , msg} = await changePass({password,myuser})
+  return res.status(status).json(msg)
+}))
+
+router.put("/changepass",adminOrTraderMiddle , asyncHandler (async(req:any , res)=>{ // tested
+  const myuser = req?.user?._id
+  const {password,oldpassword} = req.body
+  const {status , msg} = await changePassword({password,oldpassword,myuser})
   return res.status(status).json(msg)
 }))
 

@@ -45,6 +45,7 @@ export function DropdownMenu({
         "Create New Shop",
         "Shop Information",
         "Account",
+        "Change Password",
         "Log out"
     ];
     const { storeName, websiteId } = useAuth()
@@ -126,7 +127,7 @@ export default function Sidebar({
     selectedItem: string;
     onSelectItem: (item: string) => void;
 }) {
-    const mainItems = ["Home", "Order Management", "Products" ,"Invoices", "Design Management", "Offers and discounts" , "Payments" , "Customers" , "Analysis"];
+    const mainItems = [ "Order Management", "Products" ,"Invoices", "Design Management", "Offers and discounts" , "Payments" , "Customers" , "Analysis"];
 
     
 

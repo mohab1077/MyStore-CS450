@@ -82,7 +82,7 @@ export default function SelectShop() {
 
     setShopInfo(selectshop?.ShopName || "",
       selectshop?.websiteId || "" ,selectshop?.logo || "")
-    navigate("/user/products")
+    navigate("/user/order")
     setTargetRoute(`/store/${selected}`);
 
   };

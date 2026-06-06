@@ -8,7 +8,7 @@ export default function TraderLayout() {
   
   const [open, setOpen] = useState(false);
   const [selectedMenu, setSelectedMenu] = useState("");
-  const [selectedSidebarItem, setSelectedSidebarItem] = useState("Home"); 
+  const [selectedSidebarItem, setSelectedSidebarItem] = useState("order"); 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -52,6 +52,13 @@ function navigateSelcted (item:string){
     if(item == "Shop Information"){
        navigate("/user/info");
     }
+     if(item == "Account"){
+       navigate("/account");
+    }
+     if(item == "Change Password"){
+       navigate("/password");
+    }
+
    }
   return (
     <div className="flex min-h-screen bg-[#f5f5f3] ">

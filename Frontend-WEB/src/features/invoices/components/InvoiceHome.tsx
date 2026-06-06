@@ -1,6 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../../../contexts/AuthProvider";
 import { useGetTraderInvoices } from "../hooks/useGetTraderInvoices";
+import { useGetBalance } from "../../shop/hooks/useGetBalance";
+import BankInfoModal from "../../bank/components/BankInfoModal";
 
 type InvoiceRow = {
   _id: string;
@@ -18,10 +20,11 @@ type BalanceSummary = {
 type PageInfo = {
   page: number;
   totalPages: number;
-  totalItems?: number;
+  totalItems: number;
 };
 
 function TopTabs() {
+  const [open, setOpen] = useState(false);
   return (
     <div className="flex flex-col gap-3 border-b border-zinc-200 bg-[#f7f5f2] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-3">
@@ -31,20 +34,21 @@ function TopTabs() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button
+         <button
+          onClick={() => setOpen(true)}
           type="button"
-          className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-900 shadow-sm transition-all duration-150 hover:bg-zinc-50 hover:border-zinc-400 hover:shadow active:scale-[0.96] active:bg-zinc-100"
+          className="cursor-pointer rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-900 shadow-sm transition-all duration-150 hover:bg-zinc-50 hover:border-zinc-400 hover:shadow active:scale-[0.96] active:bg-zinc-100"
         >
-          Export invoices
+          Bank Information
         </button>
       </div>
+      {open && <BankInfoModal open={open} setOpen={setOpen} />}
     </div>
   );
 }
 
 function StatPill({
   balance,
-  invoices,
 }: {
   balance: BalanceSummary;
   invoices: InvoiceRow[];
@@ -59,67 +63,12 @@ function StatPill({
             </span>
             <span>Available balance</span>
           </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">
-              ${balance.pendingBalance.toFixed(2)}
-            </span>
-            <span>Pending balance</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">
-              {balance.totalInvoices}
-            </span>
-            <span>Total invoices</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold text-zinc-900">
-              $
-              {invoices
-                .reduce((sum, item) => sum + item.amountPaid, 0)
-                .toFixed(2)}
-            </span>
-            <span>Total paid in this page</span>
-          </div>
         </div>
 
         <div className="text-sm text-zinc-600">
           💰 Review paid invoices and current trader balance
         </div>
       </div>
-    </div>
-  );
-}
-
-function SearchAndFilters({
-  search,
-  onSearchChange,
-}: {
-  search: string;
-  onSearchChange: (value: string) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="flex h-10 w-full items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 text-zinc-500 sm:w-[260px]">
-          <span className="text-sm">⌕</span>
-          <input
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search invoice..."
-            className="w-full bg-transparent text-sm outline-none placeholder:text-zinc-400"
-          />
-        </div>
-      </div>
-
-      <button
-        type="button"
-        className="h-10 rounded-lg border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-900 shadow-sm"
-      >
-        Columns
-      </button>
     </div>
   );
 }
@@ -157,6 +106,7 @@ function InvoiceSidePanel({
               <h2 className="truncate text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-[32px]">
                 {invoice.invoiceNumber}
               </h2>
+
               <div className="mt-3 inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
                 Paid invoice
               </div>
@@ -207,7 +157,7 @@ function InvoicesTable({
 }: {
   invoices: InvoiceRow[];
   page: number;
-  pageInfo?: PageInfo;
+  pageInfo: PageInfo;
   onPageChange: (page: number) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -220,18 +170,16 @@ function InvoicesTable({
     const q = search.trim().toLowerCase();
 
     return invoices.filter((row) => {
-      return (
-        q.length === 0 || row.invoiceNumber.toLowerCase().includes(q)
-      );
+      return q.length === 0 || row.invoiceNumber.toLowerCase().includes(q);
     });
   }, [invoices, search]);
 
   const selectedInvoice =
     invoices.find((row) => row._id === selectedInvoiceId) ?? null;
 
-  const totalPages = pageInfo?.totalPages ?? 1;
-  const currentPage = pageInfo?.page ?? page;
-  const totalItems = pageInfo?.totalItems ?? filteredRows.length;
+  const totalPages = pageInfo.totalPages;
+  const currentPage = pageInfo.page ?? page;
+  const totalItems = pageInfo.totalItems;
 
   const openInvoice = (_id: string) => {
     setSelectedInvoiceId(_id);
@@ -241,9 +189,7 @@ function InvoicesTable({
   return (
     <>
       <div className="rounded-2xl border border-zinc-200 bg-white p-3 shadow-sm sm:p-4">
-        <SearchAndFilters search={search} onSearchChange={setSearch} />
-
-        <div className="mt-5 hidden overflow-x-auto md:block">
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[760px] border-separate border-spacing-y-2 text-left">
             <thead>
               <tr className="text-sm text-zinc-500">
@@ -274,13 +220,17 @@ function InvoicesTable({
                     <td className="py-2 font-semibold">
                       {row.invoiceNumber}
                     </td>
+
                     <td className="py-2">${row.amountPaid.toFixed(2)}</td>
+
                     <td className="py-2">{row.date}</td>
+
                     <td className="py-2">
                       <span className="inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
                         paid
                       </span>
                     </td>
+
                     <td className="py-2">
                       <button
                         type="button"
@@ -317,6 +267,7 @@ function InvoicesTable({
                     >
                       {row.invoiceNumber}
                     </button>
+
                     <p className="mt-1 text-xs text-zinc-500">{row.date}</p>
                   </div>
 
@@ -389,17 +340,32 @@ export default function InvoiceBalancePage() {
   const { data, isLoading, isError, error, isFetching } =
     useGetTraderInvoices(storeID ?? "", page);
 
+  const {
+    mutate: getBalance,
+    data: balanceData,
+    isPending: isBalanceLoading,
+  } = useGetBalance();
+
+  useEffect(() => {
+    if (!storeID) return;
+
+    getBalance({
+      storeId: storeID,
+    });
+  }, [storeID, getBalance]);
+
   const invoices: InvoiceRow[] = data?.data ?? [];
 
-  const pageInfo: PageInfo | undefined = data?.pageInfo;
+  const pageInfo: PageInfo = {
+    page: data?.page ?? page,
+    totalPages: Math.max(1, data?.totalPages ?? 1),
+    totalItems: data?.total ?? invoices.length,
+  };
 
   const balance: BalanceSummary = {
-    availableBalance: data?.msg?.balance?.availableBalance ?? 0,
-    pendingBalance: data?.msg?.balance?.pendingBalance ?? 0,
-    totalInvoices:
-      data?.msg?.balance?.totalInvoices ??
-      data?.msg?.pageInfo?.totalItems ??
-      invoices.length,
+    availableBalance: Number(balanceData ?? 0),
+    pendingBalance: 0,
+    totalInvoices: data?.total ?? invoices.length,
   };
 
   if (!storeID) {
@@ -442,6 +408,12 @@ export default function InvoiceBalancePage() {
         {isFetching && (
           <div className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm text-zinc-500">
             Updating invoices...
+          </div>
+        )}
+
+        {isBalanceLoading && (
+          <div className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm text-zinc-500">
+            Loading balance...
           </div>
         )}
 

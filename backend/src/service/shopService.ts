@@ -406,3 +406,38 @@ export const upbills = async ({ _id, amount }: Iupbill) => {
     await invoiceModel.create({ invoiceNumber, amountPaid: amount, storeId: _id, date: new Date() })
     return { status: 200, msg: "Bill updated successfully" };
 }
+
+
+export const gettheme = async ({ myuser, storeId }: any) => {
+    const find = await shopModel.findById(storeId);
+    if (!find) {
+        return ({ status: 400, msg: " shop not found." });
+    }
+    if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    if(find.Status == 'banned'){
+         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    }
+    
+    return ({ status: 200, msg: find.themes });
+}
+
+
+export const puttheme = async ({myuser,storeId,bgColor,btColor}:any) => {
+    const find = await shopModel.findById(storeId);
+    if (!find) {
+        return ({ status: 400, msg: " shop not found." });
+    }
+    if (myuser != find.userId.toString()) {
+        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+    }
+    if(find.Status == 'banned'){
+         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    }
+   find.themes.bgColor = bgColor
+   find.themes.btColor = btColor
+   await find.save()
+    
+    return ({ status: 200, msg: "colors has been updated" });
+}
