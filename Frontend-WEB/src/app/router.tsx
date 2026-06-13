@@ -96,6 +96,19 @@ export const router = createBrowserRouter([
       ],
     },
     ],
+
   },
+
+  {
+    element: <ProtectedRouteadmin />,
+    children: [
+      {
+        path: "admin/password",
+        element: <ChangePasswordPage />,
+      },
+
+    ],
+  }
+
 
 ]);

@@ -294,6 +294,22 @@ export const showshopsall = async ({ myuser, page }: Ishowalls) => {//pagination
 }
 
 
+export const showshopbill = async ({ myuser, page }: Ishowalls) => {//pagination !!
+    const skip = (page - 1) * LIMIT;
+    const find = await shopModel.find({ balance: { $gte: 1 } }).sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);
+    const total = await shopModel.countDocuments({});
+    return ({
+        status: 200, msg: {
+            data: find,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        }
+    });
+}
+
 
 interface IgetSearch {
     q: string;

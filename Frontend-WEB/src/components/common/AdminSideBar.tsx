@@ -26,7 +26,7 @@ function SidebarHeader({ onToggle }: { onToggle: () => void }) {
                 onClick={onToggle}
                 className="flex items-center gap-2 rounded-lg px-1 py-1 cursor-pointer"
             >
-                <Avatar />
+               
                 <span className="font-semibold">Admin</span>
             </button>
         </div>
@@ -41,7 +41,6 @@ export function DropdownMenu({
     onSelect: (item: string) => void;
 }) {
     const items = [
-        "Account",
         "Change Password",
         "Log out"
     ];
@@ -50,7 +49,7 @@ export function DropdownMenu({
         <div className="absolute left-4 top-14 z-50 w-[280px] rounded-2xl border bg-white shadow-xl">
             <div className="border-b p-4">
                 <div className="flex items-center gap-3">
-                    <Avatar />
+                    
                     <div>
                         <div className="font-semibold">Admin</div>
                     </div>

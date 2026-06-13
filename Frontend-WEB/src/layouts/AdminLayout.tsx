@@ -13,7 +13,7 @@ export default function TraderLayout() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-   const {logout} = useAuth()
+   const {adminlogout} = useAuth()
 
   useEffect(() => {
     const path = location.pathname; // /user/bill
@@ -43,24 +43,12 @@ export default function TraderLayout() {
 
 function navigateSelcted (item:string){
     setSelectedMenu(item);
-    if(item == "Switch Shop"){
-     navigate("/choose");
-    }
     if(item == "Log out"){
-     logout()
+     adminlogout()
      navigate("/");
     }
-    if(item == "Create New Shop"){
-       navigate("../create");
-    }
-    if(item == "Shop Information"){
-       navigate("/user/info");
-    }
-     if(item == "Account"){
-       navigate("/account");
-    }
      if(item == "Change Password"){
-       navigate("/password");
+       navigate("password");
     }
 
    }

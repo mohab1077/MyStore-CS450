@@ -9,10 +9,14 @@ import { LoginComponent } from '../components/common/Login';
 
 function Home() {
 
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated ,isAuthenticatedAdmin } = useAuth();
 
   if (isAuthenticated) {
     return <Navigate to="/choose" replace />;
+  }
+
+   if (isAuthenticatedAdmin) {
+    return <Navigate to="/admin" replace />;
   }
   
  const [mode, setMode] = useState<"login" | "signup">("login");

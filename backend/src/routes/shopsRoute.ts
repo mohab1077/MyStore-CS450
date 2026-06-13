@@ -1,7 +1,7 @@
 import express from "express"
 import asyncHandler from "../Errors/asyncHandler";
 import trederMiddleware from "../middlewares/trederMiddleware";
-import { acceptDomain, CreateShop, domainreq, domains, editcategory, editShop, findShop, getAllsearchshop, getbills, getcategory, getpayment, getsearchshop, getshopinfo, gettheme, payment, puttheme, rejectDomain, shopstatus, showbal, showshops, showshopsall, upbills } from "../service/shopService";
+import { acceptDomain, CreateShop, domainreq, domains, editcategory, editShop, findShop, getAllsearchshop, getbills, getcategory, getpayment, getsearchshop, getshopinfo, gettheme, payment, puttheme, rejectDomain, shopstatus, showbal, showshopbill, showshops, showshopsall, upbills } from "../service/shopService";
 import adminMiddleware from "../middlewares/adminMiddleware";
 
 
@@ -106,11 +106,19 @@ router.get("/payments",trederMiddleware, asyncHandler (async(req:any , res)=>{ /
   return res.status(status).json(msg)
 }))
 // 
-
+// for banning shops
 router.get("/showshops",adminMiddleware, asyncHandler (async(req:any , res)=>{  //tested
   const myuser = req?.user?._id
   const page = Number(req.query.page) || 1;
   const {status , msg} = await showshopsall({myuser,page})
+  return res.status(status).json(msg)
+}))
+
+// for who needs to pay
+router.get("/billmang",adminMiddleware, asyncHandler (async(req:any , res)=>{  //tested
+  const myuser = req?.user?._id
+  const page = Number(req.query.page) || 1;
+  const {status , msg} = await showshopbill({myuser,page})
   return res.status(status).json(msg)
 }))
 
