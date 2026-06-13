@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document, Types } from "mongoose";
 
 export interface ITicket extends Document {
-  storeId: Types.ObjectId;
+  storeId: string;
   subject: string;
   decription: string;
   email: string;
@@ -12,8 +12,7 @@ export interface ITicket extends Document {
 const ticketSchema = new Schema<ITicket>(
   {
     storeId: {
-      type: Schema.Types.ObjectId,
-      ref: "shop",
+      type: String,
       required: true,
     },
 

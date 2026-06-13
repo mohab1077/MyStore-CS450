@@ -1,7 +1,6 @@
 import { createBrowserRouter } from "react-router-dom";
 import Home from "../layouts/Home";
 import TraderLayout from "../layouts/TraderLayout";
-import HomePage from "../pages/trader/HomePage";
 import BillsPage from "../pages/trader/BillsPage";
 import Analysis from "../pages/trader/AnalysisPage";
 import CoponsPage from "../pages/trader/CoponsPage";
@@ -18,6 +17,15 @@ import { ProtectedRoute } from "./ProtectedRoutes/ProtectedRoute";
 import EditUserInfoPage from "../pages/trader/TraderInfoPage";
 import ChangePasswordPage from "../pages/trader/ChangePassPage";
 import PasswordResetFlow from "../components/common/ForgetPass";
+import { ProtectedRouteadmin } from "./ProtectedRoutes/ProtectedRouteAdmin";
+import AdminLayout from "../layouts/AdminLayout";
+import ShopMangPage from "../pages/admin/ShopMangPage";
+import InvoicesPage from "../pages/admin/InvoicesPage";
+import BankMangPage from "../pages/admin/BankMangPage";
+import BillsMangPage from "../pages/admin/BillsMangPage";
+import PriceMangPage from "../pages/admin/PriceMangPage";
+import TicketsPage from "../pages/admin/TicketsPage";
+import AdminAnalysis from "../pages/admin/AnalysisPage";
 
 
 export const router = createBrowserRouter([
@@ -36,7 +44,7 @@ export const router = createBrowserRouter([
       path: "/user",
       element: <TraderLayout />, // 👈 layout هنا
       children: [
-         { index: true, path: "order", element: <OrdersPage /> },
+        { index: true, path: "order", element: <OrdersPage /> },
         { path: "invoices", element: <BillsPage /> },
         { path: "analysis", element: <Analysis /> },
         { path: "offers", element: <CoponsPage /> },
@@ -61,7 +69,7 @@ export const router = createBrowserRouter([
         path: "/create",
         element: <CreateShopPage />,
       },
-       {
+      {
         path: "/account",
         element: <EditUserInfoPage />,
       },
@@ -69,6 +77,24 @@ export const router = createBrowserRouter([
         path: "/password",
         element: <ChangePasswordPage />,
       },
+    ],
+  },
+  {
+    element: <ProtectedRouteadmin />,
+    children: [{
+      path: "/admin",
+      element: <AdminLayout />, // 👈 layout هنا
+      children: [
+        { index: true, path: "shop", element: <ShopMangPage /> },
+        { path: "invoices", element: <InvoicesPage /> },
+        { path: "banks", element: <BankMangPage /> },
+        { path: "bills", element: <BillsMangPage /> },
+        { path: "price", element: <PriceMangPage /> },
+        { path: "tickets", element: <TicketsPage /> },
+        { path: "analysis", element: <AdminAnalysis /> },
+
+      ],
+    },
     ],
   },
 

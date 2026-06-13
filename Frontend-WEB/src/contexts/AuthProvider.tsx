@@ -5,6 +5,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(() => {
     return localStorage.getItem("token");
   });
+  const [admintoken, setadmintoken] = useState<string | null>(() => {
+    return localStorage.getItem("admintoken");
+  });
 
   const [storeID, setStoreIDState] = useState<string | null>(() => {
     return localStorage.getItem("storeID");
@@ -23,6 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   })
 
   const isAuthenticated = Boolean(token);
+  const isAuthenticatedAdmin = Boolean(admintoken);
   const isAuthenticatedStroe = Boolean(storeID);
 
   const login = (newToken: string) => {
@@ -30,11 +34,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setToken(newToken);
   };
 
+   const adminlogin = (newToken: string) => {
+    localStorage.setItem("admintoken", newToken);
+    setadmintoken(newToken);
+  };
+
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("storeID");
     setToken(null);
     setStoreIDState(null);
+  };
+
+   const adminlogout = () => {
+    localStorage.removeItem("admintoken");
+    setadmintoken(null);
   };
 
   const setStoreID = (id: string) => {
@@ -55,14 +69,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     <AuthContext.Provider
       value={{
         token,
+        admintoken,
         storeName,
         websiteId,
         storeID,
         logo,
         isAuthenticated,
+        isAuthenticatedAdmin,
         isAuthenticatedStroe,
         login,
+        adminlogin,
         logout,
+        adminlogout,
         setStoreID,
         setShopInfo
       }}

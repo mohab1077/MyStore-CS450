@@ -198,7 +198,7 @@ export function LoginComponent({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { mutate, isPending, error } = useLogin();
-  const { login } = useAuth()
+  const { login , adminlogin } = useAuth()
   const navigate = useNavigate();
 
   const handleLogin = async () => {
@@ -209,8 +209,13 @@ export function LoginComponent({
       },
       {
         onSuccess: (data:any) => {
+          if(data.access == "trader"){
           login(data.msg)
           navigate("/user");
+          }
+          // admin login 
+          adminlogin(data.msg)
+          navigate("/admin");
 
         },
         onError: (error: any) => {

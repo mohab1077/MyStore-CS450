@@ -17,5 +17,5 @@ const doc = await dollarPriceModel.findOneAndUpdate(
 
 export const getPrice = async () =>{
 const find = await dollarPriceModel.findOne({});
- return ({ status: 200, msg:find?.price });
+ return ({ status: 200, msg:find });
 }
