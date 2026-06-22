@@ -1,12 +1,17 @@
-export async function uploadImagesToBackend(
-  files: File[],
-  apiUrl: string = import.meta.env.VITE_API_URL
-): Promise<string[]> {
+import * as ImagePicker from "expo-image-picker";
 
+export async function uploadImagesToBackend(
+  files: ImagePicker.ImagePickerAsset[],
+  apiUrl: string = process.env.EXPO_PUBLIC_API_URL || ""
+): Promise<string[]> {
   const form = new FormData();
 
-  files.forEach((file) => {
-    form.append("images", file);
+  files.forEach((file, index) => {
+    form.append("images", {
+      uri: file.uri,
+      name: file.fileName || `image-${index}.jpg`,
+      type: file.mimeType || "image/jpeg",
+    } as any);
   });
 
   const res = await fetch(`${apiUrl}/upload/images`, {

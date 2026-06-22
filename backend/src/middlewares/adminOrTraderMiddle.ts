@@ -27,6 +27,7 @@ const adminOrTraderMiddle = (req: reb, res: Response, next: NextFunction) => {
         try {
 
             if (err) {
+                console.log(token)
                 res.status(400).send("something wrong")
                 return
             }

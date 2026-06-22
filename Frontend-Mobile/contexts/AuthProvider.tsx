@@ -9,6 +9,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [storeName, setstoreName] = useState<string | null>(null);
   const [websiteId, setwebsiteId] = useState<string | null>(null);
   const [logo, setlogo] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadData = async () => {
@@ -25,6 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setstoreName(storeName);
       setwebsiteId(websiteId);
       setlogo(logo);
+      setLoading(false);
     };
 
     loadData();
@@ -79,6 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         websiteId,
         storeID,
         logo,
+        loading,
         isAuthenticated,
         isAuthenticatedAdmin,
         isAuthenticatedStroe,

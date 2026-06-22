@@ -10,6 +10,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isAuthenticatedAdmin:boolean;
   isAuthenticatedStroe:boolean;
+  loading:boolean;
   login: (token: string) => void;
   adminlogin: (token: string) => void;
   logout: () => void;

@@ -6,9 +6,10 @@ export const api = axios.create({
   
 });
 
-api.interceptors.request.use((config) => {
-  const token = AsyncStorage.getItem("token"); 
-  const AdminToken = AsyncStorage.getItem("admintoken"); 
+api.interceptors.request.use(async (config) => {
+  const token = await AsyncStorage.getItem("token"); 
+  const AdminToken = await AsyncStorage.getItem("admintoken"); 
+  
 
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

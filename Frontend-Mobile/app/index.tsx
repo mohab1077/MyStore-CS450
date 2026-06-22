@@ -1,26 +1,25 @@
-import { View, Text, StyleSheet } from "react-native";
+import { Redirect } from "expo-router";
+import { ActivityIndicator, View } from "react-native";
+import { useAuth } from "../contexts/AuthProvider";
 
-export default function Home() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>
-        Home Page
-      </Text>
-    </View>
-  );
+export default function Index() {
+  const { token, admintoken, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <View>
+        <ActivityIndicator />
+      </View>
+    );
+  }
+
+  if (admintoken) {
+    return <Redirect href="/" />;
+  }
+
+  if (token) {
+    return <Redirect href="/trader/selectshop" />;
+  }
+
+  return <Redirect href="/login" />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#0f172a", // slate-900
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  title: {
-    color: "#ffffff",
-    fontSize: 24,
-    fontWeight: "bold",
-  },
-});
