@@ -13,6 +13,7 @@ import Toast from "react-native-toast-message";
 import { BarChart } from "react-native-chart-kit";
 
 import { useAuth } from "../../../contexts/AuthProvider";
+import { useGetAdminHistorySells } from "../../../features/orders/hooks/useGetAdminHistorySells";
 
 
 
@@ -195,16 +196,16 @@ function MetricCard({
 }
 
 export default function ActivityInsightsChart() {
-  const { storeID } = useAuth();
+ 
 
   const [filter, setFilter] = useState<FilterKey>("7d");
   const [points, setPoints] = useState<Point[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const { mutateAsync } = useGetTraderHistorySells();
+  const { mutateAsync } = useGetAdminHistorySells();
 
   useEffect(() => {
-    if (!storeID) return;
+   
 
     let ignore = false;
 
@@ -217,7 +218,6 @@ export default function ActivityInsightsChart() {
         const results = await Promise.all(
           ranges.map(async (range) => {
             const res = await mutateAsync({
-              storeId: storeID!,
               startDate: range.startDate,
               endDate: range.endDate,
             });
@@ -255,7 +255,7 @@ export default function ActivityInsightsChart() {
     return () => {
       ignore = true;
     };
-  }, [storeID, filter]);
+  }, [filter]);
 
   const totalSales = useMemo(() => {
     return points.reduce((acc, point) => acc + point.sales, 0);
@@ -274,13 +274,6 @@ export default function ActivityInsightsChart() {
     ],
   };
 
-  if (!storeID) {
-    return (
-      <SafeAreaView style={styles.centerScreen}>
-        <Text style={styles.errorText}>No store selected</Text>
-      </SafeAreaView>
-    );
-  }
 
   return (
     <SafeAreaView style={styles.container}>

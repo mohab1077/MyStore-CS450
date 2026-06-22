@@ -15,7 +15,7 @@ export default function TraderLayout() {
         options={{
           title: "Shop Mangement",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="cube-outline" size={size} color={color} />
+            <Ionicons name="storefront-outline" size={size} color={color} />
           ),
         }}
       />
@@ -25,7 +25,7 @@ export default function TraderLayout() {
         options={{
           title: "Bills",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="receipt-outline" size={size} color={color} />
+            <Ionicons name="cash-outline" size={size} color={color} />
           ),
         }}
       />
