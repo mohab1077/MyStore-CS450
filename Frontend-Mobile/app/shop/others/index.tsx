@@ -125,7 +125,7 @@ export default function MorePage() {
             title="Customers"
             subtitle="View and manage store customers"
             onPress={() => {
-              // router.push("/shop/customers");
+               router.push("shop/others/customer");
             }}
           />
 

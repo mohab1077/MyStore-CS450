@@ -40,7 +40,7 @@ export default function login() {
           }
 
           adminlogin(data.msg);
-          //router.replace("/admin");
+          router.replace("admin/shopmang");
         },
 
         onError: (error: any) => {

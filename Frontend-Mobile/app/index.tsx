@@ -14,7 +14,7 @@ export default function Index() {
   }
 
   if (admintoken) {
-    return <Redirect href="/" />;
+    return <Redirect href="admin/shopmang" />;
   }
 
   if (token) {
