@@ -8,7 +8,9 @@ import {
   Image,
 } from "react-native";
 import Toast from "react-native-toast-message";
-import { useAuth } from "../../contexts/AuthProvider";
+
+import { router } from "expo-router";
+import { useAuth } from "../../../contexts/AuthProvider";
 
 type MoreItemProps = {
   icon: string;
@@ -65,7 +67,7 @@ export default function MorePage() {
       text1: "Logged out",
     });
 
-    // router.replace("/");
+    router.replace("/");
   };
 
   return (
@@ -96,7 +98,7 @@ export default function MorePage() {
             title="Design Management"
             subtitle="Customize your store appearance"
             onPress={() => {
-              // router.push("/shop/design");
+             router.push("shop/others/design");
             }}
           />
 
@@ -105,7 +107,7 @@ export default function MorePage() {
             title="Offers and Discount"
             subtitle="Manage discounts and store offers"
             onPress={() => {
-              // router.push("/shop/offers");
+              router.push("shop/others/copon");
             }}
           />
 
@@ -114,7 +116,7 @@ export default function MorePage() {
             title="Payments"
             subtitle="Manage payment methods and requests"
             onPress={() => {
-              // router.push("/shop/payments");
+              router.push("shop/others/payments");
             }}
           />
 
@@ -132,7 +134,7 @@ export default function MorePage() {
             title="Analysis"
             subtitle="View store performance and insights"
             onPress={() => {
-              // router.push("/shop/analysis");
+              router.push("shop/others/analysis");
             }}
           />
         </View>
@@ -145,7 +147,7 @@ export default function MorePage() {
             title="Switch Shop"
             subtitle="Select another store to manage"
             onPress={() => {
-              // router.push("/selectshop");
+              router.replace("trader/selectshop");
             }}
           />
 
@@ -154,7 +156,7 @@ export default function MorePage() {
             title="Create New Shop"
             subtitle="Add another store to your account"
             onPress={() => {
-              // router.push("/createshop");
+              router.push("shop/others/createshop");
             }}
           />
 
@@ -163,7 +165,7 @@ export default function MorePage() {
             title="Shop Information"
             subtitle="Edit store information and details"
             onPress={() => {
-              // router.push("/shop/info");
+              router.push("shop/others/shopinfo");
             }}
           />
         </View>
@@ -176,7 +178,7 @@ export default function MorePage() {
             title="Account Information"
             subtitle="Edit your personal account details"
             onPress={() => {
-              // router.push("/account");
+               router.push("shop/others/traderinfo");
             }}
           />
 
@@ -185,7 +187,7 @@ export default function MorePage() {
             title="Change Password"
             subtitle="Update your account password"
             onPress={() => {
-              // router.push("/password");
+              router.push("shop/others/changepass");
             }}
           />
         </View>
