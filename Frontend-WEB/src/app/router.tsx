@@ -26,6 +26,13 @@ import BillsMangPage from "../pages/admin/BillsMangPage";
 import PriceMangPage from "../pages/admin/PriceMangPage";
 import TicketsPage from "../pages/admin/TicketsPage";
 import AdminAnalysis from "../pages/admin/AnalysisPage";
+import ProductView from "../components/customers/Product";
+import BagPage from "../components/customers/Cart";
+import AuthPage from "../components/customers/Login";
+import ResetPasswordPage from "../components/customers/ForgetPass";
+import SignupPage from "../components/customers/Signup";
+import Myorder from "../components/customers/Myorder";
+import EditCustomerPage from "../components/customers/EditInfo";
 
 
 export const router = createBrowserRouter([
@@ -108,6 +115,12 @@ export const router = createBrowserRouter([
       },
 
     ],
+  },
+
+  {
+    path :"/customer" ,
+    element: <EditCustomerPage />
+
   }
 
 
