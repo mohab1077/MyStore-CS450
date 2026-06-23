@@ -584,6 +584,7 @@ export default function ProductPage() {
     }
 
     return (
+        
         <SafeAreaView style={styles.container}>
             <ScrollView showsVerticalScrollIndicator={false}>
                 <ProductManagementPage

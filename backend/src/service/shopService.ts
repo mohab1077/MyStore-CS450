@@ -34,7 +34,7 @@ export const findShop = async ({ websiteId }: Ifind) => {
 
 }
 
-export const getshopinfo = async ({id,myuser}:any)=>{
+export const getshopinfo = async ({ id, myuser }: any) => {
     const find = await shopModel.findById(id);
     if (!find) {
         return ({ status: 400, msg: "this id not found on db" });
@@ -57,10 +57,10 @@ interface Ieditshop {
     defaultCurrency: string;
     id: string;
     LyPayInfo: IlyPay;
-    myuser:any
+    myuser: any
 
 }
-export const editShop = async ({ ShopName, logo, description, shopNumber, defaultCurrency, id, LyPayInfo,myuser }: Ieditshop) => {
+export const editShop = async ({ ShopName, logo, description, shopNumber, defaultCurrency, id, LyPayInfo, myuser }: Ieditshop) => {
     const find = await shopModel.findById(id);
     if (!find) {
         return ({ status: 400, msg: "this id not found on db" });
@@ -84,7 +84,7 @@ interface Ishow {
     myuser: any
 }
 export const showshops = async ({ myuser }: Ishow) => {
-    const find = await shopModel.find({ userId: myuser }, { _id: 1, ShopName: 1, logo: 1 ,Status:1 });
+    const find = await shopModel.find({ userId: myuser }, { _id: 1, ShopName: 1, logo: 1, Status: 1 });
     if (!find) {
         return ({ status: 400, msg: "No shops found." });
     }
@@ -123,8 +123,8 @@ export const editcategory = async ({ id, categorys, myuser }: ieditcategory) => 
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    if(find.Status == 'banned'){
-         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    if (find.Status == 'banned') {
+        return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
     find.category = categorys;
     find.save();
@@ -143,8 +143,8 @@ export const domainreq = async ({ id, domain, myuser }: Idomain) => {
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    if(find.Status == 'banned'){
-         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    if (find.Status == 'banned') {
+        return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
     if (find.domain != "") {
         return ({ status: 401, msg: "you already requested for a domain before for more information please contact us" });
@@ -235,8 +235,8 @@ export const payment = async ({ myuser, storeId, payments }: Ipayment) => {
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    if(find.Status == 'banned'){
-         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    if (find.Status == 'banned') {
+        return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
     for (const a of payments) {
         if (a == 'Lypay') {
@@ -267,10 +267,10 @@ export const getpayment = async ({ myuser, storeId }: any) => {
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    if(find.Status == 'banned'){
-         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    if (find.Status == 'banned') {
+        return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
-    
+
     return ({ status: 200, msg: find.activePayments });
 }
 
@@ -296,10 +296,17 @@ export const showshopsall = async ({ myuser, page }: Ishowalls) => {//pagination
 
 export const showshopbill = async ({ myuser, page }: Ishowalls) => {//pagination !!
     const skip = (page - 1) * LIMIT;
-    const find = await shopModel.find({ balance: { $gte: 1 } }).sort({ createdAt: -1 })
+    const find = await shopModel.find({
+        balance: { $gte: 1 }, Status: "active",
+        "bankinfo.status": "approved",
+    }).sort({ createdAt: -1 })
         .skip(skip)
         .limit(LIMIT);
-    const total = await shopModel.countDocuments({});
+    const total = await shopModel.countDocuments({
+        balance: { $gte: 1 },
+        Status: "active",
+        "bankinfo.status": "approved"
+    });
     return ({
         status: 200, msg: {
             data: find,
@@ -432,15 +439,15 @@ export const gettheme = async ({ myuser, storeId }: any) => {
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    if(find.Status == 'banned'){
-         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    if (find.Status == 'banned') {
+        return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
-    
+
     return ({ status: 200, msg: find.themes });
 }
 
 
-export const puttheme = async ({myuser,storeId,bgColor,btColor}:any) => {
+export const puttheme = async ({ myuser, storeId, bgColor, btColor }: any) => {
     const find = await shopModel.findById(storeId);
     if (!find) {
         return ({ status: 400, msg: " shop not found." });
@@ -448,12 +455,12 @@ export const puttheme = async ({myuser,storeId,bgColor,btColor}:any) => {
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    if(find.Status == 'banned'){
-         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+    if (find.Status == 'banned') {
+        return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
-   find.themes.bgColor = bgColor
-   find.themes.btColor = btColor
-   await find.save()
-    
+    find.themes.bgColor = bgColor
+    find.themes.btColor = btColor
+    await find.save()
+
     return ({ status: 200, msg: "colors has been updated" });
 }

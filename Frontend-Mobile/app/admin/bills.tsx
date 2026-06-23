@@ -14,8 +14,25 @@ import Toast from "react-native-toast-message";
 import { useUpdateBills } from "../../features/shop/hooks/useUpdateBills";
 import { queryClient } from "../../api/queryClient";
 import { useGetShopBills } from "../../features/shop/hooks/useGetALLShopBills";
+import * as Clipboard from "expo-clipboard";
+import { Ionicons } from "@expo/vector-icons";
 
+const copyText = async (text: string) => {
+  await Clipboard.setStringAsync(text);
 
+  Toast.show({
+    type: "success",
+    text1: "Copied",
+    text2: text,
+  });
+};
+
+interface IBankInfo {
+  iban: string;
+  bankName: string;
+  name: string;
+  status: "approved" | "pending" | "rejected";
+}
 
 type BillRow = {
   _id: string;
@@ -23,6 +40,7 @@ type BillRow = {
   lastCalculatedBalance: string;
   websiteId: string;
   ShopName: string;
+  bankinfo: IBankInfo | null;
 };
 
 type BillsResponse = {
@@ -95,6 +113,42 @@ function BillDetailsModal({
             <Text style={styles.label}>Last calculated</Text>
             <Text style={styles.value}>
               {formatDate(bill.lastCalculatedBalance)}
+            </Text>
+            <Text style={styles.label}>Bank Name</Text>
+            <Text style={styles.value}>
+              {bill.bankinfo?.bankName ?? "-"}
+            </Text>
+
+            <Text style={styles.label}>Account Name</Text>
+            <Text style={styles.value}>
+              {bill.bankinfo?.name ?? "-"}
+            </Text>
+
+            <Text style={styles.label}>IBAN</Text>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <Text style={styles.value}>
+                {bill.bankinfo?.iban ?? "-"}
+              </Text>
+
+              <TouchableOpacity
+                onPress={() =>
+                  bill.bankinfo?.iban &&
+                  Clipboard.setStringAsync(bill.bankinfo.iban)
+                }
+              >
+                <Ionicons name="copy-outline" size={20} color="#18181b" />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.label}>Bank Status</Text>
+            <Text style={styles.value}>
+              {bill.bankinfo?.status ?? "-"}
             </Text>
           </View>
         </View>

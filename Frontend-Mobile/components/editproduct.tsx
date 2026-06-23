@@ -9,6 +9,8 @@ import {
   ScrollView,
   Image,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import Toast from "react-native-toast-message";
 import { useAuth } from "../contexts/AuthProvider";
@@ -184,6 +186,10 @@ export default function EditProductModal({
 
   return (
     <Modal visible={open} animationType="slide" transparent>
+      <KeyboardAvoidingView
+    style={{ flex: 1 }}
+    behavior={Platform.OS === "ios" ? "padding" : "height"}
+  >
       <View style={styles.overlay}>
         <View style={styles.modal}>
           <View style={styles.header}>
@@ -194,7 +200,7 @@ export default function EditProductModal({
             </TouchableOpacity>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false}>
+          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             <Text style={styles.label}>Name</Text>
             <TextInput
               value={form.name}
@@ -384,6 +390,7 @@ export default function EditProductModal({
           </ScrollView>
         </View>
       </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

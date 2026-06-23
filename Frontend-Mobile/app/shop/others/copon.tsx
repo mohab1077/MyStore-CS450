@@ -9,6 +9,8 @@ import {
   ActivityIndicator,
   Modal,
   TextInput,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import Toast from "react-native-toast-message";
 
@@ -16,6 +18,8 @@ import { useAuth } from "../../../contexts/AuthProvider";
 import { useCreateCopon } from "../../../features/copons/hooks/useCreateCopon";
 import { useShowCopons } from "../../../features/copons/hooks/useShowCopons";
 import { useDeleteCopon } from "../../../features/copons/hooks/useDeleteCopon";
+import { Ionicons } from "@expo/vector-icons";
+import * as Clipboard from "expo-clipboard";
 
 type CouponRow = {
   _id: string;
@@ -116,6 +120,10 @@ function CouponFormModal({
 
   return (
     <Modal visible={open} animationType="slide" transparent>
+      <KeyboardAvoidingView
+    style={{ flex: 1 }}
+    behavior={Platform.OS === "ios" ? "padding" : "height"}
+  >
       <View style={styles.overlay}>
         <View style={styles.formModal}>
           <View style={styles.handle} />
@@ -174,6 +182,7 @@ function CouponFormModal({
           </TouchableOpacity>
         </View>
       </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -191,6 +200,10 @@ function CouponDetailsModal({
 
   return (
     <Modal visible={open} animationType="slide" transparent>
+      <KeyboardAvoidingView
+    style={{ flex: 1 }}
+    behavior={Platform.OS === "ios" ? "padding" : "height"}
+  >
       <View style={styles.overlay}>
         <View style={styles.detailsModal}>
           <View style={styles.handle} />
@@ -212,7 +225,26 @@ function CouponDetailsModal({
 
           <View style={styles.detailsCard}>
             <Text style={styles.label}>Coupon code</Text>
-            <Text style={styles.value}>{coupon.Code}</Text>
+            
+
+               <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <Text style={styles.value}>{coupon.Code}</Text>
+
+              <TouchableOpacity
+                onPress={() =>
+                  coupon.Code &&
+                  Clipboard.setStringAsync(coupon.Code)
+                }
+              >
+                <Ionicons name="copy-outline" size={20} color="#18181b" />
+              </TouchableOpacity>
+               </View>
 
             <Text style={styles.label}>Discount value</Text>
             <Text style={styles.value}>{coupon.value}%</Text>
@@ -225,6 +257,7 @@ function CouponDetailsModal({
           </View>
         </View>
       </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

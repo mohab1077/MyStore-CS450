@@ -16,17 +16,40 @@ export const createBank = async ({ myuser, storeId, iban, bankName, name }: Iban
     if (find.Status == 'banned') {
         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
-    const findBank = await bankInfoModel.findOne({ userId: myuser })
+    const findBank = await bankInfoModel.findOne({ shopId: storeId })
     if (findBank) {
         findBank.iban = iban;
         findBank.bankName = bankName;
         findBank.name = name;
         findBank.status = 'pending'
+        if (!find.bankinfo) {
+            find.bankinfo = {
+                id: findBank._id,
+                iban: "",
+                bankName: "",
+                name: "",
+                status: "pending",
+            };
+        }
+        find.bankinfo.name = name;
+        find.bankinfo.bankName = bankName
+        find.bankinfo.iban = iban;
+        find.bankinfo.status = 'pending'
         await findBank.save();
+        await find.save();
         return ({ status: 201, msg: "bank information has been updated successfully." });
     }
-    const bank = await bankInfoModel.create({ iban, bankName, name, userId: myuser })
-    find.bankinfo = bank._id;
+    const bank = await bankInfoModel.create({ iban, bankName, name, shopId: storeId })
+    if (!find.bankinfo) {
+        find.bankinfo = {
+            id: bank._id,
+            iban: bank.iban,
+            bankName: bank.bankName,
+            name: bank.name,
+            status: 'pending'
+        };
+    }
+
     await find.save();
     return ({ status: 201, msg: " bank information has been Created successfully." });
 }
@@ -41,8 +64,8 @@ export const getBank = async ({ myuser, storeId }: Igetbank) => {
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    const findbank = await bankInfoModel.findOne({ userId: myuser });
-    return ({ status: 200, msg: findbank });
+
+    return ({ status: 200, msg: find.bankinfo });
 
 }
 
@@ -73,11 +96,21 @@ interface Iacceptbank {
 }
 export const acceptbank = async ({ _id }: Iacceptbank) => {
     const find = await bankInfoModel.findById(_id);
+    const shop = await shopModel.findOne({
+        "bankinfo.id": _id,
+    });
     if (!find) {
         return ({ status: 400, msg: "not found" });
     }
+    if (!shop) {
+        return ({ status: 400, msg: "not found" });
+    }
+    console.log(shop)
+    shop.bankinfo!.status = "approved"
     find.status = "approved";
     await find.save();
+    await shop.save();
+
     return ({ status: 200, msg: "bank info approved" });
 }
 

@@ -9,6 +9,8 @@ import {
   ScrollView,
   Image,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import Toast from "react-native-toast-message";
@@ -142,139 +144,144 @@ export default function AddProductModal({
 
   return (
     <Modal visible={open} animationType="slide" transparent>
-      <View style={styles.overlay}>
-        <View style={styles.modal}>
-          <View style={styles.header}>
-            <Text style={styles.title}>Add Product</Text>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
+        <View style={styles.overlay}>
+          <View style={styles.modal}>
+            <View style={styles.header}>
+              <Text style={styles.title}>Add Product</Text>
 
-            <TouchableOpacity onPress={() => setOpen(false)}>
-              <Text style={styles.close}>×</Text>
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <TextInput
-              placeholder="Product name"
-              value={form.name}
-              onChangeText={(value) =>
-                setForm((prev) => ({ ...prev, name: value }))
-              }
-              style={styles.input}
-            />
-
-            <TextInput
-              placeholder="Price"
-              value={form.price}
-              keyboardType="numeric"
-              onChangeText={(value) =>
-                setForm((prev) => ({ ...prev, price: value }))
-              }
-              style={styles.input}
-            />
-
-            <TextInput
-              placeholder="Description"
-              value={form.description}
-              multiline
-              onChangeText={(value) =>
-                setForm((prev) => ({ ...prev, description: value }))
-              }
-              style={[styles.input, styles.textArea]}
-            />
-
-            <TouchableOpacity style={styles.uploadBox} onPress={pickImages}>
-              <Text style={styles.uploadText}>📷 Click to upload images</Text>
-            </TouchableOpacity>
-
-            {images.length > 0 && (
-              <View style={styles.imageGrid}>
-                {images.map((img, index) => (
-                  <View key={img.uri} style={styles.previewWrap}>
-                    <Image source={{ uri: img.uri }} style={styles.preview} />
-
-                    <TouchableOpacity
-                      style={styles.removeImage}
-                      onPress={() => removeImage(index)}
-                    >
-                      <Text style={styles.removeText}>×</Text>
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </View>
-            )}
-
-            <View style={styles.row}>
-              <TextInput
-                placeholder="Attribute name"
-                value={form.attributeName}
-                onChangeText={(value) =>
-                  setForm((prev) => ({ ...prev, attributeName: value }))
-                }
-                style={[styles.input, styles.halfInput]}
-              />
-
-              <TextInput
-                placeholder="Attribute value"
-                value={form.attributeValue}
-                onChangeText={(value) =>
-                  setForm((prev) => ({ ...prev, attributeValue: value }))
-                }
-                style={[styles.input, styles.halfInput]}
-              />
+              <TouchableOpacity onPress={() => setOpen(false)}>
+                <Text style={styles.close}>×</Text>
+              </TouchableOpacity>
             </View>
 
-            <TextInput
-              placeholder="Stock"
-              value={form.stock}
-              keyboardType="numeric"
-              onChangeText={(value) =>
-                setForm((prev) => ({ ...prev, stock: value }))
-              }
-              style={styles.input}
-            />
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              <TextInput
+                placeholder="Product name"
+                value={form.name}
+                onChangeText={(value) =>
+                  setForm((prev) => ({ ...prev, name: value }))
+                }
+                style={styles.input}
+              />
 
-            <Text style={styles.label}>Category</Text>
+              <TextInput
+                placeholder="Price"
+                value={form.price}
+                keyboardType="numeric"
+                onChangeText={(value) =>
+                  setForm((prev) => ({ ...prev, price: value }))
+                }
+                style={styles.input}
+              />
 
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <View style={styles.categoryRow}>
-                {categories.map((cat: string) => (
-                  <TouchableOpacity
-                    key={cat}
-                    onPress={() =>
-                      setForm((prev) => ({ ...prev, category: cat }))
-                    }
-                    style={[
-                      styles.categoryChip,
-                      form.category === cat && styles.categoryChipActive,
-                    ]}
-                  >
-                    <Text
+              <TextInput
+                placeholder="Description"
+                value={form.description}
+                multiline
+                onChangeText={(value) =>
+                  setForm((prev) => ({ ...prev, description: value }))
+                }
+                style={[styles.input, styles.textArea]}
+              />
+
+              <TouchableOpacity style={styles.uploadBox} onPress={pickImages}>
+                <Text style={styles.uploadText}>📷 Click to upload images</Text>
+              </TouchableOpacity>
+
+              {images.length > 0 && (
+                <View style={styles.imageGrid}>
+                  {images.map((img, index) => (
+                    <View key={img.uri} style={styles.previewWrap}>
+                      <Image source={{ uri: img.uri }} style={styles.preview} />
+
+                      <TouchableOpacity
+                        style={styles.removeImage}
+                        onPress={() => removeImage(index)}
+                      >
+                        <Text style={styles.removeText}>×</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ))}
+                </View>
+              )}
+
+              <View style={styles.row}>
+                <TextInput
+                  placeholder="Attribute name"
+                  value={form.attributeName}
+                  onChangeText={(value) =>
+                    setForm((prev) => ({ ...prev, attributeName: value }))
+                  }
+                  style={[styles.input, styles.halfInput]}
+                />
+
+                <TextInput
+                  placeholder="Attribute value"
+                  value={form.attributeValue}
+                  onChangeText={(value) =>
+                    setForm((prev) => ({ ...prev, attributeValue: value }))
+                  }
+                  style={[styles.input, styles.halfInput]}
+                />
+              </View>
+
+              <TextInput
+                placeholder="Stock"
+                value={form.stock}
+                keyboardType="numeric"
+                onChangeText={(value) =>
+                  setForm((prev) => ({ ...prev, stock: value }))
+                }
+                style={styles.input}
+              />
+
+              <Text style={styles.label}>Category</Text>
+
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                <View style={styles.categoryRow}>
+                  {categories.map((cat: string) => (
+                    <TouchableOpacity
+                      key={cat}
+                      onPress={() =>
+                        setForm((prev) => ({ ...prev, category: cat }))
+                      }
                       style={[
-                        styles.categoryText,
-                        form.category === cat && styles.categoryTextActive,
+                        styles.categoryChip,
+                        form.category === cat && styles.categoryChipActive,
                       ]}
                     >
-                      {cat}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </ScrollView>
+                      <Text
+                        style={[
+                          styles.categoryText,
+                          form.category === cat && styles.categoryTextActive,
+                        ]}
+                      >
+                        {cat}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </ScrollView>
 
-            <TouchableOpacity
-              style={[styles.submitButton, isPending && styles.disabledButton]}
-              disabled={isPending}
-              onPress={handleSubmit}
-            >
-              {isPending ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <Text style={styles.submitText}>Submit</Text>
-              )}
-            </TouchableOpacity>
-          </ScrollView>
+              <TouchableOpacity
+                style={[styles.submitButton, isPending && styles.disabledButton]}
+                disabled={isPending}
+                onPress={handleSubmit}
+              >
+                {isPending ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <Text style={styles.submitText}>Submit</Text>
+                )}
+              </TouchableOpacity>
+            </ScrollView>
+          </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

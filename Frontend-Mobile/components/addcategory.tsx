@@ -7,6 +7,8 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import Toast from "react-native-toast-message";
 import { useAuth } from "../contexts/AuthProvider";
@@ -94,73 +96,79 @@ export default function CategoryModal({
 
   return (
     <Modal visible={open} animationType="slide" transparent>
-      <View style={styles.overlay}>
-        <View style={styles.modal}>
-          <View style={styles.header}>
-            <Text style={styles.title}>
-              Categories
-            </Text>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
+        <View style={styles.overlay}>
+          <View style={styles.modal}>
+            <View style={styles.header}>
+              <Text style={styles.title}>
+                Categories
+              </Text>
+
+              <TouchableOpacity
+                onPress={() => setOpen(false)}
+              >
+                <Text style={styles.close}>×</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.addRow}>
+              <TextInput
+                value={newCategory}
+                onChangeText={setNewCategory}
+                placeholder="New category"
+                style={styles.input}
+              />
+
+              <TouchableOpacity
+                style={styles.addButton}
+                onPress={addCategory}
+              >
+                <Text style={styles.addButtonText}>
+                  Add
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView
+              style={styles.categoriesBox}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+            >
+              {categories.map((item) => (
+                <View
+                  key={item}
+                  style={styles.categoryItem}
+                >
+                  <Text style={styles.categoryName}>
+                    {item}
+                  </Text>
+
+                  <TouchableOpacity
+                    onPress={() => removeCategory(item)}
+                  >
+                    <Text style={styles.deleteText}>
+                      Delete
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </ScrollView>
 
             <TouchableOpacity
-              onPress={() => setOpen(false)}
+              disabled={isPending}
+              style={styles.saveButton}
+              onPress={saveCategories}
             >
-              <Text style={styles.close}>×</Text>
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.addRow}>
-            <TextInput
-              value={newCategory}
-              onChangeText={setNewCategory}
-              placeholder="New category"
-              style={styles.input}
-            />
-
-            <TouchableOpacity
-              style={styles.addButton}
-              onPress={addCategory}
-            >
-              <Text style={styles.addButtonText}>
-                Add
+              <Text style={styles.saveText}>
+                Save Categories
               </Text>
             </TouchableOpacity>
           </View>
-
-          <ScrollView
-            style={styles.categoriesBox}
-            showsVerticalScrollIndicator={false}
-          >
-            {categories.map((item) => (
-              <View
-                key={item}
-                style={styles.categoryItem}
-              >
-                <Text style={styles.categoryName}>
-                  {item}
-                </Text>
-
-                <TouchableOpacity
-                  onPress={() => removeCategory(item)}
-                >
-                  <Text style={styles.deleteText}>
-                    Delete
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            ))}
-          </ScrollView>
-
-          <TouchableOpacity
-            disabled={isPending}
-            style={styles.saveButton}
-            onPress={saveCategories}
-          >
-            <Text style={styles.saveText}>
-              Save Categories
-            </Text>
-          </TouchableOpacity>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

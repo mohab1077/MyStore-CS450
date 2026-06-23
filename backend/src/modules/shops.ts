@@ -1,12 +1,20 @@
 import mongoose, { Schema, Document, Types } from "mongoose";
-interface themee{
-  bgColor:string;
-  btColor:string
+interface themee {
+  bgColor: string;
+  btColor: string
 }
 interface IlyPay {
   name: string;
   BankName: string;
   Iban: string;
+}
+
+interface IBankInfo {
+  id: Types.ObjectId;
+  iban: string;
+  bankName: string;
+  name: string;
+  status: "approved" | "pending" |"rejected";
 }
 const def: IlyPay = { name: "", BankName: "", Iban: "" }
 export interface Ishop extends Document {
@@ -26,9 +34,36 @@ export interface Ishop extends Document {
   lastCalculatedBalance: Date;
   activePayments: string[];
   LyPayInfo: IlyPay;
-  bankinfo : Types.ObjectId
+  bankinfo: IBankInfo | null;
   // here u add the bankinfo id
 }
+
+const bankInfoSchema = new Schema<IBankInfo>(
+  {
+    id: {
+      type: Schema.Types.ObjectId,
+      required: true,
+    },
+    iban: {
+      type: String,
+      default: "",
+    },
+    bankName: {
+      type: String,
+      default: "",
+    },
+    name: {
+      type: String,
+      default: "",
+    },
+    status: {
+      type: String,
+      enum: ["approved", "pending","rejected"],
+      default: "pending",
+    }
+  },
+  { _id: false }
+);
 
 const themeSchema = new Schema<themee>(
   {
@@ -48,9 +83,9 @@ const themeSchema = new Schema<themee>(
 
 const lyPaySchema = new Schema<IlyPay>(
   {
-    name: { type: String ,default: "" },
-    BankName: { type: String , default: "" },
-    Iban: { type: String , default: ""},
+    name: { type: String, default: "" },
+    BankName: { type: String, default: "" },
+    Iban: { type: String, default: "" },
   },
 
   { _id: false }
@@ -104,7 +139,7 @@ const shopSchema = new Schema<Ishop>(
     themes: {
       type: themeSchema,
       default: () => ({})
-     
+
     },
 
     domain: {
@@ -141,10 +176,9 @@ const shopSchema = new Schema<Ishop>(
       type: lyPaySchema,
       default: def
     },
-    bankinfo:{
-      type: Schema.Types.ObjectId,
-      ref:"bankInfo",
-      default :null
+    bankinfo: {
+      type: bankInfoSchema,
+      default: null,
     }
 
   },

@@ -9,6 +9,8 @@ import {
   ActivityIndicator,
   Modal,
   TextInput,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import Toast from "react-native-toast-message";
 import { useAuth } from "../../contexts/AuthProvider";
@@ -130,6 +132,10 @@ function BankInfoModal({
 
   return (
     <Modal visible={open} animationType="slide" transparent>
+      <KeyboardAvoidingView
+    style={{ flex: 1 }}
+    behavior={Platform.OS === "ios" ? "padding" : "height"}
+  >
       <View style={styles.overlay}>
         <View style={styles.bankModal}>
           <View style={styles.handle} />
@@ -148,7 +154,7 @@ function BankInfoModal({
               <Text style={styles.mutedText}>Loading bank information...</Text>
             </View>
           ) : (
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <Text style={styles.label}>Account Name</Text>
               <TextInput
                 value={form.name}
@@ -198,6 +204,7 @@ function BankInfoModal({
           )}
         </View>
       </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

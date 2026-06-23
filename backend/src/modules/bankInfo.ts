@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document, Types } from "mongoose";
 
 export interface IBankInfo extends Document {
-  userId: Types.ObjectId;
+  shopId: Types.ObjectId;
   iban: string;
   bankName: string;
   name: string;
@@ -10,9 +10,9 @@ export interface IBankInfo extends Document {
 
 const bankInfoSchema = new Schema<IBankInfo>(
   {
-    userId: {
+    shopId: {
       type: Schema.Types.ObjectId,
-      ref: "user",
+      ref: "shop",
       required: true,
     },
 

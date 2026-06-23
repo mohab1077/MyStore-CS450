@@ -7,7 +7,7 @@ import { useGetTraderDaySells } from "../hooks/useGetTraderDaySells";
 
 
 type OrderItem = {
-  ProductName: string;
+  name: string;
   quantity: number;
 
 };
@@ -133,7 +133,7 @@ function OrderSidePanel({ open, onClose, order }: OrderSidePanelProps) {
                 <div className="rounded-2xl border border-zinc-200 bg-white p-4">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <h3 className="text-base font-semibold text-zinc-900 sm:text-lg">{item.ProductName}</h3>
+                      <h3 className="text-base font-semibold text-zinc-900 sm:text-lg">{item.name}</h3>
                     </div>
 
                     <span className="shrink-0 rounded-full bg-zinc-100 px-3 py-1 text-sm font-medium text-zinc-700">

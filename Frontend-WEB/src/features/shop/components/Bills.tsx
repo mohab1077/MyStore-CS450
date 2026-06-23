@@ -8,12 +8,19 @@ import { getShopBills } from "../api/getALLShopBills";
 import { useGetShopBills } from "../hooks/useGetALLShopBills";
 import { queryClient } from "../../../app/queryClient";
 
+interface IBankInfo {
+    iban: string;
+    bankName: string;
+    name: string;
+    status: "approved" | "pending" | "rejected";
+}
 type BillRow = {
     _id: string;
     balance: number;
     lastCalculatedBalance: string;
     websiteId: string;
     ShopName: string;
+    bankinfo: IBankInfo | null;
 };
 
 type BillsResponse = {
@@ -110,6 +117,25 @@ function BillSidePanel({
                         <span className="text-zinc-500">Last calculated</span>
                         <span className="font-medium text-zinc-900">
                             {formatDate(bill.lastCalculatedBalance)}
+                        </span>
+                        <span className="text-zinc-500">Bank Name</span>
+                        <span className="font-medium text-zinc-900">
+                            {bill.bankinfo?.bankName ?? "-"}
+                        </span>
+
+                        <span className="text-zinc-500">Account Name</span>
+                        <span className="font-medium text-zinc-900">
+                            {bill.bankinfo?.name ?? "-"}
+                        </span>
+
+                        <span className="text-zinc-500">IBAN</span>
+                        <span className="font-medium text-zinc-900 break-all">
+                            {bill.bankinfo?.iban ?? "-"}
+                        </span>
+
+                        <span className="text-zinc-500">Status</span>
+                        <span className="font-medium text-zinc-900">
+                            {bill.bankinfo?.status ?? "-"}
                         </span>
                     </div>
                 </div>
