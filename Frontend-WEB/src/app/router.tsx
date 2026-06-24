@@ -31,6 +31,10 @@ import ProductView from "../pages/customers/ProductPage";
 import AuthPage from "../pages/customers/LoginPage";
 import SignupPage from "../pages/customers/SignupPage";
 import ForgetPassPage from "../pages/customers/ForgetPassPage";
+import MyorderPage from "../pages/customers/MyorderPage";
+import CartPage from "../pages/customers/CartPage";
+import EditInfoPage from "../pages/customers/EditInfoPage";
+import { ProtectedRouteCustomer } from "./ProtectedRoutes/ProtectedRouteCustomer";
 
 
 
@@ -120,13 +124,23 @@ export const router = createBrowserRouter([
     path: "/:websiteId",
     element: <Layout />, // 👈 layout هنا
     children: [
-      { index: true, path: "", element: <ProductView /> },
-      {  path: "login", element: <AuthPage /> }, // go later and use is authentcted
-      {  path: "signup", element: <SignupPage /> }, // go later and use is authentcted
-      {  path: "forget", element: <ForgetPassPage /> }, // go later and use is authentcted
-      
+      { index: true, path: "", element: <ProductView /> }, /// if no shop show error ..
+      { path: "login", element: <AuthPage /> }, // go later and use is authentcted
+      { path: "signup", element: <SignupPage /> }, // go later and use is authentcted
+      { path: "forget", element: <ForgetPassPage /> }, // go later and use is authentcted,
+      {
+        element: <ProtectedRouteCustomer />,
+        children: [
+          { path: "orders", element: <MyorderPage /> },
+          { path: "cart", element: <CartPage /> },
+          { path: "info", element: <EditInfoPage /> }
+        ],
+      },
+
     ],
   },
+
+
 
   {
     path: "*",
