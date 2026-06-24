@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import Navbar from "./Navbar";
+
 
 // ---------------------------------------------------------------------------
 // Types (mirroring backend)
@@ -57,8 +57,7 @@ export default function OrdersPage({ orders = demoOrders }: { orders?: IOrder[] 
   const [open, setOpen] = useState<number | null>(null);
 
   return (
-    <div>
-    <Navbar/>
+    
     <section className="max-w-4xl mx-auto px-4 py-10 space-y-6 animate-fade-in">
       <h1 className="text-2xl font-semibold">My Orders</h1>
 
@@ -105,7 +104,7 @@ export default function OrdersPage({ orders = demoOrders }: { orders?: IOrder[] 
         </div>
       ))}
     </section>
-    </div>
+    
   );
 }
 

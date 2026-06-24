@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
-import Navbar from "./Navbar";
+
 
 // ---------------------------------------------------------------------------
 // Types
@@ -169,8 +169,7 @@ export default function ProductView({ products = demoData }: { products?: Produc
   }
 
   return (
-    <div>
-    <Navbar/>
+    
     <section className="px-4 py-8 max-w-7xl mx-auto animate-fade-in">
       <h1 className="text-2xl font-semibold mb-6">Products</h1>
       <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
@@ -205,7 +204,7 @@ export default function ProductView({ products = demoData }: { products?: Produc
         ))}
       </div>
     </section>
-    </div>
+  
   );
 }
 

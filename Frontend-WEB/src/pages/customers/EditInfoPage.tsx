@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Trash2 as TrashIcon, Plus } from "lucide-react";
-import Navbar from "./Navbar";
+
 
 // ---------------------------------------------------------------------------
 // Types (updated per user spec)
@@ -83,8 +83,7 @@ export default function EditCustomerPage({
   };
 
   return (
-    <div>
-        <Navbar/>
+    
     <div className="min-h-screen flex flex-col justify-between">
       <main className="max-w-md w-full mx-auto px-4 py-10 space-y-8">
         <img src="https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo_NIKE.svg" alt="Nike" className="w-10" />
@@ -138,6 +137,6 @@ export default function EditCustomerPage({
       </main>
 
       </div>
-    </div>
+    
   );
 }

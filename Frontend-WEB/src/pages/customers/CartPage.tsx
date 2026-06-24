@@ -6,7 +6,7 @@ import {
   ChevronUp,
   HelpCircle,
 } from "lucide-react";
-import Navbar from "./Navbar";
+
 
 // ---------------------------------------------------------------------------
 // Types
@@ -97,8 +97,7 @@ export default function BagPage({ initial = demoItems }: { initial?: CartItem[] 
   const addrObj = addresses.find((a) => a.id === selectedAddr);
 
   return (
-    <div>
-    <Navbar />
+    
     <div className="max-w-6xl mx-auto px-4 py-8 grid lg:grid-cols-[2fr_1fr] gap-12">
       {/* Items */}
       <section>
@@ -193,7 +192,7 @@ export default function BagPage({ initial = demoItems }: { initial?: CartItem[] 
         </div>
       </aside>
     </div>
-    </div>
+   
   );
 }
 

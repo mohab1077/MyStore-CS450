@@ -26,13 +26,12 @@ import BillsMangPage from "../pages/admin/BillsMangPage";
 import PriceMangPage from "../pages/admin/PriceMangPage";
 import TicketsPage from "../pages/admin/TicketsPage";
 import AdminAnalysis from "../pages/admin/AnalysisPage";
-import ProductView from "../components/customers/Product";
-import BagPage from "../components/customers/Cart";
-import AuthPage from "../components/customers/Login";
-import ResetPasswordPage from "../components/customers/ForgetPass";
-import SignupPage from "../components/customers/Signup";
-import Myorder from "../components/customers/Myorder";
-import EditCustomerPage from "../components/customers/EditInfo";
+import Layout from "../layouts/CustomerLayout";
+import ProductView from "../pages/customers/ProductPage";
+import AuthPage from "../pages/customers/LoginPage";
+import SignupPage from "../pages/customers/SignupPage";
+import ForgetPassPage from "../pages/customers/ForgetPassPage";
+
 
 
 export const router = createBrowserRouter([
@@ -118,10 +117,20 @@ export const router = createBrowserRouter([
   },
 
   {
-    path :"/customer" ,
-    element: <EditCustomerPage />
+    path: "/:websiteId",
+    element: <Layout />, // 👈 layout هنا
+    children: [
+      { index: true, path: "", element: <ProductView /> },
+      {  path: "login", element: <AuthPage /> }, // go later and use is authentcted
+      {  path: "signup", element: <SignupPage /> }, // go later and use is authentcted
+      {  path: "forget", element: <ForgetPassPage /> }, // go later and use is authentcted
+      
+    ],
+  },
 
-  }
-
+  {
+    path: "*",
+    element: <h1>404 - Page Not Found</h1>,
+  },
 
 ]);

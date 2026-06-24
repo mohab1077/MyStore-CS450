@@ -1,5 +1,6 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "./AuthContext";
+import { useParams } from "react-router-dom";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(() => {
@@ -13,18 +14,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return localStorage.getItem("storeID");
   });
 
-  const [storeName , setstoreName] = useState<string | null>(() => {
+  const [storeName, setstoreName] = useState<string | null>(() => {
     return localStorage.getItem("storeName");
   })
 
-   const [websiteId , setwebsiteId] = useState<string | null>(() => {
+  const [websiteId, setwebsiteId] = useState<string | null>(() => {
     return localStorage.getItem("websiteId");
   })
 
-  const [logo , setlogo] = useState<string | null>(() => {
+  const [logo, setlogo] = useState<string | null>(() => {
     return localStorage.getItem("logo");
   })
 
+
+  /// for customer
+
+  const [csmtoken, csmsetToken] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const params = useParams();
+  const csmwebsiteId = params.websiteId;
+  useEffect(() => {
+    if (!csmwebsiteId) {
+      setLoading(false);
+      return;
+    }
+    csmsetToken(localStorage.getItem(`${csmwebsiteId}_token`));
+    setLoading(false);
+  }, [csmwebsiteId]);
+
+  const isAuthenticatedCustomer = Boolean(csmtoken);
   const isAuthenticated = Boolean(token);
   const isAuthenticatedAdmin = Boolean(admintoken);
   const isAuthenticatedStroe = Boolean(storeID);
@@ -34,9 +52,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setToken(newToken);
   };
 
-   const adminlogin = (newToken: string) => {
+  const adminlogin = (newToken: string) => {
     localStorage.setItem("admintoken", newToken);
     setadmintoken(newToken);
+  };
+
+  const logincustomer = (newToken: string) => {
+    localStorage.setItem(`${csmwebsiteId}_token`, newToken);
+    csmsetToken(newToken);
+  };
+
+  const logoutCustomer = () => {
+    localStorage.removeItem(`${csmwebsiteId}_token`);
+    csmsetToken(null);
+
   };
 
   const logout = () => {
@@ -46,7 +75,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setStoreIDState(null);
   };
 
-   const adminlogout = () => {
+  const adminlogout = () => {
     localStorage.removeItem("admintoken");
     setadmintoken(null);
   };
@@ -55,7 +84,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("storeID", id);
     setStoreIDState(id);
   };
-  const setShopInfo =(name:string , id:string , logo:string)=>{
+  const setShopInfo = (name: string, id: string, logo: string) => {
     localStorage.setItem("storeName", name);
     setstoreName(name);
     localStorage.setItem("websiteId", id);
@@ -70,6 +99,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         token,
         admintoken,
+        csmtoken,
+        loading,
         storeName,
         websiteId,
         storeID,
@@ -77,12 +108,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated,
         isAuthenticatedAdmin,
         isAuthenticatedStroe,
+        isAuthenticatedCustomer,
         login,
         adminlogin,
         logout,
         adminlogout,
         setStoreID,
-        setShopInfo
+        setShopInfo,
+        logincustomer,
+        logoutCustomer
       }}
     >
       {children}
