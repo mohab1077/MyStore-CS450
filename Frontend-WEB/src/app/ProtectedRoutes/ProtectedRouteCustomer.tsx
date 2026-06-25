@@ -1,8 +1,9 @@
 import { Navigate, Outlet, useParams } from "react-router-dom";
-import { useAuth } from "../../contexts/AuthProvider";
+
+import { useAuthCsm } from "../../contexts/CsmProvider";
 
 export function ProtectedRouteCustomer() {
-    const { isAuthenticatedCustomer, loading } = useAuth();
+    const { isAuthenticatedCustomer, loading } = useAuthCsm();
     const { websiteId } = useParams();
 
     if (loading) {

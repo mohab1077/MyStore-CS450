@@ -74,7 +74,7 @@ interface Isigncsm {
     email: string, password: string, phone: string, name: string, storeId: any
 }
 export const sighupcsm = async ({ email, password, phone, name, storeId }: Isigncsm) => {
-    const find = await customerModel.findOne({ email });
+    const find = await customerModel.findOne({ email , storeId });
 
     if (find) {
         return {
@@ -135,7 +135,7 @@ export const Logincsm = async ({ email, password, storeId }: ILogin) => {
     }
 
 
-    return ({ status: 200, msg: chang({ email }) });
+    return ({ status: 200, msg: chang({ email,storeId }) });
 }
 
 

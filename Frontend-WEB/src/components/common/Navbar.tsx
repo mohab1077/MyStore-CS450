@@ -7,189 +7,230 @@ import {
   X as CloseIcon,
   CheckCircle,
 } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
-// ---------------------------------------------------------------------------
-// Config – categories & suggestion data
-// ---------------------------------------------------------------------------
-const categories = [
-  "New & Featured",
-  "Men",
-  "Women",
-  "Kids",
-  "Sale",
-  "Back to School",
-];
+import { useGetWebsite } from "../../features/shop/hooks/usegetwebsite";
+import { useGetCart } from "../../features/cart/hooks/useGetCart";
+import { useSearchProducts } from "../../features/products/hooks/useSearchProducts";
+import { useAuthCsm } from "../../contexts/CsmProvider";
 
-const suggestionPool = [
-  "Air Max 90",
-  "Air Force 1",
-  "Jordan Retro 4",
-  "Dri‑FIT Tee",
-  "Pegasus 40",
-  "Metcon 9",
-  "Club Fleece Hoodie",
-  "ZoomX Vaporfly",
-  "React Infinity Run",
-  "Court Vision Low",
-];
+function CartPopover({
+  onClose,
+  cart,
+}: {
+  onClose: () => void;
+  cart: any;
+}) {
+  const items = cart?.items || [];
 
-// Dummy latest‑added item (replace with real cart state)
-const lastAdded = {
-  image:
-    "https://static.nike.com/a/images/t_PDP_864_v1/f_auto,q_auto:eco/e660f24a-f7e8-429b-8913-bb589c6a0dff/air-force-1-07-shoes-5UV3d4.png",
-  name: "Nike Air Force 1 '07",
-  subtitle: "Men's Shoes",
-  size: "M 9 / W 10.5",
-  price: "$110",
-};
-
-// ---------------------------------------------------------------------------
-// CartPopover – appears when bag icon clicked
-// ---------------------------------------------------------------------------
-function CartPopover({ onClose }: { onClose: () => void }) {
   return (
-    <div className="absolute top-14 right-4 w-80 bg-white border rounded-lg shadow-xl z-40 animate-fade-in">
+    <div className="absolute top-14 right-4 w-80 bg-white border rounded-lg shadow-xl z-40">
       <div className="p-4 flex items-start gap-2">
         <CheckCircle className="w-4 h-4 text-green-600 mt-1" />
-        <p className="font-medium">Added to Bag</p>
-        <button onClick={onClose} className="ml-auto text-gray-500 hover:text-black">
+        <p className="font-medium">Cart</p>
+
+        <button
+          onClick={onClose}
+          className="ml-auto text-gray-500 hover:text-black"
+        >
           <CloseIcon className="w-4 h-4" />
         </button>
       </div>
-      <div className="flex gap-4 px-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={lastAdded.image}
-          alt={lastAdded.name}
-          className="w-20 h-20 object-contain rounded bg-gray-100"
-        />
-        <div className="flex-1 text-sm">
-          <p className="font-medium leading-snug">{lastAdded.name}</p>
-          <p className="text-gray-600">{lastAdded.subtitle}</p>
-          <p className="text-gray-600">Size {lastAdded.size}</p>
-          <p className="mt-1 font-medium">{lastAdded.price}</p>
+
+      {items.length === 0 ? (
+        <p className="px-4 pb-4 text-sm text-gray-500">Cart is empty</p>
+      ) : (
+        <div className="px-4 space-y-3 max-h-64 overflow-y-auto">
+          {items.map((item: any) => (
+            <div key={item.productId} className="text-sm border-b pb-2">
+              <p className="font-medium">{item.name}</p>
+              <p className="text-gray-600">Quantity: {item.quantity}</p>
+              <p className="font-medium">{item.price} LYD</p>
+            </div>
+          ))}
         </div>
-      </div>
+      )}
+
       <div className="flex gap-4 px-4 pb-4 mt-6">
-        <button className="flex-1 border rounded-full py-3 text-sm font-medium hover:bg-gray-50">
-          View Bag (1)
-        </button>
-        <button className="flex-1 bg-black text-white rounded-full py-3 text-sm font-medium hover:opacity-90">
+        <Link
+          to="cart"
+          onClick={onClose}
+          className="flex-1 border rounded-full py-3 text-sm font-medium text-center hover:bg-gray-50"
+        >
+          View Cart ({items.length})
+        </Link>
+
+        <Link
+          to="cart"
+          onClick={onClose}
+          className="flex-1 bg-black text-white rounded-full py-3 text-sm font-medium text-center hover:opacity-90"
+        >
           Checkout
-        </button>
+        </Link>
       </div>
-      
     </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Navbar
-// ---------------------------------------------------------------------------
 export default function Navbar() {
-  // Mobile “More” dropdown
+  const { websiteId } = useParams();
+  const navigate = useNavigate();
+
+  const { isAuthenticatedCustomer } = useAuthCsm();
+
+  const { data: website, isLoading } = useGetWebsite(websiteId || "");
+  const storeId = website?._id;
+
+  const { data: cart } = useGetCart(storeId || "");
+
+  const categories = website?.category || [];
+
   const [moreOpen, setMoreOpen] = useState(false);
-  const visibleMobile = 3;
-
-  // Search state
   const [query, setQuery] = useState("");
-  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showSug, setShowSug] = useState(false);
-  const searchRef = useRef<HTMLDivElement>(null);
-
-  // Cart popover state
   const [showCart, setShowCart] = useState(false);
 
-  // Update suggestions as user types
-  useEffect(() => {
-    if (!query.trim()) {
-      setSuggestions([]);
-      return;
-    }
-    const q = query.toLowerCase();
-    const matched = suggestionPool.filter((s) => s.toLowerCase().includes(q)).slice(0, 5);
-    setSuggestions(matched);
-  }, [query]);
+  const searchRef = useRef<HTMLDivElement>(null);
 
-  // Click‑outside to close suggestions & cart
+  const { data: suggestions = [] } = useSearchProducts(
+    websiteId || "",
+    query.trim()
+  );
+
+  const handleSearch = () => {
+    const q = query.trim();
+
+    if (!q || !websiteId) return;
+
+    navigate(`/${websiteId}?q=${encodeURIComponent(q)}`);
+    setShowSug(false);
+    setShowCart(false);
+    setMoreOpen(false);
+  };
+
+  const handleCategoryClick = () => {
+    setMoreOpen(false);
+    setShowSug(false);
+    setShowCart(false);
+  };
+
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (
-        searchRef.current &&
-        !searchRef.current.contains(e.target as Node)
-      ) {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
         setShowSug(false);
       }
-      // close cart if clicked outside popover or bag icon area
+
       const pop = document.getElementById("cart-popover");
       const bag = document.getElementById("bag-btn");
-      if (showCart && pop && bag && !pop.contains(e.target as Node) && !bag.contains(e.target as Node)) {
+
+      if (
+        showCart &&
+        pop &&
+        bag &&
+        !pop.contains(e.target as Node) &&
+        !bag.contains(e.target as Node)
+      ) {
         setShowCart(false);
       }
     };
+
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, [showCart]);
 
+  const visibleMobile = 3;
   const mobileCats = categories.slice(0, visibleMobile);
   const hiddenCats = categories.slice(visibleMobile);
 
+  if (isLoading) return null;
+
   return (
     <header className="w-full border-b bg-white relative">
-      {/* Utility bar */}
       <div className="flex items-center justify-between px-4 py-1 text-xs sm:text-sm">
         <nav className="flex items-center gap-3 text-gray-600 overflow-x-auto whitespace-nowrap flex-1 justify-end sm:justify-center md:justify-end px-1">
-          <a href="#" className="hover:text-black flex-shrink-0">
+          <a href="#" className="hover:text-black">
             Help
           </a>
+
           <span className="w-px h-4 bg-gray-300" />
-          <a href="#" className="hover:text-black flex-shrink-0">
-            Join Us
-          </a>
-          <span className="w-px h-4 bg-gray-300" />
-          <a href="#" className="hover:text-black flex-shrink-0">
-            Sign In
-          </a>
+
+          {!isAuthenticatedCustomer ? (
+            <>
+              <Link to="signup" className="hover:text-black">
+                Join Us
+              </Link>
+
+              <span className="w-px h-4 bg-gray-300" />
+
+              <Link to="login" className="hover:text-black">
+                Sign In
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link to="orders" className="hover:text-black">
+                My Orders
+              </Link>
+
+              <span className="w-px h-4 bg-gray-300" />
+
+              <Link to="info" className="hover:text-black">
+                My Info
+              </Link>
+            </>
+          )}
         </nav>
       </div>
 
-      {/* Main nav */}
       <div className="flex items-center justify-between px-4 py-3 relative">
-        {/* Logo */}
-        <img
-          src="https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo_NIKE.svg"
-          alt="Nike"
-          className="w-16 object-contain flex-shrink-0"
-        />
+        <Link
+          to={`/${websiteId}`}
+          onClick={() => {
+            setQuery("");
+            setShowSug(false);
+            setMoreOpen(false);
+          }}
+        >
+          <img
+            src={website?.logo || "/placeholder.png"}
+            alt={website?.ShopName || "Shop Logo"}
+            className="w-16 h-12 object-contain flex-shrink-0"
+          />
+        </Link>
 
-        {/* Categories – mobile */}
         <ul className="flex items-center gap-4 font-medium lg:hidden flex-1 justify-center">
-          {mobileCats.map((cat) => (
-            <li key={cat} className="flex-shrink-0">
-              <a href="#" className="hover:text-gray-700">
+          {mobileCats.map((cat: string) => (
+            <li key={cat}>
+              <Link
+                to={`/${websiteId}?category=${encodeURIComponent(cat)}`}
+                onClick={handleCategoryClick}
+                className="hover:text-gray-700"
+              >
                 {cat}
-              </a>
+              </Link>
             </li>
           ))}
+
           {hiddenCats.length > 0 && (
-            <li className="relative flex-shrink-0">
+            <li className="relative">
               <button
                 onClick={() => setMoreOpen((o) => !o)}
                 className="flex items-center gap-1 hover:text-gray-700"
               >
                 More <ChevronDown className="w-4 h-4" />
               </button>
+
               {moreOpen && (
                 <ul className="absolute right-0 mt-2 w-40 bg-white border rounded shadow-lg z-20 text-sm">
-                  {hiddenCats.map((cat) => (
+                  {hiddenCats.map((cat: string) => (
                     <li key={cat}>
-                      <a
-                        href="#"
+                      <Link
+                        to={`/${websiteId}?category=${encodeURIComponent(cat)}`}
                         className="block px-3 py-2 hover:bg-gray-100"
-                        onClick={() => setMoreOpen(false)}
+                        onClick={handleCategoryClick}
                       >
                         {cat}
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -198,45 +239,57 @@ export default function Navbar() {
           )}
         </ul>
 
-        {/* Categories – desktop */}
         <ul className="hidden lg:flex items-center gap-6 font-medium flex-1 justify-center">
-          {categories.map((cat) => (
-            <li key={cat} className="flex-shrink-0">
-              <a href="#" className="hover:text-gray-700">
+          {categories.map((cat: string) => (
+            <li key={cat}>
+              <Link
+                to={`/${websiteId}?category=${encodeURIComponent(cat)}`}
+                onClick={handleCategoryClick}
+                className="hover:text-gray-700"
+              >
                 {cat}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
 
-        {/* Search & actions */}
         <div className="flex items-center gap-4 flex-shrink-0" ref={searchRef}>
-          {/* Search input */}
-          <div
-            className="hidden md:flex items-center bg-gray-100 rounded-full px-4 py-2 relative"
-            onFocus={() => setShowSug(true)}
-          >
+          <div className="hidden md:flex items-center bg-gray-100 rounded-full px-4 py-2 relative">
             <SearchIcon className="w-4 h-4 text-gray-600" />
+
             <input
               type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onFocus={() => setShowSug(true)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setShowSug(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleSearch();
+                }
+              }}
               placeholder="Search"
               className="bg-transparent placeholder-gray-500 outline-none text-sm pl-2 w-28 md:w-40"
             />
-            {showSug && suggestions.length > 0 && (
+
+            {showSug && query.trim() && suggestions.length > 0 && (
               <ul className="absolute left-0 top-full mt-1 w-full bg-white border rounded shadow z-30 text-sm max-h-60 overflow-y-auto">
-                {suggestions.map((s) => (
-                  <li key={s}>
+                {suggestions.map((item: any) => (
+                  <li key={item._id}>
                     <button
                       className="w-full text-left px-4 py-2 hover:bg-gray-100"
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => {
-                        setQuery(s);
+                        setQuery(item.name);
+                        navigate(
+                          `/${websiteId}?q=${encodeURIComponent(item.name)}`
+                        );
                         setShowSug(false);
                       }}
                     >
-                      {s}
+                      {item.name}
                     </button>
                   </li>
                 ))}
@@ -245,15 +298,25 @@ export default function Navbar() {
           </div>
 
           <Heart className="w-5 h-5" />
-          <button id="bag-btn" onClick={() => setShowCart((v) => !v)} className="relative">
+
+          <button
+            id="bag-btn"
+            onClick={() => setShowCart((v) => !v)}
+            className="relative"
+          >
             <ShoppingBag className="w-5 h-5" />
+
+            {cart?.items?.length > 0 && (
+              <span className="absolute -top-2 -right-2 bg-black text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
+                {cart.items.length}
+              </span>
+            )}
           </button>
         </div>
 
-        {/* Cart popover */}
         {showCart && (
           <div id="cart-popover">
-            <CartPopover onClose={() => setShowCart(false)} />
+            <CartPopover onClose={() => setShowCart(false)} cart={cart} />
           </div>
         )}
       </div>

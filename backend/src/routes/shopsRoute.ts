@@ -1,7 +1,7 @@
 import express from "express"
 import asyncHandler from "../Errors/asyncHandler";
 import trederMiddleware from "../middlewares/trederMiddleware";
-import { acceptDomain, CreateShop, domainreq, domains, editcategory, editShop, findShop, getAllsearchshop, getbills, getcategory, getpayment, getsearchshop, getshopinfo, gettheme, payment, puttheme, rejectDomain, shopstatus, showbal, showshopbill, showshops, showshopsall, upbills } from "../service/shopService";
+import { acceptDomain, CreateShop, domainreq, domains, editcategory, editShop, findShop, getAllsearchshop, getbills, getcategory, getpayment, getsearchshop, getshopinfo, gettheme, getwebsite, payment, puttheme, rejectDomain, shopstatus, showbal, showshopbill, showshops, showshopsall, upbills } from "../service/shopService";
 import adminMiddleware from "../middlewares/adminMiddleware";
 
 
@@ -168,5 +168,13 @@ router.put("/theme",trederMiddleware, asyncHandler (async(req:any , res)=>{ //te
   const {status , msg} = await puttheme({myuser,storeId,bgColor,btColor})
   return res.status(status).json(msg)
 }))
+
+
+router.get("/website" ,asyncHandler (async(req:any , res)=>{ //tested
+  const {websiteId} = req.query
+  const {status , msg} = await getwebsite({websiteId})
+  return res.status(status).json(msg)
+}))
+
 // 
 export default router;

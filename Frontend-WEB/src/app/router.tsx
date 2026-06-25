@@ -35,6 +35,8 @@ import MyorderPage from "../pages/customers/MyorderPage";
 import CartPage from "../pages/customers/CartPage";
 import EditInfoPage from "../pages/customers/EditInfoPage";
 import { ProtectedRouteCustomer } from "./ProtectedRoutes/ProtectedRouteCustomer";
+import { AuthProviderCsm } from "../contexts/CsmProvider";
+
 
 
 
@@ -122,7 +124,11 @@ export const router = createBrowserRouter([
 
   {
     path: "/:websiteId",
-    element: <Layout />, // 👈 layout هنا
+    element:(
+    <AuthProviderCsm>
+      <Layout />
+    </AuthProviderCsm>
+  ), // 👈 layout هنا
     children: [
       { index: true, path: "", element: <ProductView /> }, /// if no shop show error ..
       { path: "login", element: <AuthPage /> }, // go later and use is authentcted

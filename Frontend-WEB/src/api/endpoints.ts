@@ -43,7 +43,8 @@ export const ENDPOINTS = {
     GET_BILLS: "/shop/getbiils",
     UPDATE_BILLS: "/shop/bills",
     THEME:"/shop/theme" ,
-    BILLNOTPAID : "/shop/billmang"
+    BILLNOTPAID : "/shop/billmang",
+    WEBSITE: "/shop/website"
   },
   product: {
     CREATE: "/product/create",

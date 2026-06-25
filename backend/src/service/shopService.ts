@@ -84,7 +84,7 @@ interface Ishow {
     myuser: any
 }
 export const showshops = async ({ myuser }: Ishow) => {
-    const find = await shopModel.find({ userId: myuser }, { _id: 1, ShopName: 1, logo: 1, Status: 1 });
+    const find = await shopModel.find({ userId: myuser }, { _id: 1, ShopName: 1, logo: 1, Status: 1 ,websiteId:1 });
     if (!find) {
         return ({ status: 400, msg: "No shops found." });
     }
@@ -463,4 +463,18 @@ export const puttheme = async ({ myuser, storeId, bgColor, btColor }: any) => {
     await find.save()
 
     return ({ status: 200, msg: "colors has been updated" });
+}
+
+interface Igetwebsite {
+    websiteId: string
+}
+export const getwebsite = async ({ websiteId }: Igetwebsite) => {
+    const find = await shopModel.findOne({ websiteId, Status: 'active' }, {
+        ShopName: 1, logo: 1, description: 1, shopNumber: 1, category: 1 ,_id:1
+    })
+    if (!find) {
+        return ({ status: 400, msg: " shop not found." });
+    }
+
+    return ({ status: 200, msg: find });
 }

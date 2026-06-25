@@ -58,12 +58,12 @@ export function DropdownMenu({
                     <div>
                         <div className="font-semibold">{storeName}</div>
                         <a
-                            href={`/shop/${websiteId}`}
+                            href={`/${websiteId}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-sm text-blue-600 hover:text-blue-800 hover:underline"
                         >
-                            /shop/{websiteId}
+                            /{websiteId}
                         </a>
                     </div>
                 </div>

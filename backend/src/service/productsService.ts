@@ -108,7 +108,7 @@ interface Igerprod {
 }
 export const getprod = async ({ websiteId, page }: Igerprod) => {
     const skip = (page - 1) * LIMIT;
-    const find = await shopModel.findOne({ websiteId }, { _id: 1 });
+    const find = await shopModel.findOne({ websiteId , Status: "active" }, { _id: 1 });
     if (!find) {
         return ({ status: 400, msg: "shop not found" })
     }

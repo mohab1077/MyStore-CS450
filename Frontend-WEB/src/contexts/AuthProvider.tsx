@@ -27,22 +27,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   })
 
 
-  /// for customer
-
-  const [csmtoken, csmsetToken] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const params = useParams();
-  const csmwebsiteId = params.websiteId;
-  useEffect(() => {
-    if (!csmwebsiteId) {
-      setLoading(false);
-      return;
-    }
-    csmsetToken(localStorage.getItem(`${csmwebsiteId}_token`));
-    setLoading(false);
-  }, [csmwebsiteId]);
-
-  const isAuthenticatedCustomer = Boolean(csmtoken);
   const isAuthenticated = Boolean(token);
   const isAuthenticatedAdmin = Boolean(admintoken);
   const isAuthenticatedStroe = Boolean(storeID);
@@ -57,16 +41,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setadmintoken(newToken);
   };
 
-  const logincustomer = (newToken: string) => {
-    localStorage.setItem(`${csmwebsiteId}_token`, newToken);
-    csmsetToken(newToken);
-  };
-
-  const logoutCustomer = () => {
-    localStorage.removeItem(`${csmwebsiteId}_token`);
-    csmsetToken(null);
-
-  };
 
   const logout = () => {
     localStorage.removeItem("token");
@@ -99,8 +73,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         token,
         admintoken,
-        csmtoken,
-        loading,
         storeName,
         websiteId,
         storeID,
@@ -108,15 +80,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated,
         isAuthenticatedAdmin,
         isAuthenticatedStroe,
-        isAuthenticatedCustomer,
         login,
         adminlogin,
         logout,
         adminlogout,
         setStoreID,
         setShopInfo,
-        logincustomer,
-        logoutCustomer
       }}
     >
       {children}

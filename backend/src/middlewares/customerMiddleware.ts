@@ -37,9 +37,9 @@ const customerMiddleware = (req: reb, res: Response, next: NextFunction) => {
 
             const userPayload = payload as {
                 email: string;
-                name: string
+                storeId: string
             };
-            const usera = await customerModel.findOne({ email: userPayload.email })
+            const usera = await customerModel.findOne({ email: userPayload.email , storeId:userPayload.storeId  })
             req.user = usera
             next()
         } catch (error) {

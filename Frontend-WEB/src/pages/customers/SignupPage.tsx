@@ -1,5 +1,11 @@
 import React, { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import toast from "react-hot-toast";
+
+import { useGetWebsite } from "../../features/shop/hooks/usegetwebsite";
+import { useRegisterCustomer } from "../../features/customers/hooks/useRegisterCustomer";
+
 
 interface FieldProps {
   label: string;
@@ -15,6 +21,7 @@ function Field({ label, id, type = "text", value, onChange }: FieldProps) {
       <label htmlFor={id} className="text-xs font-medium text-gray-600">
         {label}
       </label>
+
       <input
         id={id}
         type={type}
@@ -28,6 +35,14 @@ function Field({ label, id, type = "text", value, onChange }: FieldProps) {
 }
 
 export default function SignupPage() {
+  const { websiteId } = useParams();
+  const navigate = useNavigate();
+
+  const { data: website } = useGetWebsite(websiteId || "");
+  const storeId = website?._id;
+
+  const { mutate, isPending } = useRegisterCustomer();
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -35,34 +50,86 @@ export default function SignupPage() {
   const [showPwd, setShowPwd] = useState(false);
 
   const minLen = password.length >= 8;
-  const complexity = /[a-z]/.test(password) && /[A-Z]/.test(password) && /\d/.test(password);
+  const complexity =
+    /[a-z]/.test(password) && /[A-Z]/.test(password) && /\d/.test(password);
+
   const emailValid = /.+@.+\..+/.test(email);
   const phoneValid = /^\+?\d{7,15}$/.test(phone);
 
-  const canSubmit = name.trim() && emailValid && phoneValid && minLen && complexity;
+  const canSubmit =
+    Boolean(name.trim()) &&
+    emailValid &&
+    phoneValid &&
+    minLen &&
+    complexity &&
+    Boolean(storeId) &&
+    !isPending;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: call signup API
-    console.log({ name, email, phone, password });
+
+    if (!storeId) {
+      toast.error("Shop not found");
+      return;
+    }
+
+    mutate(
+      {
+        name,
+        email,
+        phone,
+        password,
+        storeId,
+      },
+      {
+        onSuccess: () => {
+          toast.success("Account created successfully");
+          navigate(`/${websiteId}/login`);
+        },
+        onError: (err: any) => {
+          toast.error(err?.response?.data || "Signup failed");
+        },
+      }
+    );
   };
 
   return (
     <div className="min-h-screen flex flex-col justify-between">
       <main className="max-w-md w-full mx-auto px-4 py-10 space-y-8">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo_NIKE.svg" alt="Nike" className="w-10" />
-        <h1 className="text-2xl font-semibold">Create your Nike account</h1>
+        <Link to={`/${websiteId}`}>
+          <img
+            src={website?.logo || "/placeholder.png"}
+            alt={website?.ShopName || "Shop"}
+            className="w-12 h-12 object-contain"
+          />
+        </Link>
+
+        <h1 className="text-2xl font-semibold">Create your account</h1>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <Field label="Name" id="name" value={name} onChange={setName} />
-          <Field label="Email" id="email" type="email" value={email} onChange={setEmail} />
-          <Field label="Phone" id="phone" type="tel" value={phone} onChange={setPhone} />
 
-          {/* Password field with toggle */}
+          <Field
+            label="Email"
+            id="email"
+            type="email"
+            value={email}
+            onChange={setEmail}
+          />
+
+          <Field
+            label="Phone"
+            id="phone"
+            type="tel"
+            value={phone}
+            onChange={setPhone}
+          />
+
           <div className="space-y-1">
             <label htmlFor="pwd" className="text-xs font-medium text-gray-600">
               Password
             </label>
+
             <div className="flex items-center border rounded px-3 py-3">
               <input
                 id="pwd"
@@ -73,12 +140,21 @@ export default function SignupPage() {
                 placeholder="••••••••"
                 required
               />
+
               <button type="button" onClick={() => setShowPwd(!showPwd)}>
-                {showPwd ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                {showPwd ? (
+                  <EyeOff className="w-5 h-5" />
+                ) : (
+                  <Eye className="w-5 h-5" />
+                )}
               </button>
             </div>
+
             <ul className="text-xs mt-1 space-y-0.5">
-              <li className={minLen ? "text-green-600" : "text-gray-600"}>✓ Minimum of 8 characters</li>
+              <li className={minLen ? "text-green-600" : "text-gray-600"}>
+                ✓ Minimum of 8 characters
+              </li>
+
               <li className={complexity ? "text-green-600" : "text-gray-600"}>
                 ✓ Uppercase, lowercase letters and one number
               </li>
@@ -90,12 +166,17 @@ export default function SignupPage() {
             className="w-full bg-black text-white rounded-full py-3 font-medium disabled:opacity-50"
             disabled={!canSubmit}
           >
-            Sign Up
+            {isPending ? "Creating..." : "Sign Up"}
           </button>
+
+          <p className="text-sm text-center text-gray-600">
+            Already have an account?{" "}
+            <Link to={`/${websiteId}/login`} className="text-black underline">
+              Sign in
+            </Link>
+          </p>
         </form>
       </main>
-
-    
     </div>
   );
 }
