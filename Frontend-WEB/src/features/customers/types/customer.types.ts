@@ -1,11 +1,8 @@
 // src/features/customer/types/customer.types.ts
 
 export type AddressItem = {
-  title?: string;
-  city?: string;
-  area?: string;
-  street?: string;
-  details?: string;
+  name: string;        // مثلا: "Home"
+  googleMapLink: string; // رابط Google Maps
 };
 
 export type GetCustomersInput = {

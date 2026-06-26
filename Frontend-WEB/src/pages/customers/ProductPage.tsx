@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useParams, useSearchParams } from "react-router-dom";
+import toast from "react-hot-toast";
 
 import { useGetProducts } from "../../features/products/hooks/useGetProducts";
 import { useGetProductsByCategory } from "../../features/products/hooks/useGetProductsByCategory";
 import { useSearchAllProducts } from "../../features/products/hooks/useSearchAllProducts";
+import { useGetWebsite } from "../../features/shop/hooks/usegetwebsite";
+import { useAddCart } from "../../features/cart/hooks/useAddCart";
 
 interface ApiProduct {
   _id: string;
@@ -21,9 +24,16 @@ interface ApiProduct {
 interface ProductDetailsProps {
   product: ApiProduct;
   onBack: () => void;
+  onAddCart: () => void;
+  loading: boolean;
 }
 
-function ProductDetails({ product, onBack }: ProductDetailsProps) {
+function ProductDetails({
+  product,
+  onBack,
+  onAddCart,
+  loading,
+}: ProductDetailsProps) {
   const images = product.imgs?.length ? product.imgs : ["/placeholder.png"];
   const [idx, setIdx] = useState(0);
 
@@ -96,8 +106,16 @@ function ProductDetails({ product, onBack }: ProductDetailsProps) {
             </div>
           )}
 
-          <button className="mt-auto bg-black text-white px-6 py-3 rounded-full hover:opacity-90 transition">
-            Add to Cart
+          <button
+            onClick={onAddCart}
+            disabled={loading || product.stock <= 0}
+            className="mt-auto bg-black text-white px-6 py-3 rounded-full hover:opacity-90 disabled:opacity-50 transition"
+          >
+            {product.stock <= 0
+              ? "Out of Stock"
+              : loading
+              ? "Adding..."
+              : "Add to Cart"}
           </button>
         </div>
       </div>
@@ -115,6 +133,11 @@ export default function ProductView() {
   const [page, setPage] = useState(1);
   const [active, setActive] = useState<ApiProduct | null>(null);
 
+  const { data: website } = useGetWebsite(websiteId || "");
+  const storeId = website?._id;
+
+  const { mutate: addCart, isPending } = useAddCart();
+
   const allQuery = useGetProducts(websiteId || "", page);
 
   const categoryQuery = useGetProductsByCategory(
@@ -123,17 +146,9 @@ export default function ProductView() {
     page
   );
 
-  const searchQuery = useSearchAllProducts(
-    websiteId || "",
-    q,
-    page
-  );
+  const searchQuery = useSearchAllProducts(websiteId || "", q, page);
 
-  const currentQuery = q
-    ? searchQuery
-    : category
-    ? categoryQuery
-    : allQuery;
+  const currentQuery = q ? searchQuery : category ? categoryQuery : allQuery;
 
   const { data, isLoading, isError } = currentQuery;
 
@@ -145,8 +160,39 @@ export default function ProductView() {
     setActive(null);
   }, [category, q]);
 
+  const handleAddCart = () => {
+    if (!active) return;
+
+    if (!storeId) {
+      toast.error("Shop not found");
+      return;
+    }
+
+    addCart(
+      {
+        _id: active._id,
+        storeId,
+      },
+      {
+        onSuccess: () => {
+          toast.success("Added to cart");
+        },
+        onError: (err: any) => {
+          toast.error(err?.response?.data|| "Failed to add cart");
+        },
+      }
+    );
+  };
+
   if (active) {
-    return <ProductDetails product={active} onBack={() => setActive(null)} />;
+    return (
+      <ProductDetails
+        product={active}
+        onBack={() => setActive(null)}
+        onAddCart={handleAddCart}
+        loading={isPending}
+      />
+    );
   }
 
   if (isLoading) {

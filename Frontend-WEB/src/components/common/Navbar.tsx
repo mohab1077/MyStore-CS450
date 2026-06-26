@@ -23,6 +23,11 @@ function CartPopover({
 }) {
   const items = cart?.items || [];
 
+  const total = items.reduce(
+    (sum: number, item: any) => sum + item.price * item.quantity,
+    0
+  );
+
   return (
     <div className="absolute top-14 right-4 w-80 bg-white border rounded-lg shadow-xl z-40">
       <div className="p-4 flex items-start gap-2">
@@ -40,26 +45,27 @@ function CartPopover({
       {items.length === 0 ? (
         <p className="px-4 pb-4 text-sm text-gray-500">Cart is empty</p>
       ) : (
-        <div className="px-4 space-y-3 max-h-64 overflow-y-auto">
-          {items.map((item: any) => (
-            <div key={item.productId} className="text-sm border-b pb-2">
-              <p className="font-medium">{item.name}</p>
-              <p className="text-gray-600">Quantity: {item.quantity}</p>
-              <p className="font-medium">{item.price} LYD</p>
-            </div>
-          ))}
-        </div>
+        <>
+          <div className="px-4 space-y-3 max-h-64 overflow-y-auto">
+            {items.map((item: any) => (
+              <div key={item.productId} className="text-sm border-b pb-2">
+                <p className="font-medium">{item.name}</p>
+                <p className="text-gray-600">Quantity: {item.quantity}</p>
+                <p className="font-medium">
+                  {(item.price * item.quantity).toFixed(2)} LYD
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="px-4 pt-4 flex justify-between font-semibold text-sm">
+            <span>Total</span>
+            <span>{total.toFixed(2)} LYD</span>
+          </div>
+        </>
       )}
 
       <div className="flex gap-4 px-4 pb-4 mt-6">
-        <Link
-          to="cart"
-          onClick={onClose}
-          className="flex-1 border rounded-full py-3 text-sm font-medium text-center hover:bg-gray-50"
-        >
-          View Cart ({items.length})
-        </Link>
-
         <Link
           to="cart"
           onClick={onClose}

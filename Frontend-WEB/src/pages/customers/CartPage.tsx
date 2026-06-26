@@ -1,219 +1,371 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Trash2 as TrashIcon,
   Heart as HeartIcon,
   ChevronDown,
   ChevronUp,
-  HelpCircle,
 } from "lucide-react";
+import { useNavigate, useParams } from "react-router-dom";
+import toast from "react-hot-toast";
+
+import { useGetWebsite } from "../../features/shop/hooks/usegetwebsite";
+import { useGetCart } from "../../features/cart/hooks/useGetCart";
+import { useEditCart } from "../../features/cart/hooks/useEditCart";
+import { useDeleteCart } from "../../features/cart/hooks/useDeleteCart";
+import { useGetCustomerInfo } from "../../features/customers/hooks/useGetCustomerInfo";
+import { useCreateOrder } from "../../features/orders/hooks/useCreateOrder";
+import { useValidCopon } from "../../features/copons/hooks/useValidCopon";
 
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-export interface CartItem {
-  id: string;
-  image: string;
-  name: string;
-  subtitle: string;
-  color: string;
-  size: string;
+type CartItem = {
+  productId: string;
   quantity: number;
   price: number;
-}
+  name: string;
+};
 
-export interface Address {
-  id: string;
-  label: string; // e.g. "Home", "Work"
-  line1: string;
-  city: string;
-  state: string;
-  country: string;
-}
+type AddressItem = {
+  name: string;
+  googleMapLink: string;
+};
 
-// ---------------------------------------------------------------------------
-// Demo data
-// ---------------------------------------------------------------------------
-const demoItems: CartItem[] = [
-  {
-    id: "af1",
-    image:
-      "https://static.nike.com/a/images/t_PDP_864_v1/f_auto,q_auto:eco/e660f24a-f7e8-429b-8913-bb589c6a0dff/air-force-1-07-shoes-5UV3d4.png",
-    name: "Nike Air Force 1 '07",
-    subtitle: "Men's Shoes",
-    color: "White/White",
-    size: "M 9 / W 10.5",
-    quantity: 1,
-    price: 110,
-  },
-];
+const format = (n: number) => `${n.toFixed(2)} LYD`;
 
-const mockAddresses: Address[] = [
-  {
-    id: "addr1",
-    label: "Home",
-    line1: "123 Main St",
-    city: "New York",
-    state: "NY",
-    country: "USA",
-  },
-  {
-    id: "addr2",
-    label: "Work",
-    line1: "456 Broadway",
-    city: "New York",
-    state: "NY",
-    country: "USA",
-  },
-];
+export default function BagPage() {
+  const { websiteId } = useParams();
+  const navigate = useNavigate();
 
-const format = (n: number) => `$${n.toFixed(2)}`;
+  const { data: website } = useGetWebsite(websiteId || "");
+  const storeId = website?._id;
 
-// ---------------------------------------------------------------------------
-export default function BagPage({ initial = demoItems }: { initial?: CartItem[] }) {
-  const [items, setItems] = useState<CartItem[]>(initial);
+  const { data: cart, isLoading, isError } = useGetCart(storeId || "");
+  const { data: customerInfo } = useGetCustomerInfo();
+
+  const { mutate: editCart, isPending: editingCart } = useEditCart();
+  const { mutate: deleteCart, isPending: deletingCart } = useDeleteCart();
+  const { mutate: createOrder, isPending: creatingOrder } = useCreateOrder();
+  const { mutate: checkCopon, isPending: checkingCopon } = useValidCopon();
+
   const [promoOpen, setPromoOpen] = useState(false);
   const [code, setCode] = useState("");
+  const [validCode, setValidCode] = useState("");
+  const [selectedAddr, setSelectedAddr] = useState("");
 
-  // -------- Address state fetched from API --------
-  const [addresses, setAddresses] = useState<Address[]>([]);
-  const [selectedAddr, setSelectedAddr] = useState<string | null>(null);
+  const [method, setMethod] = useState<"cash" | "stripe" | "moamalat" | "Lypay">(
+    "cash"
+  );
+
+  const items: CartItem[] = cart?.items || [];
+  const addresses: AddressItem[] = customerInfo?.addresses || [];
 
   useEffect(() => {
-    // Simulate API call
-    const timer = setTimeout(() => setAddresses(mockAddresses), 400);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    if (addresses.length && !selectedAddr) setSelectedAddr(addresses[0].id);
+    if (addresses.length > 0 && !selectedAddr) {
+      setSelectedAddr(addresses[0].googleMapLink);
+    }
   }, [addresses, selectedAddr]);
 
-  const updateQty = (id: string, qty: number) =>
-    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, quantity: qty } : i)));
+  const subtotal = items.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
 
-  const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
+  const selectedAddressObj = addresses.find(
+    (a) => a.googleMapLink === selectedAddr
+  );
 
-  const addrObj = addresses.find((a) => a.id === selectedAddr);
+  const handleEditQty = (productId: string, quantity: number) => {
+    if (!storeId) return;
+
+    if (quantity < 1) {
+      toast.error("Quantity must be at least 1");
+      return;
+    }
+
+    editCart(
+      {
+        _id: productId,
+        storeId,
+        quatity: quantity,
+      },
+      {
+        onSuccess: () => {
+          toast.success("Quantity updated");
+        },
+        onError: (err: any) => {
+          toast.error(err?.response?.data?.msg || "Failed to update quantity");
+        },
+      }
+    );
+  };
+
+  const handleDeleteItem = (productId: string) => {
+    if (!storeId) return;
+
+    deleteCart(
+      {
+        _id: productId,
+        storeId,
+      },
+      {
+        onSuccess: () => {
+          toast.success("Item removed");
+        },
+        onError: (err: any) => {
+          toast.error(err?.response?.data?.msg || "Failed to remove item");
+        },
+      }
+    );
+  };
+
+  const handleApplyCopon = () => {
+    if (!storeId || !code.trim()) return;
+
+    checkCopon(
+      {
+        storeId,
+        copon: code.trim(),
+      },
+      {
+        onSuccess: () => {
+          setValidCode(code.trim());
+          toast.success("Coupon applied");
+        },
+        onError: (err: any) => {
+          setValidCode("");
+          toast.error(err?.response?.data?.msg || "Invalid coupon");
+        },
+      }
+    );
+  };
+
+  const handleCheckout = () => {
+    if (!storeId) {
+      toast.error("Shop not found");
+      return;
+    }
+
+    if (items.length === 0) {
+      toast.error("Cart is empty");
+      return;
+    }
+
+    if (!selectedAddr) {
+      toast.error("Please select address");
+      return;
+    }
+
+    createOrder(
+      {
+        storeId,
+        method,
+        copon: validCode || undefined,
+        address: selectedAddr,
+      },
+      {
+        onSuccess: (data: any) => {
+          toast.success("Order created successfully");
+
+          const goingto = data?.goingto || data?.msg?.goingto;
+
+          if (goingto) {
+            if (data.method == "moamalat") {
+              window.location.href = goingto;
+              return;
+            }
+            sessionStorage.setItem(
+              "paymentSession",
+              JSON.stringify({
+                url: goingto,
+                expiresAt: Date.now() + 20 * 60 * 1000,
+              })
+            );
+
+            navigate(`/${websiteId}/payment`);
+            return;
+          }
+          navigate(`/${websiteId}/orders`);
+        },
+        onError: (err: any) => {
+          toast.error(err?.response?.data?.msg || "Failed to create order");
+        },
+      }
+    );
+  };
+
+  if (isLoading) return <p className="p-8">Loading cart...</p>;
+  if (isError) return <p className="p-8 text-red-500">Failed to load cart</p>;
 
   return (
-    
     <div className="max-w-6xl mx-auto px-4 py-8 grid lg:grid-cols-[2fr_1fr] gap-12">
-      {/* Items */}
       <section>
         <h2 className="text-2xl font-semibold mb-6">Bag</h2>
-        {items.map((item) => (
-          <article key={item.id} className="flex gap-6 mb-10">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={item.image} alt={item.name} className="w-36 h-36 object-contain rounded bg-gray-100" />
-            <div className="flex-1 min-w-0">
+
+        {items.length === 0 ? (
+          <p className="text-gray-500">Cart is empty</p>
+        ) : (
+          items.map((item) => (
+            <article key={item.productId} className="border-b pb-6 mb-6">
               <div className="flex justify-between flex-wrap gap-4">
-                <div>
+                <div className="space-y-2">
                   <p className="font-medium leading-snug">{item.name}</p>
-                  <p className="text-gray-600 text-sm">{item.subtitle}</p>
-                  <p className="text-gray-600 text-sm">{item.color}</p>
-                  <div className="flex items-center gap-4 mt-2 text-sm">
-                    <span>Size {item.size}</span>
-                    <div className="flex items-center gap-1">
-                      <span>Qty</span>
-                      <select
-                        value={item.quantity}
-                        onChange={(e) => updateQty(item.id, Number(e.target.value))}
-                        className="border rounded px-1 py-0.5"
-                      >
-                        {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-                          <option key={n}>{n}</option>
-                        ))}
-                      </select>
-                    </div>
+
+                  <div className="flex items-center gap-2 text-sm">
+                    <span>Qty</span>
+
+                    <input
+                      type="number"
+                      min={1}
+                      value={item.quantity}
+                      disabled={editingCart}
+                      onChange={(e) =>
+                        handleEditQty(item.productId, Number(e.target.value))
+                      }
+                      className="w-20 border rounded px-2 py-1"
+                    />
                   </div>
                 </div>
-                <p className="font-medium">{format(item.price * item.quantity)}</p>
+
+                <p className="font-medium">
+                  {format(item.price * item.quantity)}
+                </p>
               </div>
+
               <div className="flex items-center gap-4 mt-4 text-gray-600">
-                <button className="hover:text-black"><HeartIcon className="w-5 h-5" /></button>
-                <button className="hover:text-black" onClick={() => setItems((p) => p.filter((x) => x.id !== item.id))}><TrashIcon className="w-5 h-5" /></button>
+                <button className="hover:text-black">
+                  <HeartIcon className="w-5 h-5" />
+                </button>
+
+                <button
+                  className="hover:text-black disabled:opacity-50"
+                  disabled={deletingCart}
+                  onClick={() => handleDeleteItem(item.productId)}
+                >
+                  <TrashIcon className="w-5 h-5" />
+                </button>
               </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          ))
+        )}
       </section>
 
-      {/* Summary */}
-      <aside className="lg:sticky lg:top-16">
+      <aside className="lg:sticky lg:top-16 h-fit">
         <h3 className="text-2xl font-semibold mb-6">Summary</h3>
+
         <div className="border p-6 rounded-lg space-y-6 text-sm">
-          {/* Promo Code */}
-          <button className="flex items-center gap-1 font-medium" onClick={() => setPromoOpen(!promoOpen)}>
-            Promo Code {promoOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          <button
+            className="flex items-center gap-1 font-medium"
+            onClick={() => setPromoOpen(!promoOpen)}
+          >
+            Promo Code{" "}
+            {promoOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
+
           {promoOpen && (
             <div className="flex gap-2 mt-2">
-              <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Enter Code" className="flex-1 border rounded px-3 py-2" />
-              <button className="bg-black text-white px-4 py-2 rounded" disabled={!code.trim()}>Apply</button>
+              <input
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="Enter Code"
+                className="flex-1 border rounded px-3 py-2"
+              />
+
+              <button
+                onClick={handleApplyCopon}
+                className="bg-black text-white px-4 py-2 rounded disabled:opacity-50"
+                disabled={!code.trim() || checkingCopon}
+              >
+                {checkingCopon ? "..." : "Apply"}
+              </button>
             </div>
           )}
 
-          {/* Address selector */}
+          {validCode && (
+            <p className="text-green-600 text-xs">Coupon applied: {validCode}</p>
+          )}
+
           <div className="space-y-2">
             <span className="font-medium">Shipping Address</span>
-            {addresses.length ? (
+
+            {addresses.length > 0 ? (
               <select
-                value={selectedAddr || ""}
+                value={selectedAddr}
                 onChange={(e) => setSelectedAddr(e.target.value)}
                 className="w-full border rounded px-3 py-2"
               >
-                {addresses.map((a) => (
-                  <option key={a.id} value={a.id}>{`${a.label} — ${a.line1}, ${a.city}`}</option>
+                {addresses.map((a, i) => (
+                  <option key={i} value={a.googleMapLink}>
+                    {a.name}
+                  </option>
                 ))}
               </select>
             ) : (
-              <p>Loading addresses…</p>
+              <p className="text-gray-500">
+                No addresses found. Add address from your info page.
+              </p>
             )}
-            {addrObj && (
-              <p className="text-gray-600 text-xs">
-                {addrObj.line1}, {addrObj.city}, {addrObj.state}, {addrObj.country}
+
+            {selectedAddressObj && (
+              <p className="text-gray-600 text-xs break-all">
+                {selectedAddressObj.googleMapLink}
               </p>
             )}
           </div>
 
-          {/* Payment method */}
-          <PaymentSection />
+          <div className="space-y-2">
+            <span className="font-medium">Payment Method</span>
+
+            <div className="flex flex-col gap-2 mt-1 text-sm">
+              {(["cash", "Lypay", "stripe", "moamalat"] as const).map((m) => (
+                <label key={m} className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="pay"
+                    checked={method === m}
+                    onChange={() => setMethod(m)}
+                  />
+                  {m}
+                </label>
+              ))}
+            </div>
+          </div>
 
           <div className="space-y-3">
             <Row label="Subtotal" value={format(subtotal)} />
-            <Row label="Estimated Shipping & Handling" value="$0.00" />
-            <Row label="Estimated Tax" value="—" />
+            <Row label="Shipping" value="0.00 LYD" />
           </div>
+
           <hr />
+
           <Row label="Total" value={format(subtotal)} bold />
 
-          <button className="w-full bg-black text-white rounded-full py-4 font-medium hover:opacity-90">Checkout</button>
+          <button
+            onClick={handleCheckout}
+            disabled={
+              creatingOrder ||
+              items.length === 0 ||
+              !selectedAddr ||
+              editingCart ||
+              deletingCart
+            }
+            className="w-full bg-black text-white rounded-full py-4 font-medium hover:opacity-90 disabled:opacity-50"
+          >
+            {creatingOrder ? "Creating order..." : "Checkout"}
+          </button>
         </div>
       </aside>
     </div>
-   
   );
 }
 
-function PaymentSection() {
-  const [method, setMethod] = useState<"USDT" | "VISA">("USDT");
-  return (
-    <div className="space-y-2">
-      <span className="font-medium">Payment Method</span>
-      <div className="flex gap-4 items-center mt-1 text-sm">
-        <label className="flex items-center gap-1">
-          <input type="radio" name="pay" value="USDT" checked={method === "USDT"} onChange={() => setMethod("USDT")}/> USDT
-        </label>
-        <label className="flex items-center gap-1">
-          <input type="radio" name="pay" value="VISA" checked={method === "VISA"} onChange={() => setMethod("VISA")}/> VISA
-        </label>
-      </div>
-    </div>
-  );
-}
-
-function Row({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
+function Row({
+  label,
+  value,
+  bold,
+}: {
+  label: string;
+  value: string;
+  bold?: boolean;
+}) {
   return (
     <div className="flex items-center justify-between text-sm">
       <span className={bold ? "font-medium" : "text-gray-600"}>{label}</span>

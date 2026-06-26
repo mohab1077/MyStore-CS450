@@ -236,7 +236,7 @@ export const neworder = async ({ storeId, myuser, method, copon, address, baseUr
         find.stock -= item.quantity;
         await find.save();
     }
-    if (copon != "") {
+    if (copon != undefined) {
         const findCopon = await couponModel.findOne({ storeId, Code: copon });
         if (!findCopon) {
             return ({ status: 400, msg: "copon not found" })
@@ -257,7 +257,7 @@ export const neworder = async ({ storeId, myuser, method, copon, address, baseUr
     const order = await orderModel.create({ orderNumber, storeId, customerId: myuser, products: findCart.items, totalAmount, shippingAddress: address })
 
     const DolarPrice = Math.floor(totalAmount / Lyprice.price) + 1;
-   
+
 
     // open strip or moamalat or other payments sessions 
     let goingto;
@@ -271,7 +271,8 @@ export const neworder = async ({ storeId, myuser, method, copon, address, baseUr
                 price_currency: "usd",
                 order_id: order._id,
                 ipn_callback_url: `${baseUrl}/webhooks/nowpayments`,
-                is_fixed_rate: true
+                success_url: `${baseUrl}/payment/success`,
+                cancel_url: `${baseUrl}/payment/cancel`,
             },
             {
                 headers: {
@@ -323,7 +324,7 @@ export const neworder = async ({ storeId, myuser, method, copon, address, baseUr
             }
         )
         const token = res.data.data.access_token;
-        
+
 
         const resmypay = await axios.post(
             "https://mypay.ly/pay/api/v1/payment/create",
@@ -357,7 +358,7 @@ export const neworder = async ({ storeId, myuser, method, copon, address, baseUr
     await findCart.save();
     await paymentModel.create({ storeId, orderId: order._id, provider: method, amount: totalAmount, providerRef })
 
-    return ({ status: 200, msg: { order: order, goingto } })
+    return ({ status: 200, msg: { order: order, goingto , method:method } })
 
 }
 interface Isucc {
@@ -530,9 +531,9 @@ export const getmonthlySellsadmin = async ({ month, year }: Igetmonthadmin) => {
 
 
 interface Iconfirm {
-    _id: any, storeId :any,myuser:any
+    _id: any, storeId: any, myuser: any
 }
-export const confirmorder = async ({ _id,storeId,myuser }: Iconfirm) => {
+export const confirmorder = async ({ _id, storeId, myuser }: Iconfirm) => {
     const find = await shopModel.findById(storeId);
     if (!find) {
         return ({ status: 400, msg: "shop not found" })
@@ -563,7 +564,7 @@ export const confirmorder = async ({ _id,storeId,myuser }: Iconfirm) => {
 
 }
 
-export const cancelorder = async ({ _id ,storeId,myuser }: Iconfirm) => {
+export const cancelorder = async ({ _id, storeId, myuser }: Iconfirm) => {
     const find = await shopModel.findById(storeId);
     if (!find) {
         return ({ status: 400, msg: "shop not found" })
