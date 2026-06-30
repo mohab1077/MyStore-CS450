@@ -141,13 +141,25 @@ export const router = createBrowserRouter([
           { path: "orders", element: <MyorderPage /> },
           { path: "cart", element: <CartPage /> },
           { path: "info", element: <EditInfoPage /> },
-          {
-            path: "payment",
-            element: <PaymentPage />,
-          }
+
         ],
       },
 
+    ],
+  },
+
+  {
+    path: "/:websiteId/payment",
+    element: (
+      <AuthProviderCsm>
+        <ProtectedRouteCustomer />
+      </AuthProviderCsm>
+    ),
+    children: [
+      {
+        index: true,
+        element: <PaymentPage />,
+      },
     ],
   },
 

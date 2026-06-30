@@ -144,7 +144,7 @@ export default function Navbar() {
     return () => document.removeEventListener("mousedown", handler);
   }, [showCart]);
 
-  const visibleMobile = 3;
+  const visibleMobile = 1;
   const mobileCats = categories.slice(0, visibleMobile);
   const hiddenCats = categories.slice(visibleMobile);
 
@@ -154,9 +154,9 @@ export default function Navbar() {
     <header className="w-full border-b bg-white relative">
       <div className="flex items-center justify-between px-4 py-1 text-xs sm:text-sm">
         <nav className="flex items-center gap-3 text-gray-600 overflow-x-auto whitespace-nowrap flex-1 justify-end sm:justify-center md:justify-end px-1">
-         
 
-        
+
+
 
           {!isAuthenticatedCustomer ? (
             <>
@@ -183,7 +183,7 @@ export default function Navbar() {
                 Log Out
               </Link>
 
-                 <span className="w-px h-4 bg-gray-300" />
+              <span className="w-px h-4 bg-gray-300" />
               <Link to="orders" className="hover:text-black">
                 My Orders
               </Link>
@@ -208,15 +208,28 @@ export default function Navbar() {
             setShowSug(false);
             setMoreOpen(false);
           }}
+          className="flex items-center gap-3"
         >
           <img
             src={website?.logo || "/placeholder.png"}
             alt={website?.ShopName || "Shop Logo"}
             className="w-16 h-12 object-contain flex-shrink-0"
           />
+          <span className="text-xl font-bold whitespace-nowrap">
+            {website?.ShopName}
+          </span>
         </Link>
 
         <ul className="flex items-center gap-4 font-medium lg:hidden flex-1 justify-center">
+          <li >
+            <Link
+              to={``}
+              onClick={handleCategoryClick}
+              className="hover:text-gray-700"
+            >
+              home
+            </Link>
+           </li>
           {mobileCats.map((cat: string) => (
             <li key={cat}>
               <Link
@@ -258,6 +271,16 @@ export default function Navbar() {
         </ul>
 
         <ul className="hidden lg:flex items-center gap-6 font-medium flex-1 justify-center">
+
+          <li >
+            <Link
+              to={``}
+              onClick={handleCategoryClick}
+              className="hover:text-gray-700"
+            >
+              home
+            </Link>
+          </li>
           {categories.map((cat: string) => (
             <li key={cat}>
               <Link
@@ -315,7 +338,7 @@ export default function Navbar() {
             )}
           </div>
 
-          <Heart className="w-5 h-5" />
+
 
           <button
             id="bag-btn"

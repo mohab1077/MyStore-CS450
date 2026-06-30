@@ -82,29 +82,83 @@ function ProductDetails({
         </div>
 
         <div className="flex flex-col gap-4">
-          <span className="text-[13px] font-medium text-[rgb(165,89,34)]">
-            {product.category}
-          </span>
+        <div className="space-y-6">
 
-          <h2 className="text-3xl font-semibold">{product.name}</h2>
+  {/* Category */}
+  <div>
+    <span className="inline-flex rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700">
+      {product.category}
+    </span>
+  </div>
 
-          <p className="text-gray-600">Stock: {product.stock}</p>
+  {/* Product Name */}
+  <div>
+    <h1 className="text-3xl font-bold text-gray-900">
+      {product.name}
+    </h1>
+  </div>
 
-          <p className="text-lg font-medium mt-2">{product.price} LYD</p>
+  {/* Price & Stock */}
+  <div className="flex items-center justify-between rounded-xl border bg-gray-50 p-4">
+    <div>
+      <p className="text-sm text-gray-500">Price</p>
+      <p className="text-3xl font-bold text-black">
+        {product.price} <span className="text-lg">LYD</span>
+      </p>
+    </div>
 
-          <p className="text-sm text-gray-700 leading-relaxed mt-2 max-h-40 overflow-y-auto pr-1">
-            {product.description}
-          </p>
+    <div className="text-right">
+      <p className="text-sm text-gray-500">Stock</p>
+      <p
+        className={`font-semibold ${
+          product.stock > 0
+            ? "text-green-600"
+            : "text-red-500"
+        }`}
+      >
+        {product.stock} Available
+      </p>
+    </div>
+  </div>
 
-          {product.attributes?.length > 0 && (
-            <div className="text-sm text-gray-600 space-y-1">
-              {product.attributes.map((attr, i) => (
-                <p key={i}>
-                  {attr.name}: {attr.value}
-                </p>
-              ))}
-            </div>
-          )}
+  {/* Description */}
+  <div>
+    <h3 className="mb-2 text-lg font-semibold text-gray-900">
+      Description
+    </h3>
+
+    <div className="max-h-40 overflow-y-auto rounded-xl border bg-white p-4 text-sm leading-7 text-gray-600">
+      {product.description}
+    </div>
+  </div>
+
+  {/* Attributes */}
+  {product.attributes?.length > 0 && (
+    <div>
+      <h3 className="mb-3 text-lg font-semibold text-gray-900">
+        Specifications
+      </h3>
+
+      <div className="space-y-2">
+        {product.attributes.map((attr, i) => (
+          <div
+            key={i}
+            className="flex items-center justify-between rounded-lg border bg-gray-50 px-4 py-3"
+          >
+            <span className="font-medium text-gray-700">
+              {attr.name}
+            </span>
+
+            <span className="text-gray-500">
+              {attr.value}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+
+</div>
 
           <button
             onClick={onAddCart}
@@ -228,9 +282,7 @@ export default function ProductView() {
               </div>
 
               <div className="mt-4 space-y-1 text-sm">
-                <p className="text-[13px] font-medium text-[rgb(165,89,34)]">
-                  {p.category}
-                </p>
+                
 
                 <h3 className="font-semibold text-base">{p.name}</h3>
 

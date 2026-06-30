@@ -15,6 +15,8 @@ import { useDeleteCart } from "../../features/cart/hooks/useDeleteCart";
 import { useGetCustomerInfo } from "../../features/customers/hooks/useGetCustomerInfo";
 import { useCreateOrder } from "../../features/orders/hooks/useCreateOrder";
 import { useValidCopon } from "../../features/copons/hooks/useValidCopon";
+import { useQueryClient } from "@tanstack/react-query";
+import { cartKeys } from "../../features/cart/api/cartKeys";
 
 
 type CartItem = {
@@ -45,6 +47,7 @@ export default function BagPage() {
   const { mutate: deleteCart, isPending: deletingCart } = useDeleteCart();
   const { mutate: createOrder, isPending: creatingOrder } = useCreateOrder();
   const { mutate: checkCopon, isPending: checkingCopon } = useValidCopon();
+  const queryClient = useQueryClient();
 
   const [promoOpen, setPromoOpen] = useState(false);
   const [code, setCode] = useState("");
@@ -164,6 +167,10 @@ export default function BagPage() {
       {
         onSuccess: (data: any) => {
           toast.success("Order created successfully");
+
+          queryClient.removeQueries({
+            queryKey: cartKeys.one(storeId),
+          });
 
           const goingto = data?.goingto || data?.msg?.goingto;
 
