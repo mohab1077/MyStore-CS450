@@ -71,26 +71,38 @@ router.post(
           return res.status(400).json({ message: "payment not found" });
         }
 
-        if (findpayment.status !== "paid") {
+        if (findpayment.status == "pending") {
           findpayment.status = "paid";
           await findpayment.save();
+
+
+          const findorder = await orderModel.findById(findpayment.orderId);
+
+          if (!findorder) {
+            return res.status(400).json({ message: "order not found" });
+          }
+
+          if (findorder.paymentStatus == "pending") {
+            findorder.paymentStatus = "paid";
+            await findorder.save();
+            await checkListModel.findOneAndDelete({ orderId: findorder._id.toString() });
+
+          }
+          return res.status(200).json({ message: "Webhook handled successfully" });
+        }
+        else if (findpayment.status == "paid") {
+          return res.status(200).json({ message: "Webhook handled successfully" });
+        }
+        else if (findpayment.status == "failed") {
+          findpayment.status = "needRefund";
+          await findpayment.save();
+          return res.status(200).json({ message: "Webhook handled successfully" });
+        }
+        else {
+          return res.status(200).json({ message: "Webhook handled successfully" });
         }
 
-        const findorder = await orderModel.findById(findpayment.orderId);
-
-        if (!findorder) {
-          return res.status(400).json({ message: "order not found" });
-        }
-
-        if (findorder.paymentStatus !== "paid") {
-          findorder.paymentStatus = "paid";
-          await findorder.save();
-          await checkListModel.findOneAndDelete({orderId:findorder._id.toString()});
-          
-        }
       }
-
-      return res.status(200).json({ message: "Webhook handled successfully" });
     } catch (error) {
       console.error("Webhook error:", error);
       return res.status(500).json({ message: "Server error" });

@@ -12,7 +12,7 @@ export interface IOrder extends Document {
   customerId: Types.ObjectId;
   products: IOrderItem[];
   totalAmount: number;
-  paymentStatus: "pending" | "paid";
+  paymentStatus: "pending" | "paid" | "failed";
   orderStatus: "Processing" | "Shipped" | "Delivered" | "Pending" | "Cancelled";
   shippingAddress: string;
   orderDate: Date;
@@ -55,7 +55,7 @@ const orderSchema = new Schema<IOrder>(
 
     paymentStatus: {
       type: String,
-      enum: ["pending", "paid"],
+      enum: ["pending", "paid" , "failed"],
       default: "pending",
       required: true,
       index: true,

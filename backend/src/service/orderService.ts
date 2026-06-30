@@ -358,7 +358,7 @@ export const neworder = async ({ storeId, myuser, method, copon, address, baseUr
     await findCart.save();
     await paymentModel.create({ storeId, orderId: order._id, provider: method, amount: totalAmount, providerRef })
 
-    return ({ status: 200, msg: { order: order, goingto , method:method } })
+    return ({ status: 200, msg: { order: order, goingto, method: method } })
 
 }
 interface Isucc {
@@ -368,6 +368,9 @@ export const successorder = async ({ _id }: Isucc) => {
     const findorder = await orderModel.findById(_id);
     if (!findorder) {
         return ({ status: 400, msg: "order not found" })
+    }
+    if (findorder.paymentStatus == "paid") {
+        return ({ status: 400, msg: "order has been paid before" })
     }
     findorder.paymentStatus = 'paid';
     await findorder.save();
@@ -386,6 +389,9 @@ export const faliedorder = async ({ _id }: Isucc) => {
     if (!findorder) {
         return ({ status: 400, msg: "order not found" })
     }
+    if (findorder.paymentStatus == "failed") {
+        return ({ status: 400, msg: "order alredy checked" })
+    }
     if (findorder.paymentStatus == "paid") {
         return ({ status: 400, msg: "order has been paid before" })
     }
@@ -403,7 +409,9 @@ export const faliedorder = async ({ _id }: Isucc) => {
         return ({ status: 400, msg: "something went wrong pls check db" })
     }
     findpayment.status = 'failed'
+    findorder.paymentStatus = "failed";
     await findpayment.save()
+    await findorder.save()
     return ({ status: 200, msg: "payment has been failed" });
 }
 interface Imyroder {

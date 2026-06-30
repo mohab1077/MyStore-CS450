@@ -8,7 +8,7 @@ export interface IPayment extends Document {
   amount: number;
   currency: string;
 
-  status: "pending" | "paid" | "failed" | "refunded";
+  status: "pending" | "paid" | "failed" | "refunded" |"needRefund";
   providerRef?: string; // reference from stripe / moamalat
 }
 
@@ -49,7 +49,7 @@ const paymentSchema = new Schema<IPayment>(
 
     status: {
       type: String,
-      enum: ["pending", "paid", "failed", "refunded"],
+      enum: ["pending", "paid", "failed", "refunded","needRefund"],
       default: "pending",
       required: true,
       index: true,

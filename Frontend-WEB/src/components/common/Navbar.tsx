@@ -82,7 +82,7 @@ export default function Navbar() {
   const { websiteId } = useParams();
   const navigate = useNavigate();
 
-  const { isAuthenticatedCustomer } = useAuthCsm();
+  const { isAuthenticatedCustomer, logoutCustomer } = useAuthCsm();
 
   const { data: website, isLoading } = useGetWebsite(websiteId || "");
   const storeId = website?._id;
@@ -154,11 +154,9 @@ export default function Navbar() {
     <header className="w-full border-b bg-white relative">
       <div className="flex items-center justify-between px-4 py-1 text-xs sm:text-sm">
         <nav className="flex items-center gap-3 text-gray-600 overflow-x-auto whitespace-nowrap flex-1 justify-end sm:justify-center md:justify-end px-1">
-          <a href="#" className="hover:text-black">
-            Help
-          </a>
+         
 
-          <span className="w-px h-4 bg-gray-300" />
+        
 
           {!isAuthenticatedCustomer ? (
             <>
@@ -174,6 +172,18 @@ export default function Navbar() {
             </>
           ) : (
             <>
+
+              <Link
+                to=""
+                className="hover:text-black"
+                onClick={() => {
+                  logoutCustomer()
+                }}
+              >
+                Log Out
+              </Link>
+
+                 <span className="w-px h-4 bg-gray-300" />
               <Link to="orders" className="hover:text-black">
                 My Orders
               </Link>
@@ -183,6 +193,8 @@ export default function Navbar() {
               <Link to="info" className="hover:text-black">
                 My Info
               </Link>
+
+
             </>
           )}
         </nav>
