@@ -197,7 +197,7 @@ export const getmonthlySells = async ({ storeId, myuser, month, year }: Igetmont
 }
 interface Ineworder {
     storeId: any, myuser: any,
-    method: "cash" | "stripe" | "moamalat" | "Lypay";
+    method: "stripe" | "moamalat";
     copon: string;
     address: string;
     baseUrl: any
@@ -236,6 +236,18 @@ export const neworder = async ({ storeId, myuser, method, copon, address, baseUr
         find.stock -= item.quantity;
         await find.save();
     }
+
+    const Lyprice = await dollarPriceModel.findOne({});
+    if (!Lyprice) {
+        return ({ status: 400, msg: "something wrong with LY" })
+    }
+    const DolarPrice = Math.floor(totalAmount / Lyprice.price) + 1;
+
+    if(DolarPrice < 9){
+        return ({ status: 400, msg: "Your order total must be at least $9." })
+    }
+
+
     if (copon != undefined) {
         const findCopon = await couponModel.findOne({ storeId, Code: copon });
         if (!findCopon) {
@@ -249,15 +261,8 @@ export const neworder = async ({ storeId, myuser, method, copon, address, baseUr
         const neg = totalAmount * findCopon.value / 100;
         totalAmount -= neg;
     }
-    const Lyprice = await dollarPriceModel.findOne({});
-    if (!Lyprice) {
-        return ({ status: 400, msg: "something wrong with LY" })
-    }
     // create order
     const order = await orderModel.create({ orderNumber, storeId, customerId: myuser, products: findCart.items, totalAmount, shippingAddress: address })
-
-    const DolarPrice = Math.floor(totalAmount / Lyprice.price) + 1;
-
 
     // open strip or moamalat or other payments sessions 
     let goingto;
@@ -369,11 +374,17 @@ export const successorder = async ({ _id }: Isucc) => {
     if (!findorder) {
         return ({ status: 400, msg: "order not found" })
     }
+    const findShop = await shopModel.findById(findorder.storeId);
+    if (!findShop) {
+       return ({ status: 400, msg: "something not found" })
+    }
     if (findorder.paymentStatus == "paid") {
         return ({ status: 400, msg: "order has been paid before" })
     }
+    findShop.balance += findorder.totalAmount;
     findorder.paymentStatus = 'paid';
     await findorder.save();
+    await findShop.save();
     const findpayment = await paymentModel.findOne({ orderId: _id });
     if (!findpayment) {
         return ({ status: 400, msg: "something went wrong pls check db" })

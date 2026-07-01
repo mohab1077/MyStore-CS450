@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import { paymentModel } from "../modules/payments";
 import { orderModel } from "../modules/orders";
 import { checkListModel } from "../modules/checkList";
+import { shopModel } from "../modules/shops";
 
 const router = express.Router();
 
@@ -72,9 +73,6 @@ router.post(
         }
 
         if (findpayment.status == "pending") {
-          findpayment.status = "paid";
-          await findpayment.save();
-
 
           const findorder = await orderModel.findById(findpayment.orderId);
 
@@ -83,11 +81,20 @@ router.post(
           }
 
           if (findorder.paymentStatus == "pending") {
-            findorder.paymentStatus = "paid";
-            await findorder.save();
-            await checkListModel.findOneAndDelete({ orderId: findorder._id.toString() });
+            const findShop = await shopModel.findById(findorder.storeId);
+            if (!findShop) {
+              return res.status(400).json({ message: "something wrong" });
 
+            }
+
+            await checkListModel.findOneAndDelete({ orderId: findorder._id.toString() });
+            findorder.paymentStatus = "paid";
+            findShop.balance += findorder.totalAmount;
+            await findorder.save();
+            await findShop.save();
           }
+          findpayment.status = "paid";
+          await findpayment.save();
           return res.status(200).json({ message: "Webhook handled successfully" });
         }
         else if (findpayment.status == "paid") {

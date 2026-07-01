@@ -10,16 +10,24 @@ import {
   Modal,
 } from "react-native";
 import Toast from "react-native-toast-message";
+
 import { useAcceptBank } from "../../../features/bank/hooks/useAcceptBank";
 import { useRejectBank } from "../../../features/bank/hooks/useRejectBank";
 import { useShowBankRequests } from "../../../features/bank/hooks/useShowBankRequests";
-
-
 
 type BankStatus = "approved" | "pending" | "rejected";
 
 type BankRow = {
   _id: string;
+  shopId: {
+    _id: string;
+    userId: {
+      _id: string;
+      email: string;
+    };
+    ShopName: string;
+    shopNumber: string;
+  };
   iban: string;
   bankName: string;
   name: string;
@@ -85,8 +93,13 @@ function BankDetailsModal({
           <View style={styles.modalHeader}>
             <View style={{ flex: 1 }}>
               <Text style={styles.smallTitle}>BANK REQUEST</Text>
+
               <Text numberOfLines={1} style={styles.modalTitle}>
-                {bank.name}
+                {bank.shopId?.ShopName || "Unknown Shop"}
+              </Text>
+
+              <Text numberOfLines={1} style={styles.modalSubtitle}>
+                {bank.shopId?.userId?.email || "No email"}
               </Text>
             </View>
 
@@ -105,6 +118,21 @@ function BankDetailsModal({
           <View style={styles.detailsCard}>
             <Text style={styles.label}>Request ID</Text>
             <Text style={styles.value}>{bank._id}</Text>
+
+            <Text style={styles.label}>Shop name</Text>
+            <Text style={styles.value}>
+              {bank.shopId?.ShopName || "Not available"}
+            </Text>
+
+            <Text style={styles.label}>Shop phone</Text>
+            <Text style={styles.value}>
+              {bank.shopId?.shopNumber || "Not available"}
+            </Text>
+
+            <Text style={styles.label}>Trader email</Text>
+            <Text style={styles.value}>
+              {bank.shopId?.userId?.email || "Not available"}
+            </Text>
 
             <Text style={styles.label}>Owner name</Text>
             <Text style={styles.value}>{bank.name}</Text>
@@ -142,15 +170,31 @@ function BankCard({
       <View style={styles.bankTop}>
         <View style={{ flex: 1 }}>
           <Text style={styles.smallTitle}>BANK REQUEST</Text>
+
           <Text numberOfLines={1} style={styles.ownerName}>
-            {bank.name}
+            {bank.shopId?.ShopName || "Unknown Shop"}
           </Text>
+
           <Text numberOfLines={1} style={styles.bankName}>
-            {bank.bankName}
+            {bank.shopId?.userId?.email || "No email"}
           </Text>
         </View>
 
         <StatusBadge status={bank.status} />
+      </View>
+
+      <View style={styles.infoBox}>
+        <Text style={styles.infoLabel}>Shop Phone</Text>
+        <Text numberOfLines={1} style={styles.infoValue}>
+          {bank.shopId?.shopNumber || "Not available"}
+        </Text>
+      </View>
+
+      <View style={styles.infoBox}>
+        <Text style={styles.infoLabel}>Bank / Owner</Text>
+        <Text numberOfLines={1} style={styles.infoValue}>
+          {bank.bankName} - {bank.name}
+        </Text>
       </View>
 
       <View style={styles.infoBox}>
@@ -204,11 +248,6 @@ function BanksList({
 
   const selectedBank = rows.find((row) => row._id === selectedBankId) ?? null;
 
-  const openBank = (id: string) => {
-    setSelectedBankId(id);
-    setOpen(true);
-  };
-
   const removeRow = (id: string) => {
     setRows((prev) => prev.filter((row) => row._id !== id));
   };
@@ -226,7 +265,6 @@ function BanksList({
 
           removeRow(id);
         },
-
         onError: (error: any) => {
           Toast.show({
             type: "error",
@@ -251,7 +289,6 @@ function BanksList({
 
           removeRow(id);
         },
-
         onError: (error: any) => {
           Toast.show({
             type: "error",
@@ -277,7 +314,10 @@ function BanksList({
         <BankCard
           key={row._id}
           bank={row}
-          onView={() => openBank(row._id)}
+          onView={() => {
+            setSelectedBankId(row._id);
+            setOpen(true);
+          }}
           onAccept={() => handleAccept(row._id)}
           onReject={() => handleReject(row._id)}
           isPending={acceptMutation.isPending || rejectMutation.isPending}
@@ -385,40 +425,17 @@ export default function BanksManagementPage() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#f7f5f2",
-  },
-
-  header: {
-    paddingHorizontal: 20,
-    paddingTop: 18,
-    paddingBottom: 16,
-  },
-
-  title: {
-    fontSize: 32,
-    fontWeight: "900",
-    color: "#18181b",
-  },
-
+  container: { flex: 1, backgroundColor: "#f7f5f2" },
+  header: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 16 },
+  title: { fontSize: 32, fontWeight: "900", color: "#18181b" },
   subtitle: {
     marginTop: 6,
     fontSize: 14,
     color: "#71717a",
     lineHeight: 22,
   },
-
-  content: {
-    paddingHorizontal: 14,
-    paddingBottom: 30,
-    gap: 14,
-  },
-
-  list: {
-    gap: 12,
-  },
-
+  content: { paddingHorizontal: 14, paddingBottom: 30, gap: 14 },
+  list: { gap: 12 },
   bankCard: {
     backgroundColor: "#ffffff",
     borderRadius: 26,
@@ -426,105 +443,77 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#eeeeee",
   },
-
   bankTop: {
     flexDirection: "row",
     justifyContent: "space-between",
     gap: 12,
     alignItems: "flex-start",
   },
-
   smallTitle: {
     fontSize: 11,
     fontWeight: "900",
     color: "#a1a1aa",
     letterSpacing: 1,
   },
-
   ownerName: {
     marginTop: 4,
     fontSize: 21,
     fontWeight: "900",
     color: "#18181b",
   },
-
   bankName: {
     marginTop: 5,
     fontSize: 13,
     color: "#71717a",
     fontWeight: "700",
   },
-
+  modalSubtitle: {
+    marginTop: 5,
+    fontSize: 13,
+    color: "#71717a",
+    fontWeight: "700",
+  },
   statusBadge: {
     borderRadius: 999,
     paddingHorizontal: 11,
     paddingVertical: 7,
     alignSelf: "flex-start",
   },
-
-  approvedBadge: {
-    backgroundColor: "#dcfce7",
-  },
-
-  pendingBadge: {
-    backgroundColor: "#fef3c7",
-  },
-
-  rejectedBadge: {
-    backgroundColor: "#ffe4e6",
-  },
-
+  approvedBadge: { backgroundColor: "#dcfce7" },
+  pendingBadge: { backgroundColor: "#fef3c7" },
+  rejectedBadge: { backgroundColor: "#ffe4e6" },
   statusText: {
     fontSize: 11,
     fontWeight: "900",
     textTransform: "capitalize",
   },
-
-  approvedText: {
-    color: "#047857",
-  },
-
-  pendingText: {
-    color: "#b45309",
-  },
-
-  rejectedText: {
-    color: "#be123c",
-  },
-
+  approvedText: { color: "#047857" },
+  pendingText: { color: "#b45309" },
+  rejectedText: { color: "#be123c" },
   infoBox: {
     backgroundColor: "#f7f5f2",
     borderRadius: 18,
     padding: 14,
     marginTop: 14,
   },
-
   infoLabel: {
     fontSize: 12,
     color: "#71717a",
     fontWeight: "700",
   },
-
   infoValue: {
     marginTop: 5,
     fontSize: 14,
     color: "#18181b",
     fontWeight: "900",
   },
-
   requestIdText: {
     marginTop: 12,
     fontSize: 12,
     color: "#71717a",
     fontWeight: "700",
   },
-
-  actionsRow: {
-    flexDirection: "row",
-    gap: 8,
-    marginTop: 14,
-  },
-
+  actionsRow: { flexDirection: "row", gap: 8, marginTop: 14 },
   viewButton: {
     flex: 1,
     height: 44,
@@ -533,12 +522,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-
-  viewText: {
-    color: "#ffffff",
-    fontWeight: "900",
-  },
-
+  viewText: { color: "#ffffff", fontWeight: "900" },
   acceptButton: {
     flex: 1,
     height: 44,
@@ -547,7 +531,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-
   rejectButton: {
     flex: 1,
     height: 44,
@@ -556,22 +539,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-
-  actionText: {
-    color: "#ffffff",
-    fontWeight: "900",
-  },
-
-  disabledButton: {
-    opacity: 0.6,
-  },
-
+  actionText: { color: "#ffffff", fontWeight: "900" },
+  disabledButton: { opacity: 0.6 },
   overlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.45)",
     justifyContent: "flex-end",
   },
-
   detailsModal: {
     maxHeight: "90%",
     backgroundColor: "#f7f5f2",
@@ -579,7 +553,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 30,
     padding: 18,
   },
-
   handle: {
     width: 46,
     height: 5,
@@ -588,7 +561,6 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     marginBottom: 16,
   },
-
   modalHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -596,19 +568,13 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     marginBottom: 14,
   },
-
   modalTitle: {
     marginTop: 4,
     fontSize: 28,
     fontWeight: "900",
     color: "#18181b",
   },
-
-  close: {
-    fontSize: 34,
-    color: "#71717a",
-  },
-
+  close: { fontSize: 34, color: "#71717a" },
   bankNameBox: {
     backgroundColor: "#18181b",
     borderRadius: 24,
@@ -616,26 +582,18 @@ const styles = StyleSheet.create({
     marginTop: 14,
     marginBottom: 16,
   },
-
-  bankNameLabel: {
-    color: "#d4d4d8",
-    fontSize: 13,
-    fontWeight: "700",
-  },
-
+  bankNameLabel: { color: "#d4d4d8", fontSize: 13, fontWeight: "700" },
   bankNameLarge: {
     marginTop: 8,
     color: "#ffffff",
     fontSize: 28,
     fontWeight: "900",
   },
-
   detailsCard: {
     backgroundColor: "#ffffff",
     borderRadius: 22,
     padding: 16,
   },
-
   label: {
     fontSize: 12,
     color: "#71717a",
@@ -643,13 +601,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     marginBottom: 7,
   },
-
-  value: {
-    fontSize: 14,
-    color: "#18181b",
-    fontWeight: "800",
-  },
-
+  value: { fontSize: 14, color: "#18181b", fontWeight: "800" },
   pagination: {
     paddingVertical: 16,
     flexDirection: "row",
@@ -657,35 +609,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 30,
   },
-
-  pageArrow: {
-    fontSize: 38,
-    color: "#18181b",
-    fontWeight: "900",
-  },
-
-  disabledText: {
-    opacity: 0.25,
-  },
-
-  pageText: {
-    fontSize: 14,
-    fontWeight: "900",
-    color: "#52525b",
-  },
-
+  pageArrow: { fontSize: 38, color: "#18181b", fontWeight: "900" },
+  disabledText: { opacity: 0.25 },
+  pageText: { fontSize: 14, fontWeight: "900", color: "#52525b" },
   emptyBox: {
     backgroundColor: "#ffffff",
     borderRadius: 22,
     padding: 24,
     alignItems: "center",
   },
-
-  emptyText: {
-    color: "#71717a",
-    fontWeight: "800",
-  },
-
+  emptyText: { color: "#71717a", fontWeight: "800" },
   centerScreen: {
     flex: 1,
     backgroundColor: "#f7f5f2",
@@ -693,14 +626,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 20,
   },
-
   mutedText: {
     marginTop: 10,
     color: "#71717a",
     fontWeight: "700",
     textAlign: "center",
   },
-
   errorText: {
     color: "#dc2626",
     fontWeight: "900",

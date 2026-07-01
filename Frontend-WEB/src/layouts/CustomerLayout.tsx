@@ -1,6 +1,7 @@
 // Layout.tsx
 import { Outlet } from "react-router-dom";
 import Navbar from "../components/common/Navbar";
+import Footer from "../components/common/Footer";
 
 
 export default function Layout() {
@@ -10,6 +11,7 @@ export default function Layout() {
       <main>
         <Outlet />
       </main>
+      <Footer />
     </>
   );
 }

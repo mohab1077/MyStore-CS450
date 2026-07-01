@@ -8,6 +8,10 @@ interface Icreate {
     myuser: any, websiteId: string, ShopName: string, shopNumber: string
 }
 export const CreateShop = async ({ myuser, websiteId, ShopName, shopNumber }: Icreate) => {
+    websiteId = websiteId.trim().toLowerCase();
+    if (websiteId == "admin" || websiteId == "user" || websiteId == "forget") {
+        return ({ status: 400, msg: "this shop id already taken" });
+    }
     const find = await shopModel.findOne({ websiteId })
     if (find) {
         return ({ status: 400, msg: "this shop id already taken" });
@@ -84,7 +88,7 @@ interface Ishow {
     myuser: any
 }
 export const showshops = async ({ myuser }: Ishow) => {
-    const find = await shopModel.find({ userId: myuser }, { _id: 1, ShopName: 1, logo: 1, Status: 1 ,websiteId:1 });
+    const find = await shopModel.find({ userId: myuser }, { _id: 1, ShopName: 1, logo: 1, Status: 1, websiteId: 1 });
     if (!find) {
         return ({ status: 400, msg: "No shops found." });
     }
@@ -470,7 +474,7 @@ interface Igetwebsite {
 }
 export const getwebsite = async ({ websiteId }: Igetwebsite) => {
     const find = await shopModel.findOne({ websiteId, Status: 'active' }, {
-        ShopName: 1, logo: 1, description: 1, shopNumber: 1, category: 1 ,_id:1
+        ShopName: 1, logo: 1, description: 1, shopNumber: 1, category: 1, _id: 1
     })
     if (!find) {
         return ({ status: 400, msg: " shop not found." });

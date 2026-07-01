@@ -71,10 +71,11 @@ router.post("/sendCode", asyncHandler (async(req , res)=>{ //tested
 }))
 
 router.post("/ConfirmCode",forgotPasswordLimiter, asyncHandler (async(req , res)=>{ //tested
-  const {code,email,storeId} = req.body
-  const {status , msg} = await ConfirmCodecsm({code,email,storeId})
+  const {code,email,storeId ,password} = req.body
+  const {status , msg} = await ConfirmCodecsm({code,email,storeId ,password})
   return res.status(status).json(msg)
 }))
+
 
 
 router.put("/pass",customerMiddleware , asyncHandler (async(req:any , res)=>{ //tested

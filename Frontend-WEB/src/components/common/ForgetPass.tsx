@@ -4,10 +4,20 @@ import { useSendCode } from "../../features/users/hooks/useSendCode";
 import { useConfirmCode } from "../../features/users/hooks/useConfirmCode";
 import { useChangePassword } from "../../features/users/hooks/useChangePassword";
 import { useAuth } from "../../contexts/AuthProvider";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 
 
 export default function PasswordResetFlow() {
+
+    const { isAuthenticated ,isAuthenticatedAdmin } = useAuth();
+
+  if (isAuthenticated) {
+    return <Navigate to="/choose" replace />;
+  }
+
+   if (isAuthenticatedAdmin) {
+    return <Navigate to="/admin" replace />;
+  }
   const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
 
   const [email, setEmail] = useState("");

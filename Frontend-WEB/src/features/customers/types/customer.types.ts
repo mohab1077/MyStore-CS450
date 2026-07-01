@@ -50,6 +50,7 @@ export type ConfirmCustomerCodeInput = {
   code: string;
   email: string;
   storeId: string;
+  password: string;
 };
 
 export type ChangeCustomerPasswordInput = {

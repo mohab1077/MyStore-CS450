@@ -54,8 +54,8 @@ export default function BagPage() {
   const [validCode, setValidCode] = useState("");
   const [selectedAddr, setSelectedAddr] = useState("");
 
-  const [method, setMethod] = useState<"cash" | "stripe" | "moamalat" | "Lypay">(
-    "cash"
+  const [method, setMethod] = useState< | "stripe" | "moamalat" >(
+    "stripe"
   );
 
   const items: CartItem[] = cart?.items || [];
@@ -322,7 +322,7 @@ export default function BagPage() {
             <span className="font-medium">Payment Method</span>
 
             <div className="flex flex-col gap-2 mt-1 text-sm">
-              {(["cash", "Lypay", "stripe", "moamalat"] as const).map((m) => (
+              {([ "stripe", "moamalat"] as const).map((m) => (
                 <label key={m} className="flex items-center gap-2">
                   <input
                     type="radio"

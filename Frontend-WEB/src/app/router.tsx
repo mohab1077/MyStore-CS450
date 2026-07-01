@@ -37,6 +37,8 @@ import EditInfoPage from "../pages/customers/EditInfoPage";
 import { ProtectedRouteCustomer } from "./ProtectedRoutes/ProtectedRouteCustomer";
 import { AuthProviderCsm } from "../contexts/CsmProvider";
 import PaymentPage from "../pages/customers/PaymentPage";
+import ContactUsPage from "../pages/customers/Contactus";
+import TickitPage from "../pages/customers/Tickit";
 
 
 
@@ -135,6 +137,8 @@ export const router = createBrowserRouter([
       { path: "login", element: <AuthPage /> }, // go later and use is authentcted
       { path: "signup", element: <SignupPage /> }, // go later and use is authentcted
       { path: "forget", element: <ForgetPassPage /> }, // go later and use is authentcted,
+      { path: "contact", element: <ContactUsPage /> },
+      { path: "tickit", element: <TickitPage /> },
       {
         element: <ProtectedRouteCustomer />,
         children: [

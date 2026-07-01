@@ -119,6 +119,7 @@ export default function AuthPage() {
 
               <Link
                 to={`/${websiteId}/forget`}
+                state={{ email }}
                 className="text-xs underline mt-1 inline-block"
               >
                 Forgot password?

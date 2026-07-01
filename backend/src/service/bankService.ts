@@ -77,6 +77,14 @@ export const showrequestedbank = async ({ page }: Ipagination) => {
     const skip = (page - 1) * LIMIT;
     const find = await bankInfoModel
         .find({ status: "pending" })
+        .populate({
+            path: "shopId",
+            select: "ShopName shopNumber userId",
+            populate: {
+                path: "userId",
+                select: "email",
+            },
+        })
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(LIMIT);

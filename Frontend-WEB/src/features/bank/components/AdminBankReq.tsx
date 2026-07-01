@@ -9,10 +9,21 @@ type BankStatus = "approved" | "pending" | "rejected";
 
 type BankRow = {
   _id: string;
+  shopId: {
+    _id: string;
+    userId: {
+      _id: string;
+      email: string;
+    };
+    ShopName: string;
+    shopNumber: string;
+  };
   iban: string;
   bankName: string;
   name: string;
   status: BankStatus;
+  createdAt: string;
+  updatedAt: string;
 };
 
 type BanksResponse = {
@@ -72,8 +83,12 @@ function BankSidePanel({
           <div className="mb-6 flex items-start justify-between gap-4">
             <div className="min-w-0">
               <h2 className="truncate text-2xl font-extrabold tracking-tight text-zinc-900 sm:text-[34px]">
-                {bank.name}
+                {bank.shopId?.ShopName || "Unknown Shop"}
               </h2>
+
+              <p className="mt-1 text-sm text-zinc-500">
+                {bank.shopId?.userId?.email || "No email"}
+              </p>
 
               <div className="mt-3">
                 <StatusBadge status={bank.status} />
@@ -100,6 +115,21 @@ function BankSidePanel({
             <span className="text-zinc-500">Request ID</span>
             <span className="break-all font-medium text-zinc-900">{bank._id}</span>
 
+            <span className="text-zinc-500">Shop name</span>
+            <span className="font-medium text-zinc-900">
+              {bank.shopId?.ShopName || "Not available"}
+            </span>
+
+            <span className="text-zinc-500">Shop phone</span>
+            <span className="font-medium text-zinc-900">
+              {bank.shopId?.shopNumber || "Not available"}
+            </span>
+
+            <span className="text-zinc-500">Trader email</span>
+            <span className="break-all font-medium text-zinc-900">
+              {bank.shopId?.userId?.email || "Not available"}
+            </span>
+
             <span className="text-zinc-500">Owner name</span>
             <span className="font-medium text-zinc-900">{bank.name}</span>
 
@@ -117,6 +147,7 @@ function BankSidePanel({
     </>
   );
 }
+
 function BanksTable({
   rows,
   setRows,
@@ -173,11 +204,13 @@ function BanksTable({
 
   return (
     <div className="rounded-2xl border border-zinc-200 bg-white p-3 shadow-sm sm:p-4">
-      {/* Desktop */}
       <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[850px] border-separate border-spacing-y-2 text-left">
+        <table className="w-full min-w-[1050px] border-separate border-spacing-y-2 text-left">
           <thead>
             <tr className="text-sm text-zinc-500">
+              <th className="pb-2 font-medium">Shop Name</th>
+              <th className="pb-2 font-medium">Shop Phone</th>
+              <th className="pb-2 font-medium">Trader Email</th>
               <th className="pb-2 font-medium">Owner Name</th>
               <th className="pb-2 font-medium">Bank Name</th>
               <th className="pb-2 font-medium">IBAN</th>
@@ -189,8 +222,22 @@ function BanksTable({
           <tbody>
             {rows.map((row) => (
               <tr key={row._id} className="text-sm text-zinc-800 hover:bg-zinc-50">
-                <td className="py-2 font-semibold">{row.name}</td>
+                <td className="py-2 font-semibold">
+                  {row.shopId?.ShopName || "Not available"}
+                </td>
+
+                <td className="py-2 text-zinc-600">
+                  {row.shopId?.shopNumber || "Not available"}
+                </td>
+
+                <td className="py-2 break-all text-zinc-600">
+                  {row.shopId?.userId?.email || "Not available"}
+                </td>
+
+                <td className="py-2 text-zinc-600">{row.name}</td>
+
                 <td className="py-2 text-zinc-600">{row.bankName}</td>
+
                 <td className="py-2 break-all text-zinc-600">{row.iban}</td>
 
                 <td className="py-2">
@@ -232,13 +279,9 @@ function BanksTable({
         </table>
       </div>
 
-      {/* Mobile */}
       <div className="space-y-3 md:hidden">
         {rows.map((row) => (
-          <div
-            key={row._id}
-            className="rounded-xl border border-zinc-200 bg-zinc-50 p-3"
-          >
+          <div key={row._id} className="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <button
@@ -246,11 +289,11 @@ function BanksTable({
                   onClick={() => openBank(row._id)}
                   className="truncate text-sm font-semibold text-zinc-900"
                 >
-                  {row.name}
+                  {row.shopId?.ShopName || "Unknown Shop"}
                 </button>
 
                 <p className="mt-1 truncate text-xs text-zinc-500">
-                  {row.bankName}
+                  {row.shopId?.userId?.email || "No email"}
                 </p>
               </div>
 
@@ -259,16 +302,26 @@ function BanksTable({
 
             <div className="mt-3 space-y-2 text-xs text-zinc-600">
               <div>
-                <div className="text-zinc-400">IBAN</div>
-                <div className="mt-1 break-all font-medium text-zinc-900">
-                  {row.iban}
+                <div className="text-zinc-400">Shop Phone</div>
+                <div className="mt-1 font-medium text-zinc-900">
+                  {row.shopId?.shopNumber || "Not available"}
                 </div>
               </div>
 
               <div>
-                <div className="text-zinc-400">Request ID</div>
-                <div className="mt-1 break-all text-zinc-900">
-                  {row._id}
+                <div className="text-zinc-400">Owner Name</div>
+                <div className="mt-1 font-medium text-zinc-900">{row.name}</div>
+              </div>
+
+              <div>
+                <div className="text-zinc-400">Bank Name</div>
+                <div className="mt-1 font-medium text-zinc-900">{row.bankName}</div>
+              </div>
+
+              <div>
+                <div className="text-zinc-400">IBAN</div>
+                <div className="mt-1 break-all font-medium text-zinc-900">
+                  {row.iban}
                 </div>
               </div>
             </div>

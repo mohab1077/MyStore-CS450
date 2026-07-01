@@ -8,6 +8,7 @@ import crypto from "crypto";
 import { mailTransporter } from "../Auth/config";
 import { codeModel } from "../modules/codes";
 import { LIMIT } from "../constants/pagination";
+import { codecustomerModel } from "../modules/csmcodes";
 
 
 interface Igetcsm {
@@ -55,10 +56,10 @@ export const getcsmOrders = async ({ storeId, myuser, _id, page }: Igetorder) =>
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    const findorders = await orderModel.find({ customerId: _id, storeId ,paymentStatus:"paid" }).sort({ createdAt: -1 })
+    const findorders = await orderModel.find({ customerId: _id, storeId, paymentStatus: "paid" }).sort({ createdAt: -1 })
         .skip(skip)
         .limit(LIMIT);
-    const total = await orderModel.countDocuments({ customerId: _id, storeId ,paymentStatus:"paid" });
+    const total = await orderModel.countDocuments({ customerId: _id, storeId, paymentStatus: "paid" });
     return ({
         status: 200, msg: {
             data: findorders,
@@ -74,7 +75,7 @@ interface Isigncsm {
     email: string, password: string, phone: string, name: string, storeId: any
 }
 export const sighupcsm = async ({ email, password, phone, name, storeId }: Isigncsm) => {
-    const find = await customerModel.findOne({ email , storeId });
+    const find = await customerModel.findOne({ email, storeId });
 
     if (find) {
         return {
@@ -135,7 +136,7 @@ export const Logincsm = async ({ email, password, storeId }: ILogin) => {
     }
 
 
-    return ({ status: 200, msg: chang({ email,storeId }) });
+    return ({ status: 200, msg: chang({ email, storeId }) });
 }
 
 
@@ -236,7 +237,7 @@ export const SendCodecsm = async ({ email, storeId }: ISendCode) => {
 
     const hashedCode = await bcrypt.hash(code, 10);
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
-    await codeModel.create({ code: hashedCode, email: email, expiresAt })
+    await codecustomerModel.create({ code: hashedCode, email: email, storeId , expiresAt })
     await sendResetCodeEmail(email, code);
     return ({ status: 200, msg: "If the email exists, a code was sent." });
 
@@ -244,23 +245,41 @@ export const SendCodecsm = async ({ email, storeId }: ISendCode) => {
 interface IconfirmCode {
     email: string
     code: string;
-    storeId: any
+    storeId: any;
+    password: string;
 }
-export const ConfirmCodecsm = async ({ code, email, storeId }: IconfirmCode) => {
+export const ConfirmCodecsm = async ({ code, email, storeId, password }: IconfirmCode) => {
     const finduser = await customerModel.findOne({ email, storeId })
 
     if (!finduser) {
         return { status: 401, msg: "wrong code" };
     }
-    const find = await codeModel.findOne({ email })
+    const find = await codecustomerModel.findOne({ email , storeId })
     if (!find) {
-        return ({ status: 401, msg: "wrong code" });
+        return ({ status: 402, msg: "wrong code" });
     }
     const comp = await bcrypt.compare(code, find.code);
     if (!comp) {
-        return ({ status: 401, msg: "wrong code" });
+        return ({ status: 403, msg: "wrong code" });
     }
-    return ({ status: 200, msg: chang({ email }) })
+
+    if (!validator.isStrongPassword(password, {
+        minLength: 8,
+        minLowercase: 1,
+        minUppercase: 1,
+        minNumbers: 1,
+        minSymbols: 1
+    })) {
+        return {
+            status: 400,
+            msg: "Password must contain uppercase, lowercase, number and symbol"
+        };
+    }
+    const hashpass = await bcrypt.hash(password, 10);
+    finduser.password = hashpass;
+    await finduser.save();
+    return ({ status: 200, msg: "password updated" });
+
 }
 
 

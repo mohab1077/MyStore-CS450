@@ -155,9 +155,15 @@ export default function Navbar() {
       <div className="flex items-center justify-between px-4 py-1 text-xs sm:text-sm">
         <nav className="flex items-center gap-3 text-gray-600 overflow-x-auto whitespace-nowrap flex-1 justify-end sm:justify-center md:justify-end px-1">
 
+          <Link to="contact" className="hover:text-black">
+            About Us
+          </Link>
+        <span className="w-px h-4 bg-gray-300" />
+          <Link to="tickit" className="hover:text-black">
+            Help Center
+          </Link>
 
-
-
+         <span className="w-px h-4 bg-gray-300" />
           {!isAuthenticatedCustomer ? (
             <>
               <Link to="signup" className="hover:text-black">
@@ -229,7 +235,7 @@ export default function Navbar() {
             >
               home
             </Link>
-           </li>
+          </li>
           {mobileCats.map((cat: string) => (
             <li key={cat}>
               <Link
