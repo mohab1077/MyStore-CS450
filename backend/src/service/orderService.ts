@@ -243,7 +243,7 @@ export const neworder = async ({ storeId, myuser, method, copon, address, baseUr
     }
     const DolarPrice = Math.floor(totalAmount / Lyprice.price) + 1;
 
-    if(DolarPrice < 9){
+    if (DolarPrice < 9) {
         return ({ status: 400, msg: "Your order total must be at least $9." })
     }
 
@@ -376,7 +376,7 @@ export const successorder = async ({ _id }: Isucc) => {
     }
     const findShop = await shopModel.findById(findorder.storeId);
     if (!findShop) {
-       return ({ status: 400, msg: "something not found" })
+        return ({ status: 400, msg: "something not found" })
     }
     if (findorder.paymentStatus == "paid") {
         return ({ status: 400, msg: "order has been paid before" })
@@ -621,4 +621,45 @@ export const cancelorder = async ({ _id, storeId, myuser }: Iconfirm) => {
     findpayment.status = 'failed'
     await findpayment.save()
     return ({ status: 200, msg: "payment has been failed" });
+}
+
+
+
+export const getRefund = async (page: number) => {
+    const skip = (page - 1) * LIMIT;
+    const find = await paymentModel
+        .find({ status: "needRefund" })
+        .populate({
+            path: "orderId",
+            select: "orderNumber customerId totalAmount",
+            populate: {
+                path: "customerId",
+                select: "email phone",
+            },
+        })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(LIMIT);
+    const total = await paymentModel.countDocuments({ status: "needRefund" });
+    return ({
+        status: 200, msg: {
+            data: find,
+            page,
+            totalPages: Math.ceil(total / LIMIT),
+            total,
+        }
+    });
+}
+
+export const completeRefund = async (id: any) => {
+    const find = await paymentModel.findById(id);
+    if (!find) {
+        return { status: 400, msg: "something went wrong pls check db" }
+    }
+    if (find.status != "needRefund") {
+        return { status: 400, msg: "something went wrong pls check db" }
+    }
+    find.status = "refunded";
+    await find.save();
+    return ({ status: 200, msg: "Refund has been Complete" });
 }

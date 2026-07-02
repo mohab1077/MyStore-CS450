@@ -39,6 +39,7 @@ import { AuthProviderCsm } from "../contexts/CsmProvider";
 import PaymentPage from "../pages/customers/PaymentPage";
 import ContactUsPage from "../pages/customers/Contactus";
 import TickitPage from "../pages/customers/Tickit";
+import RefundManagementPage from "../pages/admin/RefundPage";
 
 
 
@@ -107,6 +108,7 @@ export const router = createBrowserRouter([
         { path: "price", element: <PriceMangPage /> },
         { path: "tickets", element: <TicketsPage /> },
         { path: "analysis", element: <AdminAnalysis /> },
+        { path: "refunds", element: <RefundManagementPage /> },
 
       ],
     },

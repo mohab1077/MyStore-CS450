@@ -42,8 +42,8 @@ export const ENDPOINTS = {
 
     GET_BILLS: "/shop/getbiils",
     UPDATE_BILLS: "/shop/bills",
-    THEME:"/shop/theme" ,
-    BILLNOTPAID : "/shop/billmang",
+    THEME: "/shop/theme",
+    BILLNOTPAID: "/shop/billmang",
     WEBSITE: "/shop/website"
   },
   product: {
@@ -79,6 +79,7 @@ export const ENDPOINTS = {
     ADMIN_DAY_SELLS: "/order/sells/admin",
     ADMIN_HISTORY: "/order/sellsHistory/admin",
     ADMIN_SELLS_MONTHLY: "/order/sellsmonthly/admin",
+   
   },
   // src/api/endpoints.ts
 
@@ -130,7 +131,10 @@ export const ENDPOINTS = {
     SHOW_REQUESTS: "/bank/",
     ACCEPT: "/bank/accept",
     REJECT: "/bank/reject",
-  }
+  } ,
 
-
+payment: {
+  GET_REFUND: "/order/refund",
+  COMPLETE_REFUND: "/order/refund",
+}
 };

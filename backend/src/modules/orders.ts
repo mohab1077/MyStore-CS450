@@ -44,7 +44,7 @@ const orderSchema = new Schema<IOrder>(
 
     customerId: {
       type: Schema.Types.ObjectId,
-      ref: "users",
+      ref: "customers",
       required: true,
       index: true,
     },

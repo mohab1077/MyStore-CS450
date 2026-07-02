@@ -114,7 +114,7 @@ export default function AdminSidebar({
     selectedItem: string;
     onSelectItem: (item: string) => void;
 }) {
-    const mainItems = [ "Shop Management", "Invoices" ,"Banks Management", "Bills Management", "Price Management" , "Tickets" , "Analysis"];
+    const mainItems = [ "Shop Management", "Invoices" ,"Banks Management", "Bills Management", "Price Management" , "Tickets" , "Analysis" , "Refunds"];
 
     
 

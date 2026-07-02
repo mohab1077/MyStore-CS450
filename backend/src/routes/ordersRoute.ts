@@ -2,7 +2,7 @@
 import express from "express"
 import trederMiddleware from "../middlewares/trederMiddleware";
 import asyncHandler from "../Errors/asyncHandler";
-import { cancelorder, confirmorder, faliedorder, getHistorySells, getHistorySellsadmin, getmonthlySells, getmonthlySellsadmin, gettodaySells, gettodaySellsadmin, myorders, neworder, putOrdersTrader, showOrdersTrader, successorder } from "../service/orderService";
+import { cancelorder, completeRefund, confirmorder, faliedorder, getHistorySells, getHistorySellsadmin, getmonthlySells, getmonthlySellsadmin, getRefund, gettodaySells, gettodaySellsadmin, myorders, neworder, putOrdersTrader, showOrdersTrader, successorder } from "../service/orderService";
 import customerMiddleware from "../middlewares/customerMiddleware";
 import adminMiddleware from "../middlewares/adminMiddleware";
 
@@ -110,4 +110,19 @@ router.post("/sellsmonthly/admin", adminMiddleware, asyncHandler(async (req: any
 // upteda the payment status if its cash 
 
 
+//get need refund 
+
+router.get("/refund", adminMiddleware, asyncHandler(async (req: any, res) => { //tested
+  const page = Number(req.query.page) || 1;
+  const { status, msg } = await getRefund(page);
+  return res.status(status).json(msg)
+}))
+
+router.put("/refund", adminMiddleware, asyncHandler(async (req: any, res) => { //tested
+  const {id} = req.body;
+  const { status, msg } = await completeRefund(id);
+  return res.status(status).json(msg)
+}))
+
+// update need refund to be refund as done
 export default router;

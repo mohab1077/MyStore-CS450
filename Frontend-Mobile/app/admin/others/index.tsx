@@ -111,6 +111,15 @@ export default function MorePage() {
               router.push("admin/others/analysis");
             }}
           />
+
+           <MoreItem
+            icon="💸"
+            title="Refunds"
+            subtitle="Manage customer refund requests"
+            onPress={() => {
+              router.push("admin/others/refunds");
+            }}
+          />
         </View>
 
         <View style={styles.section}>

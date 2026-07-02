@@ -129,7 +129,11 @@ export const ENDPOINTS = {
     SHOW_REQUESTS: "/bank/",
     ACCEPT: "/bank/accept",
     REJECT: "/bank/reject",
-  }
+  } ,
+  payment: {
+  GET_REFUND: "/order/refund",
+  COMPLETE_REFUND: "/order/refund",
+}
 
 
 };
