@@ -11,6 +11,8 @@ import axios from "axios";
 import { dollarPriceModel } from "../modules/dollarPrice";
 import { customerModel } from "../modules/customers";
 import { checkListModel } from "../modules/checkList";
+import { OrderContext } from "../classes/statePattren";
+import { OrderStateFactory } from "../classes/orderStateFactory";
 
 interface Ishow {
     storeId: any, myuser: any, page: number
@@ -64,6 +66,41 @@ export const putOrdersTrader = async ({ storeId, myuser, _id, orderStatus }: Ipu
     if (findorder.storeId != storeId) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
+
+    const context = new OrderContext(
+            OrderStateFactory.create(findorder.orderStatus)
+        );
+
+        const isChanged =
+            orderStatus === "Cancelled"
+                ? context.cancelOrder()
+                : context.proceedToNext();
+
+        // can not move the order to next or can not cancel the order
+
+        if (!isChanged) {
+            return {
+                status: 400,
+                msg: `Cannot move order from ${findorder.orderStatus} to ${orderStatus}`,
+            };
+        }
+
+        const finalStatus = context.getStatus();
+        // if we can move the order but the new status its not the same of next status 
+        if (finalStatus !== orderStatus) {
+            return {
+                status: 400,
+                msg: `Invalid status transition from ${findorder.orderStatus} to ${orderStatus}`,
+            };
+        }
+        if(orderStatus == "Cancelled"){
+            const find = await paymentModel.findOne({storeId:storeId , orderId :_id })
+            if(!find){
+                 return ({ status: 400, msg: "order not found on payment" });
+            }
+            find.status = "needRefund";
+            await find.save()
+        }
     findorder.orderStatus = orderStatus;
     await findorder.save();
     return ({ status: 200, msg: "Order status updated successfully." });

@@ -28,6 +28,17 @@ export const createprod = async ({ id, myuser, name, price, description, imgs, a
     if (!find.category.includes(category)) {
         return ({ status: 400, msg: "this category not found" });
     }
+
+    const productCount = await productModel.countDocuments({
+        storeId: id,
+    });
+
+    if (productCount >= 1500) {
+        return {
+            status: 400,
+            msg: "You have reached the maximum limit of 1500 products.",
+        };
+    }
     await productModel.create({ name, price, description, imgs, attributes, stock, category, storeId: id })
     return ({ status: 200, msg: "Product created successfully" });
 
@@ -108,7 +119,7 @@ interface Igerprod {
 }
 export const getprod = async ({ websiteId, page }: Igerprod) => {
     const skip = (page - 1) * LIMIT;
-    const find = await shopModel.findOne({ websiteId , Status: "active" }, { _id: 1 });
+    const find = await shopModel.findOne({ websiteId, Status: "active" }, { _id: 1 });
     if (!find) {
         return ({ status: 400, msg: "shop not found" })
     }

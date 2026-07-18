@@ -2,6 +2,7 @@ import { LIMIT } from "../constants/pagination";
 import { bankInfoModel } from "../modules/bankInfo";
 import { Counter } from "../modules/counter";
 import { invoiceModel } from "../modules/invoice";
+import { productModel } from "../modules/products";
 import { shopModel } from "../modules/shops"
 
 interface Icreate {
@@ -130,8 +131,46 @@ export const editcategory = async ({ id, categorys, myuser }: ieditcategory) => 
     if (find.Status == 'banned') {
         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
+    if (categorys.length > 20) {
+        return ({ status: 400, msg: "The maximum number of categories allowed is 20." });
+    }
+
+    const normalizedCategories = categorys.map((category) =>
+        category.trim().toLowerCase()
+    );
+
+    const uniqueCategories = new Set(normalizedCategories);
+
+    if (uniqueCategories.size !== normalizedCategories.length) {
+        return {
+            status: 400,
+            msg: "Duplicate categories are not allowed.",
+        };
+    }
+
+    // balmq
+
+    const oldCategories = find.category;
+
+    const deletedCategories = oldCategories.filter(
+        (oldCategory) => !categorys.includes(oldCategory)
+    );
+
+    if (deletedCategories.length > 0) {
+        await productModel.updateMany(
+            {
+                storeId: find._id,
+                category: { $in: deletedCategories },
+            },
+            {
+                $set: { status: "hidden" },
+            }
+        );
+    }
+
     find.category = categorys;
     find.save();
+
     return ({ status: 200, msg: "Categories updated successfully." });
 }
 interface Idomain {
