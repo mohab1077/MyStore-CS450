@@ -2,7 +2,8 @@ import express from "express"
 import asyncHandler from "../Errors/asyncHandler";
 import trederMiddleware from "../middlewares/trederMiddleware";
 import { createprod, delprod, editprod, getAllsearch, getAllsearchtrader, getprod, getprodcategory, getprodcategorytrader, getprodTrader, getsearch, getsearchtrader } from "../service/productsService";
-import { productModel } from "../modules/products";
+import { validate } from "../middlewares/validationMiddleware";
+import { createProductSchema, deleteProductSchema, editProductSchema, getProductsByCategorySchema, getProductsSchema, getTraderProductsByCategorySchema, getTraderProductsSchema, searchAllProductsSchema, searchAllTraderProductsSchema, searchProductsSchema, searchTraderProductsSchema } from "../validations/product";
 
 const router = express.Router();
 
@@ -11,14 +12,14 @@ const router = express.Router();
 
 
 // create product
-router.post("/create", trederMiddleware, asyncHandler(async (req: any, res) => { //tested
+router.post("/create", trederMiddleware,validate(createProductSchema), asyncHandler(async (req: any, res) => { //tested
   const myuser = req?.user?._id
   const { id, name, price, description, imgs, attributes, stock, category } = req.body
   const { status, msg } = await createprod({ id, myuser, name, price, description, imgs, attributes, stock, category })
   return res.status(status).json(msg)
 }))
 // upteated a product
-router.put("/edit", trederMiddleware, asyncHandler(async (req: any, res) => { // tested
+router.put("/edit", trederMiddleware, validate(editProductSchema), asyncHandler(async (req: any, res) => { // tested
   const myuser = req?.user?._id
   const { id, name, price, description, imgs, attributes, stock, category, _id, statuss } = req.body
   // id = _id of the product
@@ -26,7 +27,7 @@ router.put("/edit", trederMiddleware, asyncHandler(async (req: any, res) => { //
   return res.status(status).json(msg)
 }))
 // delete a product 
-router.delete("/prod", trederMiddleware, asyncHandler(async (req: any, res) => { //tested
+router.delete("/prod", trederMiddleware, validate(deleteProductSchema), asyncHandler(async (req: any, res) => { //tested
   const myuser = req?.user?._id
   const { id, _id } = req.body
   // id = _id of the product
@@ -35,7 +36,7 @@ router.delete("/prod", trederMiddleware, asyncHandler(async (req: any, res) => {
 }))
 // show products anyone , dont show the hidden one 
 
-router.get("/prod", asyncHandler(async (req: any, res) => { //tested
+router.get("/prod", validate(getProductsSchema), asyncHandler(async (req: any, res) => { //tested
 
   const { websiteId } = req.query
    const page = Number(req.query.page) || 1;
@@ -45,7 +46,7 @@ router.get("/prod", asyncHandler(async (req: any, res) => { //tested
 
 // show prod with spiscf category
 
-router.get("/prodCategory", asyncHandler(async (req: any, res) => { //tested
+router.get("/prodCategory", validate(getProductsByCategorySchema) , asyncHandler(async (req: any, res) => { //tested
 
   const { websiteId, category } = req.query
   const page = Number(req.query.page) || 1;
@@ -56,7 +57,7 @@ router.get("/prodCategory", asyncHandler(async (req: any, res) => { //tested
 
 
 // search for product show limit 
-router.get("/search", asyncHandler(async (req: any, res) => { //tested
+router.get("/search", validate(searchProductsSchema), asyncHandler(async (req: any, res) => { //tested
   const q = req.query.q;
   const { websiteId} = req.query
   const { status, msg } = await getsearch({ q,websiteId})
@@ -65,7 +66,7 @@ router.get("/search", asyncHandler(async (req: any, res) => { //tested
 // search for product show all
 
 
-router.get("/Allsearch", asyncHandler(async (req: any, res) => { //tested
+router.get("/Allsearch", validate(searchAllProductsSchema), asyncHandler(async (req: any, res) => { //tested
   const q = req.query.q;
   const page = Number(req.query.page) || 1;
   const { websiteId} = req.query
@@ -76,7 +77,7 @@ router.get("/Allsearch", asyncHandler(async (req: any, res) => { //tested
 
 // show products for trader 
 
-router.get("/TraderProd", trederMiddleware, asyncHandler(async (req: any, res) => { //tested
+router.get("/TraderProd", trederMiddleware, validate(getTraderProductsSchema), asyncHandler(async (req: any, res) => { //tested
   const myuser = req?.user?._id 
   const { storeID} = req.query
    const page = Number(req.query.page) || 1;
@@ -89,7 +90,7 @@ router.get("/TraderProd", trederMiddleware, asyncHandler(async (req: any, res) =
 
 // show prod with spiscf category
 
-router.get("/prodCategory/trader",trederMiddleware, asyncHandler(async (req: any, res) => { //tested
+router.get("/prodCategory/trader",trederMiddleware, validate(getTraderProductsByCategorySchema), asyncHandler(async (req: any, res) => { //tested
  const myuser = req?.user?._id
   const { storeID, category } = req.query
   const page = Number(req.query.page) || 1;
@@ -100,7 +101,7 @@ router.get("/prodCategory/trader",trederMiddleware, asyncHandler(async (req: any
 
 
 // search for product show limit 
-router.get("/search/trader",trederMiddleware, asyncHandler(async (req: any, res) => { //tested
+router.get("/search/trader",trederMiddleware, validate(searchTraderProductsSchema), asyncHandler(async (req: any, res) => { //tested
   const q = req.query.q;
   const myuser = req?.user?._id
    const { storeID} = req.query
@@ -110,7 +111,7 @@ router.get("/search/trader",trederMiddleware, asyncHandler(async (req: any, res)
 // search for product show all
 
 
-router.get("/Allsearch/trader",trederMiddleware, asyncHandler(async (req: any, res) => { //tested
+router.get("/Allsearch/trader",trederMiddleware, validate(searchAllTraderProductsSchema), asyncHandler(async (req: any, res) => { //tested
   const q = req.query.q;
   const myuser = req?.user?._id
   const { storeID} = req.query
