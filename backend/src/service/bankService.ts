@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { LIMIT } from "../constants/pagination";
 import { bankInfoModel } from "../modules/bankInfo";
 import { shopModel } from "../modules/shops";
@@ -6,65 +7,91 @@ interface Ibank {
     myuser: any, storeId: any, iban: string, bankName: string, name: string
 }
 export const createBank = async ({ myuser, storeId, iban, bankName, name }: Ibank) => {
-    const find = await shopModel.findById(storeId);
-    if (!find) {
-        return ({ status: 400, msg: " shop not found." });
-    }
-    if (myuser != find.userId.toString()) {
-        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
-    }
-    if (find.Status == 'banned') {
-        return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
-    }
-    const findBank = await bankInfoModel.findOne({ shopId: storeId })
-    if (findBank) {
-        findBank.iban = iban;
-        findBank.bankName = bankName;
-        findBank.name = name;
-        findBank.status = 'pending'
-        if (!find.bankinfo) {
-            find.bankinfo = {
-                id: findBank._id,
-                iban: "",
-                bankName: "",
-                name: "",
-                status: "pending",
-            };
-        }
-        find.bankinfo.name = name;
-        find.bankinfo.bankName = bankName
-        find.bankinfo.iban = iban;
-        find.bankinfo.status = 'pending'
-        await findBank.save();
-        await find.save();
-        return ({ status: 201, msg: "bank information has been updated successfully." });
-    }
-    const bank = await bankInfoModel.create({ iban, bankName, name, shopId: storeId })
-    if (!find.bankinfo) {
-        find.bankinfo = {
-            id: bank._id,
-            iban: bank.iban,
-            bankName: bank.bankName,
-            name: bank.name,
-            status: 'pending'
-        };
-    }
 
-    await find.save();
-    return ({ status: 201, msg: " bank information has been Created successfully." });
+    const session = await mongoose.startSession();
+
+    try {
+        let msg = "";
+
+        await session.withTransaction(async () => {
+            const find = await shopModel.findById(storeId).session(session);
+
+            if (!find) {
+                throw new Error("Shop not found.");
+            }
+
+            if (myuser != find.userId.toString()) {
+                throw new Error("This ID belongs to another shop.");
+            }
+
+            if (find.Status == "banned") {
+                throw new Error(
+                    "Your shop has been banned. Please contact support."
+                );
+            }
+
+            const findBank = await bankInfoModel
+                .findOne({ shopId: storeId })
+                .session(session);
+
+            if (findBank) {
+                findBank.iban = iban;
+                findBank.bankName = bankName;
+                findBank.name = name;
+                findBank.status = "pending";
+
+                await findBank.save({ session });
+
+                msg = "Bank information has been updated successfully.";
+                return;
+            }
+
+            const bank = await bankInfoModel.create(
+                [
+                    {
+                        iban,
+                        bankName,
+                        name,
+                        shopId: storeId,
+                    },
+                ],
+                { session }
+            );
+
+            find.bankinfo = bank[0]._id;
+
+            await find.save({ session });
+
+            msg = "Bank information has been created successfully.";
+        });
+
+        return {
+            status: 201,
+            msg,
+        };
+    } catch (error: any) {
+        return {
+            status: 400,
+            msg: error.message,
+        };
+    } finally {
+        await session.endSession();
+    }
 }
 interface Igetbank {
     myuser: any, storeId: any
 }
 export const getBank = async ({ myuser, storeId }: Igetbank) => {
-    const find = await shopModel.findById(storeId);
+    const find = await shopModel
+        .findById(storeId)
+        .populate("bankinfo");
     if (!find) {
         return ({ status: 400, msg: " shop not found." });
     }
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-
+    console.log(find);
     return ({ status: 200, msg: find.bankinfo });
 
 }
@@ -104,20 +131,11 @@ interface Iacceptbank {
 }
 export const acceptbank = async ({ _id }: Iacceptbank) => {
     const find = await bankInfoModel.findById(_id);
-    const shop = await shopModel.findOne({
-        "bankinfo.id": _id,
-    });
     if (!find) {
         return ({ status: 400, msg: "not found" });
     }
-    if (!shop) {
-        return ({ status: 400, msg: "not found" });
-    }
-    console.log(shop)
-    shop.bankinfo!.status = "approved"
     find.status = "approved";
     await find.save();
-    await shop.save();
 
     return ({ status: 200, msg: "bank info approved" });
 }

@@ -81,7 +81,6 @@ export const editShop = async ({ ShopName, logo, description, shopNumber, defaul
     find.description = description;
     find.shopNumber = shopNumber;
     find.defaultCurrency = defaultCurrency;
-    find.LyPayInfo = LyPayInfo;
     await find.save();
     return ({ status: 200, msg: "Information updated successfully." });
 }
@@ -282,11 +281,6 @@ export const payment = async ({ myuser, storeId, payments }: Ipayment) => {
         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
     for (const a of payments) {
-        if (a == 'Lypay') {
-            if (find.LyPayInfo.name == "") {
-                return ({ status: 400, msg: " you have to add your LYpay information." });
-            }
-        }
         if (a == "moamalat") {
             const findbank = await bankInfoModel.findOne({ userId: find.userId })
             if (!findbank) {

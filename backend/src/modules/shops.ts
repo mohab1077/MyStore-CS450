@@ -3,20 +3,15 @@ interface themee {
   bgColor: string;
   btColor: string
 }
-interface IlyPay {
-  name: string;
-  BankName: string;
-  Iban: string;
-}
 
 interface IBankInfo {
   id: Types.ObjectId;
   iban: string;
   bankName: string;
   name: string;
-  status: "approved" | "pending" |"rejected";
+  status: "approved" | "pending" | "rejected";
 }
-const def: IlyPay = { name: "", BankName: "", Iban: "" }
+
 export interface Ishop extends Document {
   websiteId: string;
   userId: Types.ObjectId;
@@ -33,8 +28,7 @@ export interface Ishop extends Document {
   balance: number;
   lastCalculatedBalance: Date;
   activePayments: string[];
-  LyPayInfo: IlyPay;
-  bankinfo: IBankInfo | null;
+  bankinfo: Types.ObjectId;
   // here u add the bankinfo id
 }
 
@@ -58,7 +52,7 @@ const bankInfoSchema = new Schema<IBankInfo>(
     },
     status: {
       type: String,
-      enum: ["approved", "pending","rejected"],
+      enum: ["approved", "pending", "rejected"],
       default: "pending",
     }
   },
@@ -81,16 +75,7 @@ const themeSchema = new Schema<themee>(
   { _id: false }
 );
 
-const lyPaySchema = new Schema<IlyPay>(
-  {
-    name: { type: String, default: "" },
-    BankName: { type: String, default: "" },
-    Iban: { type: String, default: "" },
-  },
 
-  { _id: false }
-
-);
 
 const shopSchema = new Schema<Ishop>(
   {
@@ -171,14 +156,9 @@ const shopSchema = new Schema<Ishop>(
       type: [String],
       default: [],
     },
-
-    LyPayInfo: {
-      type: lyPaySchema,
-      default: def
-    },
     bankinfo: {
-      type: bankInfoSchema,
-      default: null,
+      type: Schema.Types.ObjectId,
+      ref: "bankInfo",
     }
 
   },
