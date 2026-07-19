@@ -279,7 +279,7 @@ interface Ineworder {
 
 }
 
-export async function getNextSequence(key: string): Promise<number> {
+export async function getNextSequence(key: string , session?: mongoose.ClientSession): Promise<number> {
     const doc = await Counter.findOneAndUpdate(
         { key },                  // الوثيقة اللي بنزيدها
         { $inc: { seq: 1 } },     // ✅ زيادة ذرّية
@@ -319,7 +319,7 @@ export const neworder = async ({
                 throw new Error("cart not found");
             }
 
-            const orderNumber = await getNextSequence("orderNumber");
+            const orderNumber = await getNextSequence("orderNumber" ,session);
 
             let totalAmount = 0;
 

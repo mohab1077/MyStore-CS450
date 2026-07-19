@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { LIMIT } from "../constants/pagination";
 import { bankInfoModel } from "../modules/bankInfo";
 import { Counter } from "../modules/counter";
@@ -155,22 +156,47 @@ export const editcategory = async ({ id, categorys, myuser }: ieditcategory) => 
         (oldCategory) => !categorys.includes(oldCategory)
     );
 
-    if (deletedCategories.length > 0) {
-        await productModel.updateMany(
-            {
-                storeId: find._id,
-                category: { $in: deletedCategories },
-            },
-            {
-                $set: { status: "hidden" },
+    const session = await mongoose.startSession();
+
+    try {
+        await session.withTransaction(async () => {
+
+            if (deletedCategories.length > 0) {
+                await productModel.updateMany(
+                    {
+                        storeId: find._id,
+                        category: { $in: deletedCategories },
+                    },
+                    {
+                        $set: { status: "hidden" },
+                    },
+                    {
+                        session
+                    }
+                );
             }
-        );
+
+            find.category = categorys;
+
+            await find.save({ session });
+        });
+
+        return {
+            status: 200,
+            msg: "Categories updated successfully."
+        };
+
+    } catch (error: any) {
+
+        return {
+            status: 400,
+            msg: error.message
+        };
+
+    } finally {
+
+        await session.endSession();
     }
-
-    find.category = categorys;
-    find.save();
-
-    return ({ status: 200, msg: "Categories updated successfully." });
 }
 interface Idomain {
     id: any;
@@ -435,11 +461,11 @@ export const getbills = async () => {
     return { status: 200, msg: total };
 }
 
-export async function getNextSequence(key: string): Promise<number> {
+export async function getNextSequence(key: string , session?: mongoose.ClientSession): Promise<number> {
     const doc = await Counter.findOneAndUpdate(
         { key },                  // الوثيقة اللي بنزيدها
         { $inc: { seq: 1 } },     // ✅ زيادة ذرّية
-        { new: true, upsert: true } // new: يرجّع بعد التحديث، upsert: ينشئها لو مش موجودة
+        { new: true, upsert: true , session } // new: يرجّع بعد التحديث، upsert: ينشئها لو مش موجودة
     );
 
     return doc.seq;
@@ -454,18 +480,61 @@ interface Iupbill {
 
 export const upbills = async ({ _id, amount }: Iupbill) => {
     const find = await shopModel.findById(_id);
+
     if (!find) {
-        return { status: 400, msg: "shop not found" };
+        return {
+            status: 400,
+            msg: "shop not found"
+        };
     }
+
     if (find.balance < amount) {
-        return { status: 400, msg: "The bill will become negative" };
+        return {
+            status: 400,
+            msg: "The bill will become negative"
+        };
     }
-    find.balance -= amount;
-    await find.save();
-    const invoiceNumber = (await getNextSequence("invoice")).toString();
-    await invoiceModel.create({ invoiceNumber, amountPaid: amount, storeId: _id, date: new Date() })
-    return { status: 200, msg: "Bill updated successfully" };
-}
+
+    const session = await mongoose.startSession();
+
+    try {
+        await session.withTransaction(async () => {
+
+            find.balance -= amount;
+
+            await find.save({ session });
+
+            const invoiceNumber =
+                (await getNextSequence("invoice",session)).toString();
+
+            await invoiceModel.create(
+                [
+                    {
+                        invoiceNumber,
+                        amountPaid: amount,
+                        storeId: _id,
+                        date: new Date()
+                    }
+                ],
+                { session }
+            );
+        });
+
+        return {
+            status: 200,
+            msg: "Bill updated successfully"
+        };
+
+    } catch (error: any) {
+        return {
+            status: 400,
+            msg: error.message
+        };
+
+    } finally {
+        await session.endSession();
+    }
+};
 
 
 export const gettheme = async ({ myuser, storeId }: any) => {

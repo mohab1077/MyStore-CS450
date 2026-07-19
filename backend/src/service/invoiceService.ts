@@ -1,13 +1,14 @@
+import mongoose from "mongoose";
 import { LIMIT } from "../constants/pagination";
 import { Counter } from "../modules/counter";
 import { invoiceModel } from "../modules/invoice";
 import { shopModel } from "../modules/shops";
 
-async function getNextSequence(key: string): Promise<number> {
+async function getNextSequence(key: string , session?: mongoose.ClientSession): Promise<number> {
     const doc = await Counter.findOneAndUpdate(
         { key },                  // الوثيقة اللي بنزيدها
         { $inc: { seq: 1 } },     // ✅ زيادة ذرّية
-        { new: true, upsert: true } // new: يرجّع بعد التحديث، upsert: ينشئها لو مش موجودة
+        { new: true, upsert: true , session } // new: يرجّع بعد التحديث، upsert: ينشئها لو مش موجودة
     );
 
     return doc.seq;
@@ -43,24 +44,76 @@ export const showinvoice = async ({ myuser, storeId, page }: Ishow) => {
 interface Ireq {
     myuser: any, storeId: any, amount: number
 }
-export const requestinvoice = async ({ myuser, storeId, amount }: Ireq) => {
+export const requestinvoice = async ({
+    myuser,
+    storeId,
+    amount
+}: Ireq) => {
+
     const find = await shopModel.findById(storeId);
+
     if (!find) {
         return ({ status: 400, msg: " shop not found." });
     }
+
     if (myuser != find.userId.toString()) {
-        return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
+        return ({
+            status: 400,
+            msg: "this id for another shop please go to someone else on hacking"
+        });
     }
+
     if (find.balance < amount) {
-        return ({ status: 400, msg: "You don't have enough money" });
+        return ({
+            status: 400,
+            msg: "You don't have enough money"
+        });
     }
-    if(find.Status == 'banned'){
-         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
+
+    if (find.Status == "banned") {
+        return ({
+            status: 400,
+            msg: " your shop has been banned please contact the support for more information."
+        });
     }
-    const invoiceNumber = (await getNextSequence("invoice")).toString();
-    await invoiceModel.create({ invoiceNumber, amountPaid: amount, storeId, request: true, date: new Date() })
-    return ({ status: 201, msg: "The invoice has been requested" });
-}
+
+    const session = await mongoose.startSession();
+
+    try {
+        await session.withTransaction(async () => {
+
+            const invoiceNumber =
+                (await getNextSequence("invoice", session)).toString();
+
+            await invoiceModel.create(
+                [
+                    {
+                        invoiceNumber,
+                        amountPaid: amount,
+                        storeId,
+                        request: true,
+                        date: new Date()
+                    }
+                ],
+                { session }
+            );
+        });
+
+        return {
+            status: 201,
+            msg: "The invoice has been requested"
+        };
+
+    } catch (error: any) {
+        return {
+            status: 400,
+            msg: error.message
+        };
+
+    } finally {
+        await session.endSession();
+    }
+};
 
 interface IshowAllInvoices {
     page: number
