@@ -16,14 +16,6 @@ type PaymentItem = {
 
 const paymentOptions: PaymentItem[] = [
   {
-    id: "cash",
-    label: "Cash",
-    image:
-      "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f4b5.png",
-    enabled: false,
-    bg: "bg-emerald-50",
-  },
-  {
     id: "stripe",
     label: "Stripe",
     image: "https://cdn.simpleicons.org/stripe/635BFF",
@@ -37,15 +29,7 @@ const paymentOptions: PaymentItem[] = [
       "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f3e6.png",
     enabled: false,
     bg: "bg-sky-50",
-  },
-  {
-    id: "Lypay",
-    label: "LyPay",
-    image:
-      "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f4b3.png",
-    enabled: false,
-    bg: "bg-amber-50",
-  },
+  }
 ];
 
 function PaymentCard({

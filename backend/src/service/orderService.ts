@@ -114,7 +114,7 @@ export const putOrdersTrader = async ({ storeId, myuser, _id, orderStatus }: Ipu
 
                 findPayment.status = "needRefund";
                 find.balance -= findPayment.amount;
-                if(find.balance < 0){
+                if (find.balance < 0) {
                     throw new Error("theres not enough money to cancelle the order ");
                 }
                 await find.save({ session })
@@ -279,7 +279,7 @@ interface Ineworder {
 
 }
 
-export async function getNextSequence(key: string , session?: mongoose.ClientSession): Promise<number> {
+export async function getNextSequence(key: string, session?: mongoose.ClientSession): Promise<number> {
     const doc = await Counter.findOneAndUpdate(
         { key },                  // الوثيقة اللي بنزيدها
         { $inc: { seq: 1 } },     // ✅ زيادة ذرّية
@@ -319,31 +319,59 @@ export const neworder = async ({
                 throw new Error("cart not found");
             }
 
-            const orderNumber = await getNextSequence("orderNumber" ,session);
+            const orderNumber = await getNextSequence("orderNumber", session);
 
             let totalAmount = 0;
 
             for (const item of findCart.items) {
-
-                const find = await productModel
-                    .findById(item.productId)
-                    .session(session);
-
-                if (!find) {
-                    throw new Error("product not found");
+                if (item.quantity <= 0) {
+                    throw new Error("Invalid product quantity");
                 }
 
-                totalAmount += find.price * item.quantity;
+                const product = await productModel.findOneAndUpdate(
+                    {
+                        _id: item.productId,
+                        storeId,
+                        status: "active",
+                        stock: { $gte: item.quantity }
+                    },
+                    {
+                        $inc: {
+                            stock: -item.quantity
+                        }
+                    },
+                    {
+                        new: true,
+                        session,
+                        runValidators: true
+                    }
+                );
 
-                if (find.stock < item.quantity) {
+                if (!product) {
+                    const existingProduct = await productModel
+                        .findOne({
+                            _id: item.productId,
+                            storeId
+                        })
+                        .select("name stock status")
+                        .session(session);
+
+                    if (!existingProduct) {
+                        throw new Error("Product not found");
+                    }
+
+                    if (existingProduct.status !== "active") {
+                        throw new Error(
+                            `${existingProduct.name} is currently unavailable`
+                        );
+                    }
+
                     throw new Error(
-                        `Not enough stock for ${find.name}. Available stock: ${find.stock}`
+                        `Not enough stock for ${existingProduct.name}. Available stock: ${existingProduct.stock}`
                     );
                 }
 
-                find.stock -= item.quantity;
-
-                await find.save({ session });
+                totalAmount += product.price * item.quantity;
             }
 
             const Lyprice = await dollarPriceModel

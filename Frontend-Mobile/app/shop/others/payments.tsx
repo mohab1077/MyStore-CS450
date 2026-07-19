@@ -27,14 +27,7 @@ type PaymentItem = {
 };
 
 const paymentOptions: PaymentItem[] = [
-  {
-    id: "cash",
-    label: "Cash",
-    image:
-      "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f4b5.png",
-    enabled: false,
-    bg: "#ecfdf5",
-  },
+
   {
     id: "stripe",
     label: "Stripe",
@@ -49,15 +42,7 @@ const paymentOptions: PaymentItem[] = [
       "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f3e6.png",
     enabled: false,
     bg: "#f0f9ff",
-  },
-  {
-    id: "Lypay",
-    label: "LyPay",
-    image:
-      "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f4b3.png",
-    enabled: false,
-    bg: "#fffbeb",
-  },
+  }
 ];
 
 function PaymentCard({

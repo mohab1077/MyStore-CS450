@@ -4,6 +4,7 @@ import { paymentModel } from "../modules/payments";
 import { orderModel } from "../modules/orders";
 import { checkListModel } from "../modules/checkList";
 import { shopModel } from "../modules/shops";
+import mongoose from "mongoose";
 
 const router = express.Router();
 
@@ -74,28 +75,62 @@ router.post(
 
         if (findpayment.status == "pending") {
 
-          const findorder = await orderModel.findById(findpayment.orderId);
+          const session = await mongoose.startSession();
 
-          if (!findorder) {
-            return res.status(400).json({ message: "order not found" });
+          try {
+
+            await session.withTransaction(async () => {
+
+              const findorder = await orderModel
+                .findById(findpayment.orderId)
+                .session(session);
+
+              if (!findorder) {
+                throw new Error("order not found");
+              }
+
+              if (findorder.paymentStatus == "pending") {
+
+                const findShop = await shopModel
+                  .findById(findorder.storeId)
+                  .session(session);
+
+                if (!findShop) {
+                  throw new Error("something wrong");
+                }
+
+                await checkListModel.findOneAndDelete(
+                  { orderId: findorder._id.toString() },
+                  { session }
+                );
+
+                findorder.paymentStatus = "paid";
+                findShop.balance += findorder.totalAmount;
+
+                await findorder.save({ session });
+                await findShop.save({ session });
+              }
+
+              findpayment.status = "paid";
+              await findpayment.save({ session });
+
+            });
+
+            return res.status(200).json({
+              message: "Webhook handled successfully"
+            });
+
+          } catch (err: any) {
+
+            return res.status(400).json({
+              message: err.message
+            });
+
+          } finally {
+
+            await session.endSession();
+
           }
-
-          if (findorder.paymentStatus == "pending") {
-            const findShop = await shopModel.findById(findorder.storeId);
-            if (!findShop) {
-              return res.status(400).json({ message: "something wrong" });
-
-            }
-
-            await checkListModel.findOneAndDelete({ orderId: findorder._id.toString() });
-            findorder.paymentStatus = "paid";
-            findShop.balance += findorder.totalAmount;
-            await findorder.save();
-            await findShop.save();
-          }
-          findpayment.status = "paid";
-          await findpayment.save();
-          return res.status(200).json({ message: "Webhook handled successfully" });
         }
         else if (findpayment.status == "paid") {
           return res.status(200).json({ message: "Webhook handled successfully" });
