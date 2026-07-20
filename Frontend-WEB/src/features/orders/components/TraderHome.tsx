@@ -91,7 +91,7 @@ function OrderSidePanel({ open, onClose, order }: OrderSidePanelProps) {
             </span>
 
             <span className="text-zinc-500">Total amount</span>
-            <span className="font-medium text-zinc-900">${order.totalAmount.toFixed(2)}</span>
+            <span className="font-medium text-zinc-900">{order.totalAmount.toFixed(2)} LYD</span>
           </div>
 
           <div className="mt-8 flex items-end gap-8 border-b border-zinc-200">
@@ -286,7 +286,7 @@ function OrdersTable({ rows, setRows }: OrdersTableProps) {
                 className="rounded-xl text-sm text-zinc-800 hover:bg-zinc-50"
               >
                 <td className="py-2 font-semibold">{row.orderNumber}</td>
-                <td className="py-2">${row.totalAmount.toFixed(2)}</td>
+                <td className="py-2">{row.totalAmount.toFixed(2)} LYD</td>
                 <td className="py-2">{row.orderDate}</td>
                 <td className="py-2">
                   <button type="button" onClick={() => cycleStatus(row._id)}>
@@ -350,7 +350,7 @@ function OrdersTable({ rows, setRows }: OrdersTableProps) {
             <div className="mt-3 grid grid-cols-2 gap-3 text-xs text-zinc-600">
               <div>
                 <div className="text-zinc-400">Total</div>
-                <div className="mt-1 font-medium text-zinc-900">${row.totalAmount.toFixed(2)}</div>
+                <div className="mt-1 font-medium text-zinc-900">{row.totalAmount.toFixed(2)} LYD</div>
               </div>
 
               <div>

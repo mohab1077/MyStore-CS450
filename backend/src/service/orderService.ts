@@ -27,13 +27,21 @@ export const showOrdersTrader = async ({ storeId, myuser, page }: Ishow) => {
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    const findOrders = await orderModel.find({ storeId, paymentStatus: 'paid' }).sort({ createdAt: -1 })
+    const findOrders = await orderModel
+        .find({ storeId, paymentStatus: "paid" })
+        .populate("customerId", "email")
+        .sort({ createdAt: -1 })
         .skip(skip)
         .limit(LIMIT);
+
+    const data = findOrders.map((order: any) => ({
+        ...order.toObject(),
+        customerEmail: order.customerId?.email || null,
+    }));
     const total = await orderModel.countDocuments({ storeId, paymentStatus: 'paid' });
     return ({
         status: 200, msg: {
-            data: findOrders,
+            data: data,
             page,
             totalPages: Math.ceil(total / LIMIT),
             total,
@@ -385,10 +393,10 @@ export const neworder = async ({
             const DolarPrice =
                 Math.floor(totalAmount / Lyprice.price) + 1;
 
-         
-            
+
+
             if (copon != "") {
-                
+
 
                 const findCopon = await couponModel
                     .findOne({

@@ -59,7 +59,7 @@ function StatPill({
         <div className="flex flex-wrap items-center gap-6 text-sm text-zinc-600">
           <div className="flex items-center gap-2">
             <span className="text-lg font-semibold text-zinc-900">
-              ${balance.availableBalance.toFixed(2)}
+              {balance.availableBalance.toFixed(2)} LYD
             </span>
             <span>Available balance</span>
           </div>
@@ -129,7 +129,7 @@ function InvoiceSidePanel({
 
             <span className="text-zinc-500">Amount paid</span>
             <span className="font-medium text-zinc-900">
-              ${invoice.amountPaid.toFixed(2)}
+              {invoice.amountPaid.toFixed(2)} LYD
             </span>
 
             <span className="text-zinc-500">Date</span>
@@ -221,7 +221,7 @@ function InvoicesTable({
                       {row.invoiceNumber}
                     </td>
 
-                    <td className="py-2">${row.amountPaid.toFixed(2)}</td>
+                    <td className="py-2">{row.amountPaid.toFixed(2)} LYD</td>
 
                     <td className="py-2">{row.date}</td>
 
@@ -279,7 +279,7 @@ function InvoicesTable({
                 <div className="mt-3 flex items-center justify-between">
                   <span className="text-xs text-zinc-500">Amount</span>
                   <span className="text-sm font-semibold text-zinc-900">
-                    ${row.amountPaid.toFixed(2)}
+                   {row.amountPaid.toFixed(2)} LYD
                   </span>
                 </div>
 

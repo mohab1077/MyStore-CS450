@@ -19,18 +19,18 @@ type DateRangePoint = {
 };
 
 const FILTERS: { key: FilterKey; label: string }[] = [
-  { key: "7d", label: "آخر أسبوع" },
-  { key: "1m", label: "آخر شهر" },
-  { key: "3m", label: "آخر 3 شهور" },
-  { key: "6m", label: "آخر 6 شهور" },
-  { key: "1y", label: "آخر سنة" },
+  { key: "7d", label: "Last 7 Days" },
+  { key: "1m", label: "Last Month" },
+  { key: "3m", label: "Last 3 Months" },
+  { key: "6m", label: "Last 6 Months" },
+  { key: "1y", label: "Last Year" },
 ];
 
 function Metric({ value, label }: { value: number; label: string }) {
   return (
     <div>
       <div className="text-2xl font-bold text-zinc-900">
-        ${formatNumber(value)}
+        {formatNumber(value)} LYD
       </div>
       <div className="mt-1 text-sm text-zinc-500">{label}</div>
     </div>
@@ -171,7 +171,7 @@ function getDynamicRanges(filter: FilterKey): DateRangePoint[] {
 }
 
 export default function ActivityInsightsChart() {
- 
+
 
   const [filter, setFilter] = useState<FilterKey>("7d");
   const [points, setPoints] = useState<Point[]>([]);
@@ -180,7 +180,7 @@ export default function ActivityInsightsChart() {
   const { mutateAsync } = useGetAdminHistorySells();
 
   useEffect(() => {
-   
+
 
     let ignore = false;
 
@@ -228,7 +228,7 @@ export default function ActivityInsightsChart() {
     return () => {
       ignore = true;
     };
-  }, [ filter, mutateAsync]);
+  }, [filter, mutateAsync]);
 
   const totalSales = useMemo(() => {
     return points.reduce((acc, point) => acc + point.sales, 0);
@@ -284,11 +284,10 @@ export default function ActivityInsightsChart() {
                 type="button"
                 disabled={loading}
                 onClick={() => setFilter(item.key)}
-                className={`rounded-full px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                  filter === item.key
+                className={`rounded-full px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${filter === item.key
                     ? "bg-zinc-900 text-white"
                     : "text-zinc-700 hover:bg-zinc-100"
-                }`}
+                  }`}
               >
                 {item.label}
               </button>
@@ -349,14 +348,14 @@ export default function ActivityInsightsChart() {
                         <div
                           className="absolute bottom-0 left-1/2 z-10 w-10 -translate-x-1/2 rounded-t-md bg-violet-700 lg:w-14"
                           style={{ height }}
-                          title={`Sales: $${point.sales}`}
+                          title={`Sales: ${point.sales} LYD`}
                         />
 
                         <div
                           className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-sm font-medium text-zinc-700"
                           style={{ bottom: `calc(${height} + 8px)` }}
                         >
-                          ${formatNumber(point.sales)}
+                          {formatNumber(point.sales)} LYD
                         </div>
                       </div>
                     </div>

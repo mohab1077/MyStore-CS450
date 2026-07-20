@@ -97,7 +97,7 @@ function BillSidePanel({
                     <div className="rounded-2xl border border-zinc-200 bg-white p-5">
                         <div className="text-sm text-zinc-500">Current balance</div>
                         <div className="mt-2 text-4xl font-extrabold text-zinc-900">
-                            ${bill.balance}
+                            {bill.balance} LYD
                         </div>
                     </div>
 
@@ -112,7 +112,7 @@ function BillSidePanel({
                         <span className="break-all font-medium text-zinc-900">{bill.websiteId}</span>
 
                         <span className="text-zinc-500">Balance</span>
-                        <span className="font-medium text-zinc-900">${bill.balance}</span>
+                        <span className="font-medium text-zinc-900">{bill.balance} LYD</span>
 
                         <span className="text-zinc-500">Last calculated</span>
                         <span className="font-medium text-zinc-900">
@@ -219,7 +219,7 @@ function BillsTable({
                             <tr key={row._id} className="text-sm text-zinc-800 hover:bg-zinc-50">
                                 <td className="py-2 font-semibold">{row.ShopName}</td>
                                 <td className="py-2 break-all text-zinc-600">{row.websiteId}</td>
-                                <td className="py-2 font-semibold">${row.balance}</td>
+                                <td className="py-2 font-semibold">{row.balance} LYD</td>
                                 <td className="py-2 text-zinc-600">
                                     {formatDate(row.lastCalculatedBalance)}
                                 </td>
@@ -286,7 +286,7 @@ function BillsTable({
                             </div>
 
                             <div className="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
-                                ${row.balance}
+                                {row.balance} LYD
                             </div>
                         </div>
 

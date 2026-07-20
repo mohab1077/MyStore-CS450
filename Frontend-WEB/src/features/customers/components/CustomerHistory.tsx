@@ -22,6 +22,7 @@ type CustomerRow = {
   name: string;
   phone: string;
   orders?: CustomerOrder[];
+  total : number;
 };
 
 type PageInfo = {
@@ -121,7 +122,7 @@ function OrderDetailsPanel({
 
             <span className="text-zinc-500">Total amount</span>
             <span className="font-medium text-zinc-900">
-              ${order.totalAmount.toFixed(2)}
+              {order.totalAmount.toFixed(2)} LYD
             </span>
 
             <span className="text-zinc-500">Order date</span>
@@ -241,7 +242,7 @@ function CustomersTable({
                       <td className="py-2 font-semibold">{row.name}</td>
                       <td className="py-2">{row.phone}</td>
                      
-                      <td className="py-2">${totalSpent.toFixed(2)}</td>
+                      <td className="py-2">{row.total} LYD</td>
                       <td className="py-2">
                         <button
                           type="button"
@@ -296,7 +297,7 @@ function CustomersTable({
                   <div className="mt-3 flex items-center justify-between">
                     <span className="text-xs text-zinc-500">Total spent</span>
                     <span className="text-sm font-semibold text-zinc-900">
-                      ${totalSpent.toFixed(2)}
+                      {row.total} LYD
                     </span>
                   </div>
 
@@ -494,7 +495,7 @@ function CustomerOrdersPage({
                       </td>
 
                       <td className="py-2">
-                        ${order.totalAmount.toFixed(2)}
+                        {order.totalAmount.toFixed(2)} LYD
                       </td>
 
                       <td className="py-2">{order.shippingAddress}</td>
@@ -544,7 +545,7 @@ function CustomerOrdersPage({
                     </div>
 
                     <span className="text-sm font-semibold text-zinc-900">
-                      ${order.totalAmount.toFixed(2)}
+                      {order.totalAmount.toFixed(2)} LYD
                     </span>
                   </div>
 

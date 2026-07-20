@@ -9,6 +9,7 @@ import { mailTransporter } from "../Auth/config";
 import { codeModel } from "../modules/codes";
 import { LIMIT } from "../constants/pagination";
 import { codecustomerModel } from "../modules/csmcodes";
+import mongoose from "mongoose";
 
 
 interface Igetcsm {
@@ -24,11 +25,79 @@ export const getcsm = async ({ storeId, myuser, page }: Igetcsm) => {
     if (myuser != find.userId.toString()) {
         return ({ status: 400, msg: "this id for another shop please go to someone else on hacking" });
     }
-    const findcsm = await customerModel.find({ storeId }, {
-        name: 1, phone: 1, _id: 1
-    }).sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(LIMIT);
+    const findcsm = await customerModel.aggregate([
+        {
+            $match: {
+                storeId: new mongoose.Types.ObjectId(storeId),
+            },
+        },
+
+        {
+            $lookup: {
+                from: "orders",
+                let: {
+                    customerId: "$_id",
+                    storeId: "$storeId",
+                },
+                pipeline: [
+                    {
+                        $match: {
+                            $expr: {
+                                $and: [
+                                    { $eq: ["$customerId", "$$customerId"] },
+                                    { $eq: ["$storeId", "$$storeId"] },
+                                    { $eq: ["$paymentStatus", "paid"] },
+                                ],
+                            },
+                        },
+                    },
+
+                    {
+                        $group: {
+                            _id: null,
+                            total: {
+                                $sum: "$totalAmount",
+                            },
+                        },
+                    },
+                ],
+                as: "orders",
+            },
+        },
+
+        {
+            $addFields: {
+                total: {
+                    $ifNull: [
+                        { $arrayElemAt: ["$orders.total", 0] },
+                        0,
+                    ],
+                },
+            },
+        },
+
+        {
+            $project: {
+                name: 1,
+                phone: 1,
+                total: 1,
+            },
+        },
+
+        {
+            $sort: {
+                createdAt: -1,
+            },
+        },
+
+        {
+            $skip: skip,
+        },
+
+        {
+            $limit: LIMIT,
+        },
+    ]);
 
     const total = await customerModel.countDocuments({ storeId });
 
@@ -237,7 +306,7 @@ export const SendCodecsm = async ({ email, storeId }: ISendCode) => {
 
     const hashedCode = await bcrypt.hash(code, 10);
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
-    await codecustomerModel.create({ code: hashedCode, email: email, storeId , expiresAt })
+    await codecustomerModel.create({ code: hashedCode, email: email, storeId, expiresAt })
     await sendResetCodeEmail(email, code);
     return ({ status: 200, msg: "If the email exists, a code was sent." });
 
@@ -254,7 +323,7 @@ export const ConfirmCodecsm = async ({ code, email, storeId, password }: Iconfir
     if (!finduser) {
         return { status: 401, msg: "wrong code" };
     }
-    const find = await codecustomerModel.findOne({ email , storeId })
+    const find = await codecustomerModel.findOne({ email, storeId })
     if (!find) {
         return ({ status: 402, msg: "wrong code" });
     }

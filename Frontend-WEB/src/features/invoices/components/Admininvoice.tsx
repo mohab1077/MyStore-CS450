@@ -144,7 +144,7 @@ function InvoiceSidePanel({
           <div className="rounded-2xl border border-zinc-200 bg-white p-5">
             <div className="text-sm text-zinc-500">Amount paid</div>
             <div className="mt-2 text-3xl font-extrabold text-zinc-900">
-              ${invoice.amountPaid}
+              {invoice.amountPaid} LYD
             </div>
           </div>
 
@@ -159,7 +159,7 @@ function InvoiceSidePanel({
             <span className="font-medium text-zinc-900">{formatDate(invoice.date)}</span>
 
             <span className="text-zinc-500">Amount paid</span>
-            <span className="font-medium text-zinc-900">${invoice.amountPaid}</span>
+            <span className="font-medium text-zinc-900">{invoice.amountPaid} LYD</span>
           </div>
         </div>
       </aside>
@@ -195,7 +195,7 @@ function InvoicesTable({ rows }: { rows: InvoiceRow[] }) {
             {rows.map((row) => (
               <tr key={row._id} className="text-sm text-zinc-800 hover:bg-zinc-50">
                 <td className="py-2 font-semibold">{row.invoiceNumber}</td>
-                <td className="py-2">${row.amountPaid}</td>
+                <td className="py-2">{row.amountPaid} LYD</td>
                 <td className="py-2 text-zinc-600">{formatDate(row.date)}</td>
 
                 <td className="py-2">
@@ -235,7 +235,7 @@ function InvoicesTable({ rows }: { rows: InvoiceRow[] }) {
               </div>
 
               <div className="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
-                ${row.amountPaid}
+                {row.amountPaid} LYD
               </div>
             </div>
 

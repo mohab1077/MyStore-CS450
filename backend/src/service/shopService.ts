@@ -352,28 +352,69 @@ export const showshopsall = async ({ myuser, page }: Ishowalls) => {//pagination
 }
 
 
-export const showshopbill = async ({ myuser, page }: Ishowalls) => {//pagination !!
+export const showshopbill = async ({ myuser, page }: Ishowalls) => {
     const skip = (page - 1) * LIMIT;
-    const find = await shopModel.find({
-        balance: { $gte: 1 }, Status: "active",
-        "bankinfo.status": "approved",
-    }).sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(LIMIT);
-    const total = await shopModel.countDocuments({
-        balance: { $gte: 1 },
-        Status: "active",
-        "bankinfo.status": "approved"
-    });
-    return ({
-        status: 200, msg: {
-            data: find,
+
+    const result = await shopModel.aggregate([
+        {
+            $match: {
+                balance: { $gte: 1 },
+                Status: "active",
+            },
+        },
+
+        {
+            $lookup: {
+                from: "bankinfos",
+                localField: "_id",
+                foreignField: "shopId",
+                as: "bankinfo",
+            },
+        },
+
+        {
+            $unwind: "$bankinfo",
+        },
+
+        {
+            $match: {
+                "bankinfo.status": "approved",
+            },
+        },
+
+        {
+            $sort: {
+                createdAt: -1,
+            },
+        },
+
+        {
+            $facet: {
+                data: [
+                    { $skip: skip },
+                    { $limit: LIMIT },
+                ],
+
+                totalData: [
+                    { $count: "total" },
+                ],
+            },
+        },
+    ]);
+
+    const data = result[0]?.data || [];
+    const total = result[0]?.totalData?.[0]?.total || 0;
+
+    return {
+        status: 200,
+        msg: {
+            data,
             page,
             totalPages: Math.ceil(total / LIMIT),
             total,
-        }
-    });
-}
+        },
+    };
+};
 
 
 interface IgetSearch {
@@ -480,6 +521,13 @@ export const upbills = async ({ _id, amount }: Iupbill) => {
         return {
             status: 400,
             msg: "shop not found"
+        };
+    }
+
+    if (find.Status == "banned") {
+        return {
+            status: 400,
+            msg: "This shop Are Banned"
         };
     }
 
