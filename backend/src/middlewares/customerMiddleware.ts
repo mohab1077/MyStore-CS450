@@ -35,10 +35,8 @@ const customerMiddleware = (req: reb, res: Response, next: NextFunction) => {
                 return
             }
 
-            const userPayload = payload as {
-                userId: string;
-            };
-            const usera = await customerModel.findById(userPayload.userId)
+           
+            const usera = await customerModel.findById(payload)
             req.user = usera
             next()
         } catch (error) {

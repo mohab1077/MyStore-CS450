@@ -36,10 +36,8 @@ const adminOrTraderMiddle = (req: reb, res: Response, next: NextFunction) => {
                 return
             }
 
-            const userPayload = payload as {
-                userId: string;
-            };
-            const usera = await usermodel.findById(userPayload.userId);
+            
+            const usera = await usermodel.findById(payload);
             req.user = usera
             next()
         } catch (error) {
