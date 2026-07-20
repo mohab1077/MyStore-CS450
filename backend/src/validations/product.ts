@@ -27,7 +27,16 @@ export const createProductSchema = z.object({
         .string()
         .trim()
         .min(2, "Product name must contain at least 2 characters.")
-        .max(100, "Product name must not exceed 100 characters."),
+        .max(100, "Product name must not exceed 100 characters.")
+        .transform((value) =>
+          value
+            .toLowerCase()
+            .split(/\s+/)
+            .map(
+              (word) => word.charAt(0).toUpperCase() + word.slice(1)
+            )
+            .join(" ")
+        ),
 
       price: z.coerce
         .number()

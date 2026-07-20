@@ -5,6 +5,7 @@ import { Counter } from "../modules/counter";
 import { invoiceModel } from "../modules/invoice";
 import { productModel } from "../modules/products";
 import { shopModel } from "../modules/shops"
+import { cache, clearWebsiteCache } from "../Auth/cacheConfig";
 
 interface Icreate {
     myuser: any, websiteId: string, ShopName: string, shopNumber: string
@@ -66,7 +67,7 @@ interface Ieditshop {
     myuser: any
 
 }
-export const editShop = async ({ ShopName, logo, description, shopNumber, defaultCurrency, id, LyPayInfo, myuser }: Ieditshop) => {
+export const editShop = async ({ ShopName, logo, description, shopNumber, id, myuser }: Ieditshop) => {
     const find = await shopModel.findById(id);
     if (!find) {
         return ({ status: 400, msg: "this id not found on db" });
@@ -77,11 +78,11 @@ export const editShop = async ({ ShopName, logo, description, shopNumber, defaul
     if (find.Status == 'banned') {
         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
+    clearWebsiteCache(find.websiteId)
     find.ShopName = ShopName;
     find.logo = logo;
     find.description = description;
     find.shopNumber = shopNumber;
-    find.defaultCurrency = defaultCurrency;
     await find.save();
     return ({ status: 200, msg: "Information updated successfully." });
 }
@@ -134,6 +135,7 @@ export const editcategory = async ({ id, categorys, myuser }: ieditcategory) => 
     if (categorys.length > 20) {
         return ({ status: 400, msg: "The maximum number of categories allowed is 20." });
     }
+    clearWebsiteCache(find.websiteId)
 
     const normalizedCategories = categorys.map((category) =>
         category.trim().toLowerCase()
@@ -306,17 +308,10 @@ export const payment = async ({ myuser, storeId, payments }: Ipayment) => {
     if (find.Status == 'banned') {
         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
-    for (const a of payments) {
-        if (a == "moamalat") {
-            const findbank = await bankInfoModel.findOne({ userId: find.userId })
-            if (!findbank) {
-                return ({ status: 400, msg: " you have to add your bank information." });
-            }
-            if (findbank.status == 'pending') {
-                return ({ status: 400, msg: "You have to wait until the admin accepts your bank information." });
-            }
-        }
+    if (payments.length == 0) {
+        return ({ status: 400, msg: "must be Atleast one payment active." });
     }
+    clearWebsiteCache(find.websiteId)
     find.activePayments = payments;
     find.save();
     return ({ status: 200, msg: "payemnts has been updated" });
@@ -461,11 +456,11 @@ export const getbills = async () => {
     return { status: 200, msg: total };
 }
 
-export async function getNextSequence(key: string , session?: mongoose.ClientSession): Promise<number> {
+export async function getNextSequence(key: string, session?: mongoose.ClientSession): Promise<number> {
     const doc = await Counter.findOneAndUpdate(
         { key },                  // الوثيقة اللي بنزيدها
         { $inc: { seq: 1 } },     // ✅ زيادة ذرّية
-        { new: true, upsert: true , session } // new: يرجّع بعد التحديث، upsert: ينشئها لو مش موجودة
+        { new: true, upsert: true, session } // new: يرجّع بعد التحديث، upsert: ينشئها لو مش موجودة
     );
 
     return doc.seq;
@@ -505,7 +500,7 @@ export const upbills = async ({ _id, amount }: Iupbill) => {
             await find.save({ session });
 
             const invoiceNumber =
-                (await getNextSequence("invoice",session)).toString();
+                (await getNextSequence("invoice", session)).toString();
 
             await invoiceModel.create(
                 [
@@ -564,6 +559,7 @@ export const puttheme = async ({ myuser, storeId, bgColor, btColor }: any) => {
     if (find.Status == 'banned') {
         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
+    clearWebsiteCache(find.websiteId)
     find.themes.bgColor = bgColor
     find.themes.btColor = btColor
     await find.save()
@@ -575,12 +571,23 @@ interface Igetwebsite {
     websiteId: string
 }
 export const getwebsite = async ({ websiteId }: Igetwebsite) => {
+    const cacheKey = `website:${websiteId}`;
+
+    const cachedWebsite = cache.get(cacheKey);
+
+    if (cachedWebsite) {
+        return {
+            status: 200,
+            msg: cachedWebsite,
+        };
+    }
     const find = await shopModel.findOne({ websiteId, Status: 'active' }, {
-        ShopName: 1, logo: 1, description: 1, shopNumber: 1, category: 1, _id: 1
+        ShopName: 1, logo: 1, description: 1, shopNumber: 1, category: 1, _id: 1, activePayments: 1, themes: 1
     })
     if (!find) {
         return ({ status: 400, msg: " shop not found." });
     }
+    cache.set(cacheKey, find);
 
     return ({ status: 200, msg: find });
 }

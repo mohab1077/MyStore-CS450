@@ -191,7 +191,7 @@ const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 }
 
 export default function StoreSettingsPage() {
-  const { storeID } = useAuth();
+  const { storeID ,setShopInfobackup } = useAuth();
 
  if(!storeID){
   return
@@ -237,6 +237,7 @@ export default function StoreSettingsPage() {
       {
         onSuccess: (data) => {
           toast.success(data);
+          setShopInfobackup(form.ShopName,finalLogo)
         },
         onError: (error:any) => {
           if (error?.response?.status === 500) {

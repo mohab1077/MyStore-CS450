@@ -8,7 +8,7 @@ export default function Footer() {
     const { data: website } = useGetWebsite(websiteId || "");
 
     return (
-        <footer className="border-t bg-white mt-10">
+        <footer className="border-t mt-10">
             <div className="max-w-4xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3 text-sm">
 
 

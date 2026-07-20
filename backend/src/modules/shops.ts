@@ -123,7 +123,7 @@ const shopSchema = new Schema<Ishop>(
 
     themes: {
       type: themeSchema,
-      default: () => ({})
+     
 
     },
 
@@ -154,7 +154,7 @@ const shopSchema = new Schema<Ishop>(
 
     activePayments: {
       type: [String],
-      default: [],
+      default: ["stripe" , "moamalat"],
     },
     bankinfo: {
       type: Schema.Types.ObjectId,

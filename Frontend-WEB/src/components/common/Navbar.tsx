@@ -151,7 +151,7 @@ export default function Navbar() {
   if (isLoading) return null;
 
   return (
-    <header className="w-full border-b bg-white relative">
+    <header className="w-full border-b relative">
       <div className="flex items-center justify-between px-4 py-1 text-xs sm:text-sm">
         <nav className="flex items-center gap-3 text-gray-600 overflow-x-auto whitespace-nowrap flex-1 justify-end sm:justify-center md:justify-end px-1">
 

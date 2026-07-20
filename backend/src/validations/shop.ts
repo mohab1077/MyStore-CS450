@@ -144,10 +144,6 @@ export const editShopSchema = z.object({
 
       shopNumber: shopNumberSchema,
 
-      defaultCurrency: z.enum(["LYD", "USD"], {
-        message: "Default currency must be LYD or USD.",
-      }),
-
       LyPayInfo: lyPayInfoSchema.optional(),
     })
     .strict(),

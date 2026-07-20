@@ -36,7 +36,7 @@ router.delete("/prod", trederMiddleware, validate(deleteProductSchema), asyncHan
 }))
 // show products anyone , dont show the hidden one 
 
-router.get("/prod", validate(getProductsSchema), asyncHandler(async (req: any, res) => { //tested
+router.get("/prod", validate(getProductsSchema), asyncHandler(async (req: any, res) => { //tested    /// cashing
 
   const { websiteId } = req.query
    const page = Number(req.query.page) || 1;
@@ -46,7 +46,7 @@ router.get("/prod", validate(getProductsSchema), asyncHandler(async (req: any, r
 
 // show prod with spiscf category
 
-router.get("/prodCategory", validate(getProductsByCategorySchema) , asyncHandler(async (req: any, res) => { //tested
+router.get("/prodCategory", validate(getProductsByCategorySchema) , asyncHandler(async (req: any, res) => { //tested  // cashing
 
   const { websiteId, category } = req.query
   const page = Number(req.query.page) || 1;

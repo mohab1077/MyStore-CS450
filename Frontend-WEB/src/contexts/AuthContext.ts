@@ -15,7 +15,8 @@ interface AuthContextType {
   logout: () => void;
   adminlogout: () => void;
   setStoreID: (id: string) => void;
-  setShopInfo : (name:string , id:string ,logo:string) => void
+  setShopInfo : (name:string , id:string ,logo:string) => void;
+  setShopInfobackup : (name:string ,logo:string) => void;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);

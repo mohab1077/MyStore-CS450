@@ -385,20 +385,16 @@ export const neworder = async ({
             const DolarPrice =
                 Math.floor(totalAmount / Lyprice.price) + 1;
 
-            if (DolarPrice < 9) {
-                throw new Error(
-                    "Your order total must be at least $9."
-                );
-            }
-
-            if (copon != undefined) {
+         
+            
+            if (copon != "") {
+                
 
                 const findCopon = await couponModel
                     .findOne({
                         storeId,
                         Code: copon
                     })
-                    .session(session);
 
                 if (!findCopon) {
                     throw new Error("copon not found");

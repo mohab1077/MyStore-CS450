@@ -68,6 +68,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   }
 
+   const setShopInfobackup = (name: string, logo: string) => {
+    localStorage.setItem("storeName", name);
+    setstoreName(name);
+    localStorage.setItem("logo", logo);
+    setlogo(logo)
+
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -86,6 +94,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         adminlogout,
         setStoreID,
         setShopInfo,
+        setShopInfobackup
       }}
     >
       {children}

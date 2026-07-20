@@ -36,9 +36,11 @@ const format = (n: number) => `${n.toFixed(2)} LYD`;
 export default function BagPage() {
   const { websiteId } = useParams();
   const navigate = useNavigate();
+  
 
   const { data: website } = useGetWebsite(websiteId || "");
   const storeId = website?._id;
+  const payment = website?.activePayments ?? [];
 
   const { data: cart, isLoading, isError } = useGetCart(storeId || "");
   const { data: customerInfo } = useGetCustomerInfo();
@@ -322,7 +324,7 @@ export default function BagPage() {
             <span className="font-medium">Payment Method</span>
 
             <div className="flex flex-col gap-2 mt-1 text-sm">
-              {([ "stripe", "moamalat"] as const).map((m) => (
+              {(payment).map((m:any) => (
                 <label key={m} className="flex items-center gap-2">
                   <input
                     type="radio"

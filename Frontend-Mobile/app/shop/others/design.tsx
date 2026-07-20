@@ -275,18 +275,6 @@ export default function DesignColourPage() {
             placeholder="#f5f5f5"
           />
 
-          <ColorCard
-            title="Button colour"
-            subtitle="Choose a colour or write any hex value."
-            colors={btnColors}
-            value={btnHex}
-            onChange={(value) => {
-              setBtnHex(value);
-              setDirty(true);
-            }}
-            onAdd={addBtnColor}
-            placeholder="#111111"
-          />
 
           <TouchableOpacity
             disabled={!dirty || isPending}

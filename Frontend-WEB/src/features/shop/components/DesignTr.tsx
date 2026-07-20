@@ -214,50 +214,7 @@ export default function DesignColourPage() {
           </div>
         </div>
 
-        <div className="rounded-[28px] border border-zinc-200 bg-white p-6 shadow-sm">
-          <h2 className="mb-2 text-xl font-semibold text-zinc-900">
-            Button colour
-          </h2>
-
-          <p className="mb-4 text-sm text-zinc-500">
-            Choose a colour or write any CSS colour value like #2563eb.
-          </p>
-
-          <div className="mb-4 flex flex-wrap gap-3">
-            {btnColors.map((color) => (
-              <ColorSwatch
-                key={color}
-                color={color}
-                selected={btnHex === color}
-                onClick={() => {
-                  setBtnHex(color);
-                  setDirty(true);
-                }}
-              />
-            ))}
-          </div>
-
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={btnHex}
-              onChange={(e) => {
-                setBtnHex(e.target.value);
-                setDirty(true);
-              }}
-              placeholder="#111111"
-              className="flex-1 rounded-xl border border-zinc-300 px-4 py-3 text-sm outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200"
-            />
-
-            <button
-              type="button"
-              onClick={addBtnColor}
-              className="rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm font-semibold shadow-sm hover:bg-zinc-50"
-            >
-              Add
-            </button>
-          </div>
-        </div>
+        
 
         
 

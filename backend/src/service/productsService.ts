@@ -1,3 +1,4 @@
+import { cache, clearProductCache } from "../Auth/cacheConfig";
 import { LIMIT } from "../constants/pagination";
 import { productModel } from "../modules/products";
 import { shopModel } from "../modules/shops"
@@ -15,6 +16,9 @@ interface Iprod {
 }
 export const createprod = async ({ id, myuser, name, price, description, imgs, attributes, stock, category }: Iprod) => {
     const find = await shopModel.findById(id);
+
+    const findName = await productModel.findOne({ name: name, storeId: id })
+    let warning = "";
     if (!find) {
         return ({ status: 400, msg: "shop not found" });
     }
@@ -29,6 +33,10 @@ export const createprod = async ({ id, myuser, name, price, description, imgs, a
         return ({ status: 400, msg: "this category not found" });
     }
 
+    if (findName) {
+        warning = "Warning: A product with this name already exists. Make sure you're not creating a duplicate product."
+    }
+    clearProductCache(find.websiteId);
     const productCount = await productModel.countDocuments({
         storeId: id,
     });
@@ -39,8 +47,9 @@ export const createprod = async ({ id, myuser, name, price, description, imgs, a
             msg: "You have reached the maximum limit of 1500 products.",
         };
     }
+
     await productModel.create({ name, price, description, imgs, attributes, stock, category, storeId: id })
-    return ({ status: 200, msg: "Product created successfully" });
+    return ({ status: 200, msg: "Product created successfully " + warning });
 
 }
 
@@ -57,6 +66,8 @@ interface Iprod2 {
 
 export const editprod = async ({ id, myuser, name, price, description, imgs, attributes, stock, category, _id, statuss }: Iprod2) => {
     const find = await shopModel.findById(id);
+    const findNames = await productModel.find({ name, storeId: id });
+    let warning = "";
     if (!find) {
         return ({ status: 400, msg: "shop not found" });
     }
@@ -74,6 +85,11 @@ export const editprod = async ({ id, myuser, name, price, description, imgs, att
     if (!findprod) {
         return ({ status: 400, msg: "product not found" });
     }
+
+    if (findNames.length > 1) {
+        warning = "Warning: A product with this name already exists. Make sure you're not creating a duplicate product."
+    }
+    clearProductCache(find.websiteId);
     findprod.name = name;
     findprod.price = price;
     findprod.description = description;
@@ -85,7 +101,7 @@ export const editprod = async ({ id, myuser, name, price, description, imgs, att
     findprod.save();
 
 
-    return ({ status: 200, msg: "Product updated successfully" });
+    return ({ status: 200, msg: "Product updated successfully" + warning });
 
 }
 
@@ -104,6 +120,7 @@ export const delprod = async ({ id, myuser, _id }: Idel) => {
     if (find.Status == 'banned') {
         return ({ status: 400, msg: " your shop has been banned please contact the support for more information." });
     }
+    clearProductCache(find.websiteId);
     const findprod = await productModel.findByIdAndDelete(_id)
     if (!findprod) {
         return ({ status: 400, msg: "product not found" });
@@ -118,6 +135,18 @@ interface Igerprod {
     page: number
 }
 export const getprod = async ({ websiteId, page }: Igerprod) => {
+
+    const cacheKey = `public-products:${websiteId}:page:${page}`;
+
+    const cachedData = cache.get(cacheKey);
+
+    if (cachedData) {
+        return {
+            status: 200,
+            msg: cachedData,
+        };
+    }
+
     const skip = (page - 1) * LIMIT;
     const find = await shopModel.findOne({ websiteId, Status: "active" }, { _id: 1 });
     if (!find) {
@@ -130,13 +159,17 @@ export const getprod = async ({ websiteId, page }: Igerprod) => {
         .skip(skip)
         .limit(LIMIT);;
     const total = await productModel.countDocuments({ storeId: find._id, status: 'active' });
+
+    const result = {
+        data: findprods,
+        page,
+        totalPages: Math.ceil(total / LIMIT),
+        total,
+    };
+    cache.set(cacheKey, result);
+
     return ({
-        status: 200, msg: {
-            data: findprods,
-            page,
-            totalPages: Math.ceil(total / LIMIT),
-            total,
-        },
+        status: 200, msg: result
     })
 }
 
@@ -147,6 +180,17 @@ interface Igerprodcat {
     page: number
 }
 export const getprodcategory = async ({ websiteId, category, page }: Igerprodcat) => {
+
+    const cacheKey = `category-products:${websiteId}:${category}:page:${page}`;
+
+    const cachedData = cache.get(cacheKey);
+
+    if (cachedData) {
+        return {
+            status: 200,
+            msg: cachedData,
+        };
+    }
     const skip = (page - 1) * LIMIT;
     const find = await shopModel.findOne({ websiteId }, { _id: 1 });
     if (!find) {
@@ -156,13 +200,16 @@ export const getprodcategory = async ({ websiteId, category, page }: Igerprodcat
         .skip(skip)
         .limit(LIMIT);
     const total = await productModel.countDocuments({ storeId: find._id, status: 'active', category });
+
+    const result = {
+        data: findprods,
+        page,
+        totalPages: Math.ceil(total / LIMIT),
+        total,
+    };
+    cache.set(cacheKey, result);
     return ({
-        status: 200, msg: {
-            data: findprods,
-            page,
-            totalPages: Math.ceil(total / LIMIT),
-            total,
-        }
+        status: 200, msg: result
     })
 }
 
