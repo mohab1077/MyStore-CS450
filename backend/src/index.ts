@@ -35,10 +35,10 @@ const port = 5001;
 app.set("trust proxy", 1); // for render
 
 //limition 
-//app.use(perSecondLimiter);
-//app.use(perMinuteLimiter);
-//app.use(perHourLimiter);
-//app.use(perDayLimiter);
+app.use(perSecondLimiter);
+app.use(perMinuteLimiter);
+app.use(perHourLimiter);
+app.use(perDayLimiter);
 
 app.use(express.json());
 app.use(cors());
@@ -83,9 +83,9 @@ app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 // ❗ Error Middleware 
 app.use((err: any, req: any, res: any, next: any) => {
   console.error("ERROR 💥", err);
-  return res.status(err.status || 500).json({
-    message: err.message || "Internal Server Error",
-  });
+  return res.status(err.status || 500).json(
+     err.message || "Internal Server Error",
+  );
 });
 
 
@@ -116,9 +116,9 @@ app.use((err: any, req: any, res: any, next: any) => {
 //edit payment section when order can create multiple link payment .. to be only one link for each order
 
 // when server are started
-//FirststartTelegramRateJob()
+FirststartTelegramRateJob()
 // it will run every day on 9am
-//startTelegramRateJob();
+startTelegramRateJob();
 
 // for expired orders
 startExpireOrderJob()

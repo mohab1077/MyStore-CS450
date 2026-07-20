@@ -123,6 +123,7 @@ const shopSchema = new Schema<Ishop>(
 
     themes: {
       type: themeSchema,
+      default: {},
      
 
     },

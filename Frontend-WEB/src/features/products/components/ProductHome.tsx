@@ -253,9 +253,8 @@ function ProductSidePanel({
       )}
 
       <aside
-        className={`fixed right-0 top-0 z-50 h-screen w-full max-w-[560px] border-l border-zinc-200 bg-[#f7f5f2] shadow-2xl transition-transform duration-300 ${
-          open ? "translate-x-0" : "translate-x-full"
-        }`}
+        className={`fixed right-0 top-0 z-50 h-screen w-full max-w-[560px] border-l border-zinc-200 bg-[#f7f5f2] shadow-2xl transition-transform duration-300 ${open ? "translate-x-0" : "translate-x-full"
+          }`}
       >
         <div className="flex h-full flex-col overflow-y-auto p-4 sm:p-6">
           <div className="mb-6 flex items-start justify-between gap-4">
@@ -299,11 +298,10 @@ function ProductSidePanel({
             <button
               type="button"
               onClick={() => setActiveTab("details")}
-              className={`border-b-2 pb-3 text-base transition sm:text-lg ${
-                activeTab === "details"
+              className={`border-b-2 pb-3 text-base transition sm:text-lg ${activeTab === "details"
                   ? "border-zinc-900 font-semibold text-zinc-900"
                   : "border-transparent text-zinc-500"
-              }`}
+                }`}
             >
               Details
             </button>
@@ -311,11 +309,10 @@ function ProductSidePanel({
             <button
               type="button"
               onClick={() => setActiveTab("attributes")}
-              className={`border-b-2 pb-3 text-base transition sm:text-lg ${
-                activeTab === "attributes"
+              className={`border-b-2 pb-3 text-base transition sm:text-lg ${activeTab === "attributes"
                   ? "border-zinc-900 font-semibold text-zinc-900"
                   : "border-transparent text-zinc-500"
-              }`}
+                }`}
             >
               Attributes
             </button>
@@ -325,7 +322,7 @@ function ProductSidePanel({
             <div className="mt-6 grid gap-y-4 text-sm text-zinc-700 sm:grid-cols-[130px_1fr] sm:gap-y-5 sm:text-[15px]">
               <span className="text-zinc-500">Price</span>
               <span className="font-medium text-zinc-900">
-                ${product.price.toFixed(2)}
+                {product.price.toFixed(2)} LYD
               </span>
 
               <span className="text-zinc-500">Stock</span>
@@ -360,18 +357,7 @@ function ProductSidePanel({
           )}
 
           <div className="mt-8 grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() =>
-                onToggleStatus(
-                  product._id,
-                  product.status === "active" ? "hidden" : "active"
-                )
-              }
-              className="rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm font-medium text-zinc-900 transition hover:bg-zinc-50"
-            >
-              Toggle status
-            </button>
+           
 
             <button
               type="button"
@@ -444,9 +430,9 @@ function EditProductModal({
     setForm((prev) =>
       prev
         ? {
-            ...prev,
-            attributes: prev.attributes.filter((_, i) => i !== index),
-          }
+          ...prev,
+          attributes: prev.attributes.filter((_, i) => i !== index),
+        }
         : prev
     );
   };
@@ -737,7 +723,7 @@ function EditProductModal({
 function ProductsTable({
   products,
   setProducts,
-   onModeChange,
+  onModeChange,
 }: {
   products: ProductRow[];
   setProducts: React.Dispatch<React.SetStateAction<ProductRow[]>>;
@@ -771,8 +757,8 @@ function ProductsTable({
   const isCategoryMode = !isSearchMode && selectedCategory !== "All";
 
   useEffect(() => {
-  onModeChange?.(isSearchMode || isCategoryMode);
-}, [isSearchMode, isCategoryMode, onModeChange]);
+    onModeChange?.(isSearchMode || isCategoryMode);
+  }, [isSearchMode, isCategoryMode, onModeChange]);
 
   const {
     data: suggestionsResponse,
@@ -873,6 +859,9 @@ function ProductsTable({
       {
         onSuccess: (data) => {
           toast.success(data);
+          setProducts((prev) =>
+            prev.map((row) => (row._id === product._id ? product : row))
+          );
         },
 
         onError: (error: any) => {
@@ -886,9 +875,6 @@ function ProductsTable({
       }
     );
 
-    setProducts((prev) =>
-      prev.map((row) => (row._id === product._id ? product : row))
-    );
   };
 
   const deleteProduct = (_id: string) => {
@@ -902,6 +888,7 @@ function ProductsTable({
       {
         onSuccess: (data) => {
           toast.success(data);
+          setProducts((prev) => prev.filter((row) => row._id !== _id));
         },
 
         onError: (error: any) => {
@@ -910,7 +897,7 @@ function ProductsTable({
       }
     );
 
-    setProducts((prev) => prev.filter((row) => row._id !== _id));
+    
 
     if (selectedProductId === _id) {
       setOpen(false);
@@ -951,8 +938,8 @@ function ProductsTable({
           suggestions={suggestions}
           showSuggestions={
             search.trim().length > 0 &&
-            suggestions.length > 0 &&
-            search.trim() !== debouncedSearch
+              suggestions.length > 0 &&
+              search.trim() !== debouncedSearch
               ? false
               : search.trim().length > 0 && suggestions.length > 0
           }
@@ -1020,7 +1007,7 @@ function ProductsTable({
                           </div>
                         </td>
 
-                        <td className="py-2">${row.price.toFixed(2)}</td>
+                        <td className="py-2">{row.price.toFixed(2)} LYD</td>
                         <td className="py-2">{row.category}</td>
                         <td className="py-2">{row.stock}</td>
 
@@ -1112,7 +1099,7 @@ function ProductsTable({
                             Stock: {row.stock}
                           </span>
                           <span className="text-xs font-medium text-zinc-900">
-                            ${row.price.toFixed(2)}
+                            {row.price.toFixed(2)} LYD
                           </span>
                         </div>
                       </div>
@@ -1209,7 +1196,7 @@ export default function ProductManagementPage({ data, onModeChange }: Props) {
       <TopTabs />
 
       <div className="space-y-4 p-4">
-       
+
         <ProductsTable products={products} setProducts={setProducts} onModeChange={onModeChange} />
       </div>
     </div>
