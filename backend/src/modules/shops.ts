@@ -4,13 +4,6 @@ interface themee {
   btColor: string
 }
 
-interface IBankInfo {
-  id: Types.ObjectId;
-  iban: string;
-  bankName: string;
-  name: string;
-  status: "approved" | "pending" | "rejected";
-}
 
 export interface Ishop extends Document {
   websiteId: string;
@@ -32,32 +25,7 @@ export interface Ishop extends Document {
   // here u add the bankinfo id
 }
 
-const bankInfoSchema = new Schema<IBankInfo>(
-  {
-    id: {
-      type: Schema.Types.ObjectId,
-      required: true,
-    },
-    iban: {
-      type: String,
-      default: "",
-    },
-    bankName: {
-      type: String,
-      default: "",
-    },
-    name: {
-      type: String,
-      default: "",
-    },
-    status: {
-      type: String,
-      enum: ["approved", "pending", "rejected"],
-      default: "pending",
-    }
-  },
-  { _id: false }
-);
+
 
 const themeSchema = new Schema<themee>(
   {

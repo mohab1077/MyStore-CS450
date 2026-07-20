@@ -3,7 +3,6 @@ import mongoose, { Schema, Document, Types } from "mongoose";
 interface ICartItem {
   productId: Types.ObjectId;
   quantity: number;
-  price:number;
   name :string;
 
 }
@@ -27,10 +26,6 @@ const cartItemSchema = new Schema<ICartItem>(
       required: true,
       min: 1,
     },
-     price : {
-      type: Number,
-      required: true
-     },
     name:{
       type:String,
       required: true

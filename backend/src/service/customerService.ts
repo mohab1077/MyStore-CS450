@@ -136,7 +136,7 @@ export const Logincsm = async ({ email, password, storeId }: ILogin) => {
     }
 
 
-    return ({ status: 200, msg: chang({ email, storeId }) });
+    return ({ status: 200, msg: chang(finduser._id.toString()) });
 }
 
 

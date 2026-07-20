@@ -36,7 +36,9 @@ const format = (n: number) => `${n.toFixed(2)} LYD`;
 export default function BagPage() {
   const { websiteId } = useParams();
   const navigate = useNavigate();
-  
+
+
+
 
   const { data: website } = useGetWebsite(websiteId || "");
   const storeId = website?._id;
@@ -56,7 +58,7 @@ export default function BagPage() {
   const [validCode, setValidCode] = useState("");
   const [selectedAddr, setSelectedAddr] = useState("");
 
-  const [method, setMethod] = useState< | "stripe" | "moamalat" >(
+  const [method, setMethod] = useState<| "stripe" | "moamalat">(
     "stripe"
   );
 
@@ -69,11 +71,15 @@ export default function BagPage() {
     }
   }, [addresses, selectedAddr]);
 
+  const [discountPercent, setDiscountPercent] = useState(0);
+
   const subtotal = items.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
 
+  const discount = (subtotal * discountPercent) / 100;
+  const total = subtotal - discount;
   const selectedAddressObj = addresses.find(
     (a) => a.googleMapLink === selectedAddr
   );
@@ -131,9 +137,11 @@ export default function BagPage() {
         copon: code.trim(),
       },
       {
-        onSuccess: () => {
+        onSuccess: (data: any) => {
           setValidCode(code.trim());
+          setDiscountPercent(data.value);
           toast.success("Coupon applied");
+
         },
         onError: (err: any) => {
           setValidCode("");
@@ -324,7 +332,7 @@ export default function BagPage() {
             <span className="font-medium">Payment Method</span>
 
             <div className="flex flex-col gap-2 mt-1 text-sm">
-              {(payment).map((m:any) => (
+              {(payment).map((m: any) => (
                 <label key={m} className="flex items-center gap-2">
                   <input
                     type="radio"
@@ -340,12 +348,16 @@ export default function BagPage() {
 
           <div className="space-y-3">
             <Row label="Subtotal" value={format(subtotal)} />
+
+            {discountPercent > 0 && (
+              <Row label={`Discount (${discountPercent}%)`} value={`-${format(discount)}`} />
+            )}
             <Row label="Shipping" value="0.00 LYD" />
           </div>
 
           <hr />
 
-          <Row label="Total" value={format(subtotal)} bold />
+          <Row label="Total" value={format(total)} bold />
 
           <button
             onClick={handleCheckout}

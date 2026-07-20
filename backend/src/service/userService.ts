@@ -32,7 +32,7 @@ export const Login = async ({ email, password }: ILogin) => {
     }
 
 
-    return ({ status: 200, msg: chang({ email }), access: finduser.type });
+    return ({ status: 200, msg: chang(finduser._id.toString()), access: finduser.type });
 }
 
 interface Isighup {

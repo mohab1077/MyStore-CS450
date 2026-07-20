@@ -36,10 +36,9 @@ const trederMiddleware = (req: reb, res: Response, next: NextFunction) => {
             }
 
             const userPayload = payload as {
-                email: string;
-                name: string
+                userId: string;
             };
-            const usera = await usermodel.findOne({ email: userPayload.email })
+            const usera = await usermodel.findById(userPayload.userId);
             if (usera?.type != "trader") {
                 res.status(400).send("this access only for traders")
                 return

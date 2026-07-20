@@ -13,7 +13,7 @@ export const addcart = async ({ _id, myuser, storeId }: Iadd) => {
         if (!findprod) {
             return ({ status: 200, msg: "This Product not found" })
         }
-        Cart.items.push({ productId: _id, quantity: 1, name: findprod.name, price: findprod.price })
+        Cart.items.push({ productId: _id, quantity: 1, name: findprod.name })
         await Cart.save()
         return ({ status: 200, msg: "Product added to Cart" })
     }
@@ -27,7 +27,7 @@ export const addcart = async ({ _id, myuser, storeId }: Iadd) => {
     if(findprod.stock < 1){
       return ({ status: 400, msg: "This Product has no stock " })
     }
-    findCart.items.push({ productId: _id, quantity: 1, name: findprod.name, price: findprod.price })
+    findCart.items.push({ productId: _id, quantity: 1, name: findprod.name })
     await findCart.save()
     return ({ status: 200, msg: "Product added to Cart" })
 }
@@ -58,7 +58,7 @@ export const editcart = async ({ _id, myuser, storeId, quatity }: Iedit) => {
         findCart.items.push({
             productId: _id,
             quantity: 1,
-            name: findprod.name, price: findprod.price
+            name: findprod.name
         });
     }
 
@@ -84,11 +84,39 @@ interface Ishowcart {
     myuser: any,
     storeId: any;
 }
-export const showcart = async ({ myuser, storeId }: Ishowcart) => {
-    const findCart = await cartModel.findOne({ status: "pending", storeId, userId: myuser });
-    if (!findCart) {
-        return ({ status: 400, msg: "cart not found" })
-    }
-    return ({ status: 200, msg: findCart })
 
-}
+export const showcart = async ({ myuser, storeId }: Ishowcart) => {
+  const findCart = await cartModel
+    .findOne({
+      status: "pending",
+      storeId,
+      userId: myuser,
+    })
+    .populate({
+      path: "items.productId",
+      select: "price",
+    })
+    .lean();
+
+  if (!findCart) {
+    return {
+      status: 202,
+      msg: "cart not found",
+    };
+  }
+
+  const cart = {
+    ...findCart,
+    items: findCart.items.map((item: any) => ({
+      productId: item.productId?._id,
+      quantity: item.quantity,
+      name: item.name,
+      price: item.productId?.price ?? 0,
+    })),
+  };
+
+  return {
+    status: 200,
+    msg: cart,
+  };
+};

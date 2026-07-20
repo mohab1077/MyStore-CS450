@@ -36,11 +36,10 @@ const adminMiddleware = (req: reb, res: Response, next: NextFunction) => {
                 return
             }
 
-            const userPayload = payload as {
-                email: string;
-                name: string
+             const userPayload = payload as {
+                userId: string;
             };
-            const usera = await usermodel.findOne({ email: userPayload.email })
+             const usera = await usermodel.findById(userPayload.userId);
             if (usera?.type != "admin") {
                 res.status(400).send("this access only for admin")
                 return
