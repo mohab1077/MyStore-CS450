@@ -13,6 +13,7 @@ import { customerModel } from "../modules/customers";
 import { checkListModel } from "../modules/checkList";
 import { OrderContext } from "../classes/statePattren";
 import { OrderStateFactory } from "../classes/orderStateFactory";
+import { clearProductCache } from "../Auth/cacheConfig";
 
 interface Ishow {
     storeId: any, myuser: any, page: number
@@ -313,9 +314,11 @@ export const neworder = async ({
     try {
         let result: any;
         const findshop = await shopModel.findById(storeId);
+        
          if (!findshop) {
                 throw new Error("Shop not found");
             }
+        clearProductCache(findshop.websiteId);
 
         await session.withTransaction(async () => {
 
