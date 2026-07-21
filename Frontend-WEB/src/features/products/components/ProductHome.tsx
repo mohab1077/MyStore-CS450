@@ -10,6 +10,7 @@ import { CategoryFormModal } from "./AddCategory";
 import { useSearchTraderProducts } from "../hooks/useSearchTraderProducts";
 import { useSearchAllTraderProducts } from "../hooks/useSearchAllTraderProducts";
 import { useGetTraderProductsByCategory } from "../hooks/useGetTraderProductsByCategory";
+import { uploadImagesToBackend } from "../../../api/upload";
 
 type ProductStatus = "active" | "hidden";
 
@@ -299,8 +300,8 @@ function ProductSidePanel({
               type="button"
               onClick={() => setActiveTab("details")}
               className={`border-b-2 pb-3 text-base transition sm:text-lg ${activeTab === "details"
-                  ? "border-zinc-900 font-semibold text-zinc-900"
-                  : "border-transparent text-zinc-500"
+                ? "border-zinc-900 font-semibold text-zinc-900"
+                : "border-transparent text-zinc-500"
                 }`}
             >
               Details
@@ -310,8 +311,8 @@ function ProductSidePanel({
               type="button"
               onClick={() => setActiveTab("attributes")}
               className={`border-b-2 pb-3 text-base transition sm:text-lg ${activeTab === "attributes"
-                  ? "border-zinc-900 font-semibold text-zinc-900"
-                  : "border-transparent text-zinc-500"
+                ? "border-zinc-900 font-semibold text-zinc-900"
+                : "border-transparent text-zinc-500"
                 }`}
             >
               Attributes
@@ -357,7 +358,7 @@ function ProductSidePanel({
           )}
 
           <div className="mt-8 grid grid-cols-2 gap-3">
-           
+
 
             <button
               type="button"
@@ -604,15 +605,25 @@ function EditProductModal({
                   multiple
                   accept="image/*"
                   id="imageUpload"
-                  onChange={(e) => {
+                  onChange={async (e) => {
                     const files = Array.from(e.target.files || []);
-                    const newImgs = files.map((file) =>
-                      URL.createObjectURL(file)
-                    );
 
-                    setForm((prev) =>
-                      prev ? { ...prev, imgs: [...prev.imgs, ...newImgs] } : prev
-                    );
+                    if (files.length === 0) return;
+
+                    try {
+                      const uploadedUrls = await uploadImagesToBackend(files);
+
+                      setForm((prev) =>
+                        prev
+                          ? {
+                            ...prev,
+                            imgs: [...prev.imgs, ...uploadedUrls],
+                          }
+                          : prev
+                      );
+                    } catch {
+                      toast.error("Failed to upload images");
+                    }
                   }}
                   className="hidden"
                 />
@@ -897,7 +908,7 @@ function ProductsTable({
       }
     );
 
-    
+
 
     if (selectedProductId === _id) {
       setOpen(false);
