@@ -312,6 +312,10 @@ export const neworder = async ({
 
     try {
         let result: any;
+        const findshop = await shopModel.findById(storeId);
+         if (!findshop) {
+                throw new Error("Shop not found");
+            }
 
         await session.withTransaction(async () => {
 
@@ -452,9 +456,9 @@ export const neworder = async ({
                         ipn_callback_url:
                             `${baseUrl}/webhooks/nowpayments`,
                         success_url:
-                            `${baseUrl}/payment/success`,
+                            `${process.env.FRONTEND_URL}/${findshop.websiteId}/orders`,
                         cancel_url:
-                            `${baseUrl}/payment/cancel`,
+                            `${process.env.FRONTEND_URL}/${findshop.websiteId}/orders`,
                     },
                     {
                         headers: {
@@ -525,9 +529,9 @@ export const neworder = async ({
                         amount: totalAmount.toString(),
                         currency: "LYD",
                         return_url:
-                            "https://yourstore.com/payment/success",
+                            `${process.env.FRONTEND_URL}/${findshop.websiteId}/orders`,
                         cancel_url:
-                            "https://yourstore.com/payment/cancel",
+                            `${process.env.FRONTEND_URL}/${findshop.websiteId}/orders`,
                         custom: order._id,
                         payment_gateway: "moamalat",
                         full_name: customer.name,
