@@ -655,9 +655,11 @@ export function LoginComponent({
           login(data.msg)
           navigate("/user");
           }
+          else{
           // admin login 
           adminlogin(data.msg)
           navigate("/admin");
+          }
 
         },
         onError: (error: any) => {
