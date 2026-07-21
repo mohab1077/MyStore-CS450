@@ -116,7 +116,7 @@ app.use((err: any, req: any, res: any, next: any) => {
 //edit payment section when order can create multiple link payment .. to be only one link for each order
 
 // when server are started
-FirststartTelegramRateJob()
+//FirststartTelegramRateJob()
 // it will run every day on 9am
 startTelegramRateJob();
 
