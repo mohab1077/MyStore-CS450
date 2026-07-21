@@ -40,6 +40,8 @@ app.use(perMinuteLimiter);
 app.use(perHourLimiter);
 app.use(perDayLimiter);
 
+app.use("/Mypay", MyPayRoute)
+
 app.use(express.json());
 app.use(cors());
 
@@ -72,7 +74,7 @@ app.use("/user", userRoute)
 app.use("/dollar", dollarPriceRoute)
 
 app.use("/webhooks", nowpaymentsRoute)
-app.use("/Mypay", MyPayRoute)
+
 
 app.use("/upload", uploadRoutes);
 
