@@ -31,7 +31,7 @@ import { perDayLimiter, perHourLimiter, perMinuteLimiter, perSecondLimiter } fro
 dotenv.config();
 
 const app = express();
-const port = 5001;
+const port = Number(process.env.PORT) || 5001;
 app.set("trust proxy", 1); // for render
 
 //limition 
@@ -89,6 +89,9 @@ app.use((err: any, req: any, res: any, next: any) => {
 });
 
 
+const server = app.listen(port, "0.0.0.0", () => {
+  console.log(`Server is running at: http://0.0.0.0:${port}`);
+});
 
 
 // fetures
@@ -116,16 +119,14 @@ app.use((err: any, req: any, res: any, next: any) => {
 //edit payment section when order can create multiple link payment .. to be only one link for each order
 
 // when server are started
-//FirststartTelegramRateJob()
+FirststartTelegramRateJob()
 // it will run every day on 9am
 startTelegramRateJob();
 
 // for expired orders
 startExpireOrderJob()
 
-const server = app.listen(port, "0.0.0.0", () => {
-  console.log(`Server is running at: http://0.0.0.0:${port}`);
-});
+
 // Safety net
 process.on("unhandledRejection", (reason) => {
   console.error("Unhandled Rejection:", reason);
