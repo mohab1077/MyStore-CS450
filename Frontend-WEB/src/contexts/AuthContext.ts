@@ -11,8 +11,10 @@ interface AuthContextType {
   isAuthenticatedAdmin:boolean;
   isAuthenticatedStroe:boolean;
   login: (token: string) => void;
+  forgetlogin: (token: string) => void;
   adminlogin: (token: string) => void;
   logout: () => void;
+  forgetlogout: () => void;
   adminlogout: () => void;
   setStoreID: (id: string) => void;
   setShopInfo : (name:string , id:string ,logo:string) => void;

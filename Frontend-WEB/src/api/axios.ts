@@ -12,6 +12,7 @@ api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
   const adminToken = localStorage.getItem("admintoken");
   const csmToken = localStorage.getItem(`${websiteId}_token`);
+  const forgettoken = localStorage.getItem("forgettoken");
 
   if (csmToken) {
     config.headers.Authorization = `Bearer ${csmToken}`;
@@ -19,6 +20,10 @@ api.interceptors.request.use((config) => {
     config.headers.Authorization = `Bearer ${token}`;
   } else if (adminToken) {
     config.headers.Authorization = `Bearer ${adminToken}`;
+  }
+
+  else if (forgettoken) {
+    config.headers.Authorization = `Bearer ${forgettoken}`;
   }
 
   return config;

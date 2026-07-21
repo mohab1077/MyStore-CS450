@@ -24,7 +24,7 @@ export default function PasswordResetFlow() {
   const [code, setCode] = useState("");
   const [pass1, setPass1] = useState("");
   const [pass2, setPass2] = useState("");
-  const {login ,logout} = useAuth()
+  const {forgetlogin ,forgetlogout} = useAuth()
   const navigate = useNavigate();
 
   const { mutate: sendCodeMutate, isPending: isSending } = useSendCode();
@@ -68,7 +68,7 @@ export default function PasswordResetFlow() {
       { email, code },
       {
         onSuccess: (data: any) => {
-          login(data?.msg)
+          forgetlogin(data?.msg)
           setStep(2);
         },
         onError: (error: any) => {
@@ -86,7 +86,7 @@ export default function PasswordResetFlow() {
       {
         onSuccess: (data: any) => {
           toast.success(data?.msg || data || "Password changed successfully");
-          logout()
+          forgetlogout()
           setStep(3);
         },
         onError: (error: any) => {

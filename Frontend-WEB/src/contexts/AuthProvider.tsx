@@ -35,6 +35,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("token", newToken);
     setToken(newToken);
   };
+   const forgetlogin = (newToken: string) => {
+    localStorage.setItem("forgettoken", newToken);
+    setToken(newToken);
+  };
+  const forgetlogout = () => {
+    localStorage.removeItem("forgettoken");
+    
+  };
 
   const adminlogin = (newToken: string) => {
     localStorage.setItem("admintoken", newToken);
@@ -90,7 +98,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticatedStroe,
         login,
         adminlogin,
+        forgetlogin,
         logout,
+        forgetlogout,
         adminlogout,
         setStoreID,
         setShopInfo,
