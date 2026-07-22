@@ -314,10 +314,10 @@ export const neworder = async ({
     try {
         let result: any;
         const findshop = await shopModel.findById(storeId);
-        
-         if (!findshop) {
-                throw new Error("Shop not found");
-            }
+
+        if (!findshop) {
+            throw new Error("Shop not found");
+        }
         clearProductCache(findshop.websiteId);
 
         await session.withTransaction(async () => {
@@ -497,6 +497,18 @@ export const neworder = async ({
 
                 goingto = paymentLink;
                 providerRef = res.data.id;
+                const expires =
+                    new Date(Date.now() + 30 * 60 * 1000);
+
+                await checkListModel.create(
+                    [
+                        {
+                            orderId: order._id.toString(),
+                            expiresAt: expires
+                        }
+                    ],
+                    { session }
+                );
             }
 
             else if (method == "moamalat") {
