@@ -37,7 +37,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
    const forgetlogin = (newToken: string) => {
     localStorage.setItem("forgettoken", newToken);
-    setToken(newToken);
   };
   const forgetlogout = () => {
     localStorage.removeItem("forgettoken");
