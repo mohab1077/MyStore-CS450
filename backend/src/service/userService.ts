@@ -136,7 +136,7 @@ export const ConfirmCode = async ({ code, email }: IconfirmCode) => {
     if (!comp) {
         return ({ status: 401, msg: "wrong code" });
     }
-    return ({ status: 200, msg: chang({ email }), access: finduser.type })
+    return ({ status: 200, msg: chang(finduser._id.toString()), access: finduser.type })
 }
 
 
