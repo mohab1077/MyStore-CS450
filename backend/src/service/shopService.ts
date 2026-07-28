@@ -476,6 +476,7 @@ export const shopstatus = async ({ _id, Status }: Ishopstatus) => {
     if (!find) {
         return ({ status: 400, msg: "shop not found" });
     }
+    clearWebsiteCache(find.websiteId)
     find.Status = Status;
     await find.save();
     return ({ status: 200, msg: "Status updated successfully." });

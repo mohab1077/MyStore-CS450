@@ -62,7 +62,7 @@ export default function login() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.logoRow}>
-          <Text style={styles.logoText}>Linktree</Text>
+          <Text style={styles.logoText}>My Shop</Text>
 
           <View style={styles.logoIcon}>
             <View style={styles.logoLineVertical} />

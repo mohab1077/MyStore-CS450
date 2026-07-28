@@ -75,7 +75,7 @@ export default function SignupComponent() {
         </View>
 
         <View style={styles.header}>
-          <Text style={styles.title}>Join Linktree</Text>
+          <Text style={styles.title}>Join My Shop</Text>
           <Text style={styles.subtitle}>Sign up for free!</Text>
         </View>
 

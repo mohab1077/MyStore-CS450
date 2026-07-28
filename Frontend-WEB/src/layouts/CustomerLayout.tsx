@@ -9,10 +9,21 @@ export default function Layout() {
 
   const { websiteId } = useParams();
 
-  const { data: website, isLoading } = useGetWebsite(websiteId || "");
+  const { data: website, isLoading, isError } = useGetWebsite(websiteId || "");
 
-  if (isLoading) return null;
-  
+  if (isLoading) {
+    return null;
+  }
+  if (isError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <h1 className="text-xl font-semibold">
+          Shop not found.
+        </h1>
+      </div>
+    );
+  }
+
   return (
     <div style={{ backgroundColor: website?.themes?.bgColor ?? "#ffffff", }}>
       <Navbar />
