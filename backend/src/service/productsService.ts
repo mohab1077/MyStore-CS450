@@ -254,6 +254,7 @@ export const getsearch = async ({ q, websiteId }: IgetSearch) => {
     }
     const results = await productModel.find({
         storeId: find._id,
+        status:"active",
         name: { $regex: `^${q}`, $options: "i" }
     }).limit(5);
     return ({ status: 200, msg: results })
@@ -274,11 +275,12 @@ export const getAllsearch = async ({ q, page, websiteId }: IgetSearcha) => {
     const skip = (page - 1) * LIMIT;
     const results = await productModel.find({
         storeId: find._id,
+        status:"active",
         name: { $regex: `^${q}`, $options: "i" }
     }).sort({ createdAt: -1 })
         .skip(skip)
         .limit(LIMIT);
-    const total = await productModel.countDocuments({ storeId: find._id, name: { $regex: `^${q}`, $options: "i" } });
+    const total = await productModel.countDocuments({ storeId: find._id, status:"active", name: { $regex: `^${q}`, $options: "i" } });
     return ({
         status: 200, msg: {
             data: results,
