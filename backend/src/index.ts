@@ -24,6 +24,7 @@ import axios from "axios";
 import MyPayRoute from "./routes/MyPayRoute";
 import { startExpireOrderJob } from "./Auth/schdulerOrders";
 import { perDayLimiter, perHourLimiter, perMinuteLimiter, perSecondLimiter } from "./middlewares/globalRateLimit";
+import { startCacheMemoryCron } from "./Auth/schulderRam";
 
 
 
@@ -127,6 +128,9 @@ startTelegramRateJob();
 
 // for expired orders
 startExpireOrderJob()
+
+// for clear ram of cache 
+startCacheMemoryCron()
 
 
 // Safety net
