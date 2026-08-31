@@ -8,11 +8,15 @@ export function startTelegramRateJob() {
             const data = await fetchLatestDollarLyPost();
             console.log("Latest Telegram market rate:", data);
             const lastuptade = new Date();
-            await dollarPriceModel.findOneAndUpdate(
-                {},           // bring first one      
-                { price: data.usd, lastuptade },
-                { upsert: true, new: true }  // if not there make new table
-            );
+            if (data.usd != null) {
+
+
+                await dollarPriceModel.findOneAndUpdate(
+                    {},           // bring first one      
+                    { price: data.usd, lastuptade },
+                    { upsert: true, new: true }  // if not there make new table
+                );
+            }
             // if something wrong we need to send nofication to admin 
 
         } catch (error) {
@@ -29,11 +33,15 @@ export async function FirststartTelegramRateJob() {
         const data = await fetchLatestDollarLyPost();
         console.log("Latest Telegram market rate:", data);
         const lastuptade = new Date();
-        await dollarPriceModel.findOneAndUpdate(
-            {},           // bring first one      
-            { price: data.usd, lastuptade },
-            { upsert: true, new: true }  // if not there make new table
-        );
+        if (data.usd != null) {
+
+
+            await dollarPriceModel.findOneAndUpdate(
+                {},           // bring first one      
+                { price: data.usd, lastuptade },
+                { upsert: true, new: true }  // if not there make new table
+            );
+        }
         // if something wrong we need to send nofication to admin 
 
     } catch (error) {
