@@ -548,7 +548,6 @@ export const neworder = async ({
                         cancel_url:
                             `${process.env.FRONTEND_URL}/${findshop.websiteId}/orders`,
                         custom: order._id,
-                        payment_gateway: "moamalat",
                         full_name: customer.name,
                         email: customer.email,
                         phone: customer.phone
