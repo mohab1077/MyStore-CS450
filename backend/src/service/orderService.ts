@@ -524,7 +524,7 @@ export const neworder = async ({
                 }
 
                 const res = await axios.post(
-                    "https://mypay.ly/pay/sandbox/api/v1/authentication/token",
+                    "https://mypay.ly/pay/api/v1/authentication/token",
                     {
                         client_id: process.env.MyPayClientID,
                         secret_id: process.env.MypayClientSecret
