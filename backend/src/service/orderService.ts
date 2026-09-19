@@ -539,7 +539,7 @@ export const neworder = async ({
                 const token = res.data.data.access_token;
 
                 const resmypay = await axios.post(
-                    "https://mypay.ly/pay/sandbox/api/v1/payment/create",
+                    "https://mypay.ly/pay/api/v1/payment/create",
                     {
                         amount: totalAmount.toString(),
                         currency: "LYD",
